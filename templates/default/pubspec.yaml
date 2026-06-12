@@ -1,0 +1,11 @@
+name: my_tauriel_app
+description: A Tauriel desktop application.
+version: 0.1.0
+
+environment:
+  sdk: ^3.11.0
+
+dependencies:
+  tauriel_core: ^0.1.0
+  tauriel_ffi: ^0.1.0
+  tauriel_components: ^0.1.0

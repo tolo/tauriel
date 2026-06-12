@@ -1,0 +1,19 @@
+name: tauriel_core
+description: Core framework for Tauriel — Shelf backend, command system, SSE event bus, asset serving.
+version: 0.1.0
+
+environment:
+  sdk: ^3.11.0
+
+resolution: workspace
+
+dependencies:
+  shelf: ^1.4.2
+  shelf_router: ^1.1.4
+  shelf_static: ^1.1.3
+  logging: ^1.3.0
+  path: ^1.9.1
+
+dev_dependencies:
+  test: ^1.29.0
+  lints: ^6.0.0

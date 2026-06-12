@@ -1,0 +1,11 @@
+name: _tauriel_workspace
+publish_to: none
+
+environment:
+  sdk: ^3.11.0
+
+workspace:
+  - packages/tauriel_core
+  - packages/tauriel_ffi
+  - packages/tauriel_components
+  - apps/tauriel_cli

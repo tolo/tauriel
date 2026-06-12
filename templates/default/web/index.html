@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Tauriel App</title>
+
+  <!-- Tauriel base styles -->
+  <link rel="stylesheet" href="/assets/tauriel.css">
+
+  <!-- Shoelace (web components) -->
+  <link rel="stylesheet" href="/assets/shoelace/themes/light.css">
+  <script type="module" src="/assets/shoelace/shoelace-autoloader.js"></script>
+
+  <!-- HTMX -->
+  <script src="/assets/htmx.min.js"></script>
+</head>
+<body>
+  <main>
+    <h1>Welcome to Tauriel</h1>
+    <p>Build desktop apps with Dart + HTMX.</p>
+
+    <!-- Example: call a command via HTMX -->
+    <form hx-post="/command/greet" hx-target="#result" hx-swap="innerHTML">
+      <sl-input name="name" label="Your name" placeholder="World"></sl-input>
+      <sl-button type="submit" variant="primary">Greet</sl-button>
+    </form>
+
+    <div id="result"></div>
+
+    <!-- Example: SSE event listener -->
+    <div hx-ext="sse" sse-connect="/events">
+      <div sse-swap="notification" id="notifications"></div>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,50 @@
+# ADR-004: Transport Seam — the Shelf Handler Is the Abstraction
+
+**Status**: Proposed (2026-06-12)
+**New decision** (no prior brief) — introduced by the 2026-06 reboot's macOS+iOS scope.
+
+## Context
+
+macOS serves the webview over loopback HTTP; iOS (v0.2, spike-gated) cannot rely on sockets (backgrounding kills listeners; ATS exceptions) and will use a `WKURLSchemeHandler` custom scheme like Tauri v2/Capacitor. `tauriel_core` must stay identical across both. htmx 4's SSE extension is fetch/ReadableStream-based (not `EventSource`), so streamed responses can plausibly ride a custom scheme — unvalidated until the iOS spike.
+
+## Decision
+
+**Option B — the Shelf `Handler` is the seam. No additional abstraction layer.**
+
+- `tauriel_core` produces exactly **one Shelf `Handler`** (`FutureOr<Response> Function(Request)` — transport-agnostic by type).
+- v0.1 macOS: `shelf_io.serve(handler, '127.0.0.1', port)` — loopback HTTP is just the first adapter.
+- iOS later: the Swift host bridges `WKURLSchemeTask` → in-process Shelf `Request` → same handler → streams the `Response` back via `didReceive` chunks. No socket.
+- **SSE is modeled as a streamed `Response` body** (`Content-Type: text/event-stream`), so the event bus rides either transport unchanged.
+- Per findings filter: **no named `TaurielTransport` interface until the iOS spike passes** — a one-implementation interface adds a layer with no second consumer. The seam is documented, not reified.
+
+### Discipline rules (enforced in core, transport-blind)
+
+1. CSRF token validated on POST **regardless of transport** — never trust loopback binding alone.
+2. Core code must not assume socket semantics (no reliance on remote address, connection counts, or port identity for logic or security).
+3. Server→client push is only ever a streamed response body — no transport-specific push channel.
+
+## Consequences
+
+**Positive**: zero v0.1 cost; full `trellis_shelf` middleware reuse (CSRF, security headers, engine injection); iOS becomes "write one adapter", not "rewrite core"; the discipline rules prevent the classic loopback-trust regression.
+**Negative**: Shelf becomes a hard, load-bearing dependency of the public API (acceptable — it already is, and it's the Dart-team-maintained standard); iOS streaming-SSE viability is assumed pending the spike.
+
+## Alternatives Considered
+
+| Option | Score | Rejection |
+|---|---|---|
+| C — defer entirely (loopback only, refactor later) | 3.75 | Invites accidental socket-coupling that surfaces as a core rewrite when iOS lands |
+| A — full custom transport interface (own request/response types) | 3.50 | Destroys `trellis_shelf` middleware reuse and Shelf ecosystem leverage for zero v0.1 benefit |
+
+## Validation Gates
+
+- iOS spike must demonstrate: `WKURLSchemeTask` incremental `didReceive` delivery feeding an htmx 4 fetch-based SSE stream (connect, event dispatch, reconnect behavior).
+
+## Project Compliance
+
+Preserves HTTP-as-IPC (the IPC is the Handler contract, not the socket); upholds CSRF + loopback rules and strengthens them to be transport-independent.
+
+## References
+
+- Trade-off artifacts: `docs/research/tauriel-v0.1-adrs/`
+- `docs/research/07-mvp-reboot-research.md` §5 (iOS transport analysis, Tauri v2/Capacitor prior art)
+- https://four.htmx.org/extensions/hx-sse/ · https://v2.tauri.app/concept/architecture/ · https://pub.dev/packages/shelf

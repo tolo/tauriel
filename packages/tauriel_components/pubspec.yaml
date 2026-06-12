@@ -1,0 +1,14 @@
+name: tauriel_components
+description: Vendored frontend assets for Tauriel — HTMX, Shoelace, base CSS.
+version: 0.1.0
+
+environment:
+  sdk: ^3.11.0
+
+resolution: workspace
+
+dependencies:
+  path: ^1.9.1
+
+dev_dependencies:
+  lints: ^6.0.0

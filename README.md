@@ -1,6 +1,8 @@
 # Tauriel
 
-A lightweight, opinionated Dart port of [Tauri](https://tauri.app). Build cross-platform desktop apps with a pure-Dart backend and an HTMX frontend, rendered in the OS-native webview — no Flutter, no Node.js, no npm.
+A lightweight, opinionated toolkit for building cross-platform desktop apps in pure Dart — a Dart backend with an HTMX frontend, rendered in the OS-native webview. No Flutter, no Node.js, no npm.
+
+Inspired by [Tauri](https://tauri.app) — the same small-footprint, web-UI-in-a-native-webview idea — but a fresh, Dart-native design, not a port or binding.
 
 > **Status:** v0.1 (MVP) in active development — macOS first.
 
@@ -8,7 +10,7 @@ A lightweight, opinionated Dart port of [Tauri](https://tauri.app). Build cross-
 
 Desktop apps in Dart today mean Flutter (heavy runtime, ~20MB) or Electron (Node.js + Chromium, 80MB+). Tauriel produces an AOT-compiled Dart binary + the system webview — a ~5MB app, web-standards UI, one language end to end.
 
-**Key insight:** Dart has Shelf, so unlike Rust/Tauri it needs no custom IPC bridge — localhost HTTP + SSE *is* the IPC. `hx-post="/command/save"` calls a Dart function; SSE pushes updates back.
+**Key insight:** Dart has Shelf, so unlike Tauri's Rust core it needs no custom IPC bridge — localhost HTTP + SSE *is* the IPC. `hx-post="/command/save"` calls a Dart function; SSE pushes updates back.
 
 ## How it works
 

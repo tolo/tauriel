@@ -1,0 +1,25 @@
+# Temp files
+.agent_temp/
+
+# AndThen per-developer local state (never committed)
+docs/STATE.local.md
+
+# Dart
+.dart_tool/
+build/
+*.g.dart
+pubspec.lock
+
+# Native build artifacts
+*.dylib
+*.dll
+*.so
+*.o
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# OS
+.DS_Store

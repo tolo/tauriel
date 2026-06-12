@@ -1,0 +1,178 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Project Overview
+
+**Tauriel** — A lightweight, opinionated toolkit for building cross-platform desktop apps in pure Dart: a Dart backend + HTMX frontend, rendered in a native OS webview. Inspired by Tauri, but a fresh Dart-native design, not a port. No Flutter, no Node.js, no npm.
+
+Architecture: Dart Shelf HTTP server (commands, SSE events, static assets) + native webview via C FFI. The webview loads `localhost:PORT` — HTMX + SSE over HTTP IS the IPC (no custom JS↔native bridge needed).
+
+## Design Philosophy
+
+- **Pure Dart** — No Flutter runtime, no Node.js/npm. AOT-compiled native binary + OS webview
+- **HTMX-native IPC** — Shelf serves HTML fragments via HTTP; SSE handles server→client push. No custom JS bridge
+- **Opinionated stack** — Dart Shelf + HTMX + Shoelace web components + leafy templates (future)
+- **Minimal** — Small API surface, few dependencies, auditable codebase
+- **macOS-first** — v0.1 targets macOS via webview C lib FFI. Windows/Linux follow via same C lib
+
+## Package Structure (Dart pub workspace)
+
+```
+packages/
+  tauriel_core/        # Core framework: Shelf backend, command registry, SSE event bus,
+                       # response types, static asset serving. No native deps.
+  tauriel_ffi/         # Pure Dart FFI shell: webview C lib bindings.
+                       # macOS v0.1 (window only), menu bar + cross-platform v0.2+
+  tauriel_components/  # Vendored frontend assets: HTMX 2.x, Shoelace 2.x, base CSS
+apps/
+  tauriel_cli/         # CLI tool: `tauriel create`, `tauriel run`, `tauriel build`
+templates/
+  default/             # Starter app template for `tauriel create`
+```
+
+## Key Architecture Patterns
+
+- **Main thread surrender**: `webview_run()` blocks main thread (Cocoa event loop). Shelf server runs in background isolate. WebView loads `localhost:PORT`
+- **Command system**: Named Dart functions auto-routed as `POST /command/<name>`, invoked from HTMX via `hx-post`
+- **SSE event bus**: `app.emit('event', data)` pushes to webview via `GET /events` SSE endpoint. HTMX `sse-swap` updates DOM
+- **Vendored assets**: HTMX + Shoelace bundled locally, no CDN dependency
+- **CSRF security**: Random token generated at startup, injected into webview, validated on POST requests
+- **ObjC menu bar shim**: Deferred to v0.2. Small (~80 line) Objective-C dylib for macOS menu bar (NSStatusBar)
+
+## Key Documentation
+
+- **v0.1 PRD**: `docs/specs/tauriel-v0.1/prd.md` — MVP product requirements (macOS, pure FFI, no menu bar)
+- **Research**: `docs/research/` — Tauriel design research, FFI deep-dive, Dart native interop reference
+- **Original idea**: `docs/specs/idea-original.md`
+- **Guidelines**: `docs/guidelines/` — development, web dev, key commands
+
+
+---
+
+
+## Project Document Index
+
+<!-- AndThen workflow skills (clarify, spec, plan, architecture, etc.) read this table to
+     locate where this project keeps its documents. Paths are relative to repository root. -->
+
+| Document Type        | Location                                       | Notes                                                      |
+|----------------------|------------------------------------------------|------------------------------------------------------------|
+| Product              | `docs/PRODUCT.md`                              | Product vision and high-level requirements                 |
+| Product Backlog      | `docs/PRODUCT-BACKLOG.md`                      | Requirements registry (REQ-IDs)                            |
+| Roadmap              | `docs/ROADMAP.md`                              | Phases with success criteria                               |
+| Specs & Plans        | `docs/specs/<version-or-feature>/`             | PRDs, plans, FIS (e.g. `docs/specs/tauriel-v0.1/`)         |
+| Decisions            | `docs/DECISIONS.md`                            | ADR index + Still Current / Pending                        |
+| ADRs                 | `docs/adrs/`                                   | Architecture Decision Records (incl. ADR briefs)           |
+| Research             | `docs/research/`                               | Design research, FFI deep-dive, native interop             |
+| Architecture         | `docs/ARCHITECTURE.md`                         | Components + data flow                                      |
+| Stack                | `docs/STACK.md`                                | Technology stack with versions                             |
+| Ubiquitous Language  | `docs/UBIQUITOUS_LANGUAGE.md`                  | Domain glossary                                            |
+| Guidelines           | `docs/guidelines/`                             | Development guidelines                                     |
+| State                | `docs/STATE.md`                                | Shared, committed cross-session state                      |
+| State (local)        | `docs/STATE.local.md`                          | Per-developer, **gitignored** session-local state          |
+| Learnings            | `docs/LEARNINGS.md`                            | Traps, domain insights, error patterns                     |
+| Tech Debt            | `docs/TECH-DEBT-BACKLOG.md`                    | Known tech debt (created on first write)                   |
+| Key Dev Commands     | `docs/guidelines/KEY_DEVELOPMENT_COMMANDS.md`  | Dev, test, build commands                                  |
+| Original Idea        | `docs/specs/idea-original.md`                  | Original project idea                                      |
+| Agent Temp           | `.agent_temp/`                                 | Temporary agent workspace (reviews, research, QA)          |
+
+
+---
+
+
+## Conventions
+
+- Lean dependencies — only what's needed per package
+- HTTP as IPC: all webview↔backend communication via localhost Shelf (no custom JS channels)
+- SSE for server→client push, HTTP POST for client→server actions
+- Vendored third-party assets in `packages/tauriel_components/assets/` — see `VENDORS.md`
+- CLI via `package:args`, HTTP via `package:shelf`
+
+
+---
+
+
+## Workflow Rules, Guardrails and Guidelines
+
+### Foundational Development Guidelines and Standards
+Always fully read relevant guidelines below as needed, based on the type of work being done:
+- _`docs/guidelines/DEVELOPMENT-ARCHITECTURE-GUIDELINES.md`_ when doing development work
+- _`docs/guidelines/WEB-DEV-GUIDELINES.md`_ when doing web development work
+- _`docs/guidelines/UX-UI-GUIDELINES.md`_ when doing UX/UI work (HTMX views, Shoelace components, the default template)
+
+
+### Do Not / Never
+
+<!-- Project-specific prohibitions. Universal rules live in the global CRITICAL-RULES-AND-GUARDRAILS.md. -->
+
+- Never add a custom JS↔native bridge – HTMX + SSE over localhost HTTP **is** the IPC; a bridge breaks the core architecture.
+- Never load HTMX/Shoelace (or any frontend asset) from a CDN – assets are vendored in `tauriel_components` for offline, auditable, internet-free runtime.
+- Never introduce Flutter, Node.js, or npm dependencies – pure Dart (AOT binary + OS webview) is the defining product constraint.
+- Never run the Shelf server on the main thread – `webview_run()` owns the main thread (Cocoa event loop); the server runs in a background isolate.
+- Never bind the Shelf server to a non-loopback interface – bind `127.0.0.1` and validate the CSRF token on POST; a wider bind exposes the app to local cross-app attacks.
+
+
+### Visual Validation Workflow
+
+The default app renders HTMX + Shoelace in the OS webview. To validate UI, run the app and load `localhost:PORT`, then use the `chrome-devtools` MCP (or `agent-browser`) to screenshot and compare against expectations. See `docs/guidelines/WEB-DEV-GUIDELINES.md` and `docs/guidelines/UX-UI-GUIDELINES.md`.
+
+
+---
+
+
+## Vital Documentation Resources
+- **Dart** — https://dart.dev/guides — Language reference, core libraries, effective Dart
+- **Dart FFI** — https://dart.dev/interop/c-interop — C interop reference
+- **Dart Objective-C interop** — https://dart.dev/interop/objective-c-interop — macOS native bindings
+- **HTMX** — https://htmx.org/docs/ — Web UI attribute reference
+- **Shoelace** — https://shoelace.style/ — Web component library
+- **webview C lib** — https://github.com/webview/webview — Native webview C API
+- **shelf** — https://pub.dev/packages/shelf — Dart HTTP server
+
+**IMPORTANT**: When lookup of documentation (such as API documentation, user guides, language references, etc.) is needed, or when user asks to lookup documentation directly, _always_ execute the documentation lookup in a separate background sub task (use the _`cc-workflows:documentation-lookup`_ agent). This is **CRITICAL** to reduce the load on the main context window and ensure that the main agent can continue working without interruptions.
+
+
+---
+
+
+## Useful Tools and MCP Servers
+
+### Command line file search and code exploration tools
+- **ripgrep (rg)**: Fast recursive search. Example: `rg "CommandRegistry"`. _Use instead of grep_ for better search performance.
+- **ast-grep**: Search by AST node types. Example: `ast-grep 'import { $X } from "supabase"' routes/`
+- **tree**: Directory structure visualization. Example: `tree -L 2 packages/`
+
+### Context7 MCP - Library and Framework Documentation Lookup (https://github.com/upstash/context7)
+Context7 MCP pulls up-to-date, version-specific documentation and code examples straight from the source.
+**Only** use Context7 MCP via the _`cc-workflows:documentation-lookup`_ sub-agent for documentation retrieval tasks.
+
+### Fetch (https://github.com/modelcontextprotocol/servers/tree/main/src/fetch)
+Retrieves and processes content from web pages, converting HTML to markdown for easier consumption.
+**Only** use Fetch MCP via the _`cc-workflows:documentation-lookup`_ sub-agent for documentation retrieval tasks.
+
+### Dart and Flutter MCP Server (https://github.com/dart-lang/ai/tree/main/pkgs/dart_mcp_server)
+The Dart Tooling MCP Server exposes Dart and Flutter development tool actions to compatible AI-assistant clients.
+Contains tools such as `pub`, `run_tests`, `dart_format`, `dart_fix` etc.
+
+### Dart LSP Plugin (`.claude/plugins/dart-lsp/`)
+
+Project-scoped LSP plugin that spawns `dart language-server` (Dart analysis server). Provides real-time code intelligence **complementing** the Dart MCP server (`mcp__dart__*` tools). Instant diagnostics after edits, hover/type info, goToDefinition, findReferences, call hierarchy — resolves symbols across pub workspace package boundaries.
+
+**Analyzer hygiene**: When the LSP reports diagnostics (errors, warnings, lints) on files you're editing, fix them immediately — don't leave analyzer issues behind. Run `dart analyze` on affected packages to verify clean output before declaring work done.
+
+### MCP Servers for visual validation and UI testing/exploration
+Use the `chrome-devtools` for visual validation and UI testing/exploration.
+
+
+---
+
+
+## Key Development Commands
+
+See `<repository_root>/docs/guidelines/KEY_DEVELOPMENT_COMMANDS.md` for key commands related to development, running, testing, formatting, linting, and building.
+
+**Always** read this file before or after modifying code, to make sure you use the correct commands.
+
+
+---

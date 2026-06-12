@@ -19,7 +19,7 @@ macOS serves the webview over loopback HTTP; iOS (v0.2, spike-gated) cannot rely
 
 ### Discipline rules (enforced in core, transport-blind)
 
-1. CSRF token validated on POST **regardless of transport** — never trust loopback binding alone.
+1. CSRF token validated on every mutating (non-GET/HEAD/OPTIONS) request **regardless of transport** — never trust loopback binding alone. (Strengthened from "POST" 2026-06-12 with the v0.1 PRD reboot: htmx 4 issues PUT/DELETE/PATCH, so the invariant is method-class-anchored.)
 2. Core code must not assume socket semantics (no reliance on remote address, connection counts, or port identity for logic or security).
 3. Server→client push is only ever a streamed response body — no transport-specific push channel.
 

@@ -6,32 +6,38 @@
 <!-- Goal: a Dart dev can create → run → build a shareable macOS app. -->
 
 **Success Criteria:**
-- [ ] Packages published to pub.dev (`tauriel_core`, `tauriel_ffi`, `tauriel_components`, `tauriel_cli`)
+- [ ] Packages published to pub.dev (`tauriel_core`, `tauriel_ffi`, `tauriel_components`, `tauriel_cli`) – after the coordinated Trellis SDK release
 - [ ] `tauriel create` → `run` → `build` produces a working macOS .app + .dmg
-- [ ] Todo-list demo exercises commands, SSE events, HTMX, Shoelace
+- [ ] Todo-list demo exercises commands, SSE push (incl. `app.refresh()`), Trellis templates, HTMX 4, pinned component library
+- [ ] Dev-mode hot reload works (template/CSS instant; Dart reload or isolate-restart fallback)
+- [ ] Core behaviors test-covered; `dart analyze` clean
+- [ ] Dev-loop spike concluded; iOS feasibility spike concluded or deferred with a recorded roadmap decision
 - [ ] README quick-start sufficient for independent setup
 - [ ] ≥1 non-author early adopter creates and builds an app from the README
 
 **Milestones:**
 | Milestone | Target | Status |
 |-----------|--------|--------|
-| `tauriel_core` (commands, SSE, pages, assets, CSRF) | v0.1 | In Progress |
-| `tauriel_ffi` (macOS webview shell) | v0.1 | In Progress |
-| `tauriel_components` (vendored HTMX + Shoelace) | v0.1 | In Progress |
-| `tauriel_cli` (create/run/build) | v0.1 | In Progress |
+| `tauriel_core` (commands, SSE push, Trellis rendering, asset resolution, security baseline) | v0.1 | In Progress |
+| `tauriel_ffi` (macOS webview shell, pre-built signed dylibs) | v0.1 | In Progress |
+| `tauriel_components` (vendored HTMX 4 + component library + tauriel.js) | v0.1 | In Progress |
+| `tauriel_cli` (create/run/build, dev hot reload) | v0.1 | In Progress |
 | Default todo-list template | v0.1 | In Progress |
+| Spikes (dev-loop reload; iOS feasibility) | v0.1 | Not Started |
 
 ## Phase 2: v0.2 — Native polish + cross-platform
-<!-- Goal: menu bar/tray and the first non-macOS shells. -->
+<!-- Goal: iOS shell (spike-gated), menu bar/tray, and the first non-macOS desktop shells. -->
 
 **Success Criteria:**
+- [ ] iOS shell (thin Swift host, scheme-handler transport adapter) — gated on the v0.1 iOS feasibility spike
 - [ ] macOS menu bar / system tray (ObjC shim)
 - [ ] Windows FFI shell (WebView2)
 - [ ] Linux FFI shell (webkit2gtk)
+- [ ] Path configuration + bridge components conventions
 
 ## Future / Backlog
 <!-- Acknowledged, not yet scheduled (from PRD "Out of Scope"). -->
 
-- Flutter shell fallback (`tauriel_flutter`), hot reload / file watching, plugin system
+- Flutter shell fallback (`tauriel_flutter`), plugin system
 - Multi-window, WebSocket channel, auto-updater, custom protocol handler (`tauriel://`)
-- Compile-time asset embedding, leafy templating (`dart-leaf`), mobile (iOS/Android), code-signing automation
+- Compile-time asset embedding, Android, code-signing/notarization automation

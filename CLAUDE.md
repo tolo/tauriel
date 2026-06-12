@@ -12,9 +12,9 @@ Architecture: Dart Shelf HTTP server (commands, SSE events, static assets) + nat
 
 - **Pure Dart** — No Flutter runtime, no Node.js/npm. AOT-compiled native binary + OS webview
 - **HTMX-native IPC** — Shelf serves HTML fragments via HTTP; SSE handles server→client push. No custom JS bridge
-- **Opinionated stack** — Dart Shelf + HTMX + Shoelace web components + leafy templates (future)
+- **Opinionated stack** — Dart Shelf + HTMX 4 + Trellis templating (`trellis` + `trellis_shelf`) + component library (pin pending – Web Awesome 3.x candidate)
 - **Minimal** — Small API surface, few dependencies, auditable codebase
-- **macOS-first** — v0.1 targets macOS via webview C lib FFI. Windows/Linux follow via same C lib
+- **macOS-first, iOS-proofed** — v0.1 ships macOS via webview C lib FFI; the Shelf Handler is the transport seam (ADR-004) so an iOS scheme-handler shell (v0.2, spike-gated) needs no core changes. Windows/Linux follow via same C lib
 
 ## Package Structure (Dart pub workspace)
 
@@ -24,7 +24,8 @@ packages/
                        # response types, static asset serving. No native deps.
   tauriel_ffi/         # Pure Dart FFI shell: webview C lib bindings.
                        # macOS v0.1 (window only), menu bar + cross-platform v0.2+
-  tauriel_components/  # Vendored frontend assets: HTMX 2.x, Shoelace 2.x, base CSS
+  tauriel_components/  # Vendored frontend assets: HTMX 4 (htmax bundle), component library
+                       # (pin pending), base CSS, tauriel.js
 apps/
   tauriel_cli/         # CLI tool: `tauriel create`, `tauriel run`, `tauriel build`
 templates/
@@ -35,14 +36,16 @@ templates/
 
 - **Main thread surrender**: `webview_run()` blocks main thread (Cocoa event loop). Shelf server runs in background isolate. WebView loads `localhost:PORT`
 - **Command system**: Named Dart functions auto-routed as `POST /command/<name>`, invoked from HTMX via `hx-post`
-- **SSE event bus**: `app.emit('event', data)` pushes to webview via `GET /events` SSE endpoint. HTMX `sse-swap` updates DOM
-- **Vendored assets**: HTMX + Shoelace bundled locally, no CDN dependency
-- **CSRF security**: Random token generated at startup, injected into webview, validated on POST requests
+- **SSE push**: morph-based `app.refresh()` is the default primitive; capped stream-action vocabulary + raw `app.emit('event', data)` via the `GET /events` streamed response. Consumed by htmx 4's fetch-based SSE extension
+- **Trellis rendering**: `app.page()` and command handlers render Trellis templates as full pages or HTMX fragments via `trellis_shelf`
+- **Vendored assets**: HTMX 4 + component library bundled locally, no CDN dependency
+- **CSRF security**: `trellis_shelf` middleware (reused, not in-house), validated on all mutating (non-GET/HEAD/OPTIONS) requests, transport-independent
+- **Dev hot reload (MVP requirement)**: template/CSS instant via Trellis devMode + `trellis_dev`; Dart via VM-service reload with server-isolate-restart fallback (ADR-001)
 - **ObjC menu bar shim**: Deferred to v0.2. Small (~80 line) Objective-C dylib for macOS menu bar (NSStatusBar)
 
 ## Key Documentation
 
-- **v0.1 PRD**: `docs/specs/tauriel-v0.1/prd.md` — MVP product requirements (macOS, pure FFI, no menu bar)
+- **v0.1 PRD**: `docs/specs/tauriel-v0.1/prd.md` — MVP product requirements (rebooted 2026-06-12: macOS, Trellis + HTMX 4, hot reload, iOS-proofed; supersedes `prd-2025-superseded.md`)
 - **Research**: `docs/research/` — Tauriel design research, FFI deep-dive, Dart native interop reference
 - **Original idea**: `docs/specs/idea-original.md`
 - **Guidelines**: `docs/guidelines/` — development, web dev, key commands
@@ -99,7 +102,7 @@ templates/
 Always fully read relevant guidelines below as needed, based on the type of work being done:
 - _`docs/guidelines/DEVELOPMENT-ARCHITECTURE-GUIDELINES.md`_ when doing development work
 - _`docs/guidelines/WEB-DEV-GUIDELINES.md`_ when doing web development work
-- _`docs/guidelines/UX-UI-GUIDELINES.md`_ when doing UX/UI work (HTMX views, Shoelace components, the default template)
+- _`docs/guidelines/UX-UI-GUIDELINES.md`_ when doing UX/UI work (HTMX views, web components, the default template)
 
 
 ### Do Not / Never
@@ -107,15 +110,15 @@ Always fully read relevant guidelines below as needed, based on the type of work
 <!-- Project-specific prohibitions. Universal rules live in the global CRITICAL-RULES-AND-GUARDRAILS.md. -->
 
 - Never add a custom JS↔native bridge – HTMX + SSE over localhost HTTP **is** the IPC; a bridge breaks the core architecture.
-- Never load HTMX/Shoelace (or any frontend asset) from a CDN – assets are vendored in `tauriel_components` for offline, auditable, internet-free runtime.
+- Never load HTMX, the component library, or any frontend asset from a CDN – assets are vendored in `tauriel_components` for offline, auditable, internet-free runtime.
 - Never introduce Flutter, Node.js, or npm dependencies – pure Dart (AOT binary + OS webview) is the defining product constraint.
 - Never run the Shelf server on the main thread – `webview_run()` owns the main thread (Cocoa event loop); the server runs in a background isolate.
-- Never bind the Shelf server to a non-loopback interface – bind `127.0.0.1` and validate the CSRF token on POST; a wider bind exposes the app to local cross-app attacks.
+- Never bind the Shelf server to a non-loopback interface – bind `127.0.0.1` and validate the CSRF token on all mutating requests (never trust loopback alone – ADR-004); a wider bind exposes the app to local cross-app attacks.
 
 
 ### Visual Validation Workflow
 
-The default app renders HTMX + Shoelace in the OS webview. To validate UI, run the app and load `localhost:PORT`, then use the `chrome-devtools` MCP (or `agent-browser`) to screenshot and compare against expectations. See `docs/guidelines/WEB-DEV-GUIDELINES.md` and `docs/guidelines/UX-UI-GUIDELINES.md`.
+The default app renders HTMX + web components in the OS webview. To validate UI, run the app and load `localhost:PORT`, then use the `chrome-devtools` MCP (or `agent-browser`) to screenshot and compare against expectations. See `docs/guidelines/WEB-DEV-GUIDELINES.md` and `docs/guidelines/UX-UI-GUIDELINES.md`.
 
 
 ---
@@ -125,8 +128,9 @@ The default app renders HTMX + Shoelace in the OS webview. To validate UI, run t
 - **Dart** — https://dart.dev/guides — Language reference, core libraries, effective Dart
 - **Dart FFI** — https://dart.dev/interop/c-interop — C interop reference
 - **Dart Objective-C interop** — https://dart.dev/interop/objective-c-interop — macOS native bindings
-- **HTMX** — https://htmx.org/docs/ — Web UI attribute reference
-- **Shoelace** — https://shoelace.style/ — Web component library
+- **HTMX 4** — https://four.htmx.org/ — Web UI attribute reference (v0.1 pins 4.0.0-beta4)
+- **Trellis** — https://pub.dev/packages/trellis — Template engine (local repos: `~/Repos/Libs/trellis/`)
+- **Web Awesome** — https://webawesome.com/ — Component library candidate (pin pending; Shoelace 2.x superseded)
 - **webview C lib** — https://github.com/webview/webview — Native webview C API
 - **shelf** — https://pub.dev/packages/shelf — Dart HTTP server
 

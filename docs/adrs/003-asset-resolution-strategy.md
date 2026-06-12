@@ -25,7 +25,7 @@ Tauriel serves app assets (`web/`), framework assets (HTMX 4, component lib, `ta
 
 ## Scope Trim (from findings filter)
 
-Build the dev-only `PackageAssetResolver` (pub-cache resolution of `tauriel_components` assets) **only if** dev mode cannot serve framework assets from a plain filesystem path. Confirm a real consumer before writing it.
+Build the dev-only `PackageAssetResolver` (pub-cache resolution of `tauriel_components` assets) **only if** dev mode cannot serve framework assets from a plain filesystem path. Confirm a real consumer before writing it. *Update (2026-06-12, v0.1 PRD FR5): consumer confirmed – scaffolded apps depending on hosted `tauriel_components`; the minimal `package_config.json` lookup is in scope; anything beyond it remains trimmed.*
 
 ## Alternatives Considered
 

@@ -1,7 +1,7 @@
 # ADR Brief: Isolate Boundary Design for Shelf Handlers
 
 **Status**: Pending analysis
-**Context**: Tauriel v0.1 PRD (`docs/specs/tauriel-v0.1/prd.md`), F01/F05
+**Context**: Tauriel v0.1 PRD (`docs/specs/0.1/prd.md`), F01/F05
 **Priority**: Critical — blocks API design and implementation of `tauriel_core` + `tauriel_ffi`
 
 ## Problem

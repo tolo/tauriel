@@ -44,4 +44,4 @@ Tauriel lets a Dart developer build a cross-platform desktop app from a pure-Dar
 - **Launch criteria (v0.1 done)**: packages published to pub.dev; `create → run → build` produces a working macOS .app + .dmg; todo-list demo exercises commands, SSE push (incl. `app.refresh()`), Trellis templates, HTMX 4, and the pinned component library; dev hot reload works; core behaviors test-covered; spikes concluded (iOS spike: concluded or deferred with a roadmap decision); README quick-start sufficient for independent setup.
 - **Post-launch validation**: ≥1 non-author early adopter creates and builds an app from the README; DX feedback collected to prioritize v0.2.
 
-> Detailed requirements live in the v0.1 PRD: `docs/specs/tauriel-v0.1/prd.md`.
+> Detailed requirements live in the v0.1 PRD: `docs/specs/0.1/prd.md`.

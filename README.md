@@ -44,5 +44,5 @@ tauriel build          # produce a macOS .app + .dmg
 ## Documentation
 
 - Product, architecture, stack: `docs/PRODUCT.md`, `docs/ARCHITECTURE.md`, `docs/STACK.md`
-- v0.1 PRD: `docs/specs/tauriel-v0.1/prd.md`
+- v0.1 PRD: `docs/specs/0.1/prd.md`
 - Contributor guidance: `CLAUDE.md`

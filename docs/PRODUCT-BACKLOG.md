@@ -1,6 +1,6 @@
 # Product Backlog
 
-> Requirements registry with stable IDs for traceability. v0.1 user stories (US01–US16) are specified in `docs/specs/tauriel-v0.1/prd.md`; promote them into REQ-IDs here as backlog grows beyond v0.1.
+> Requirements registry with stable IDs for traceability. v0.1 user stories (US01–US16) are specified in `docs/specs/0.1/prd.md`; promote them into REQ-IDs here as backlog grows beyond v0.1.
 
 ## Validated
 <!-- Requirements confirmed and accepted for implementation. -->

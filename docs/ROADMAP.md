@@ -1,6 +1,6 @@
 # Roadmap
 
-> Derived from `docs/specs/tauriel-v0.1/prd.md` scope. Phases are sequenced, not dated.
+> Derived from `docs/specs/0.1/prd.md` scope. Phases are sequenced, not dated.
 
 ## Phase 1: v0.1 — macOS MVP
 <!-- Goal: a Dart dev can create → run → build a shareable macOS app. -->

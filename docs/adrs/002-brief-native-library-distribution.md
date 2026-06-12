@@ -1,7 +1,7 @@
 # ADR Brief: Native Library Build & Distribution Strategy
 
 **Status**: Pending analysis
-**Context**: Tauriel v0.1 PRD (`docs/specs/tauriel-v0.1/prd.md`), F05/F08
+**Context**: Tauriel v0.1 PRD (`docs/specs/0.1/prd.md`), F05/F08
 **Priority**: High — affects developer setup experience, CI/CD, and `tauriel build` reliability
 
 ## Problem

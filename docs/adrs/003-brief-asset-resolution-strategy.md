@@ -1,7 +1,7 @@
 # ADR Brief: Asset Resolution Strategy (Dev vs Production)
 
 **Status**: Pending analysis
-**Context**: Tauriel v0.1 PRD (`docs/specs/tauriel-v0.1/prd.md`), F04/F08/F10
+**Context**: Tauriel v0.1 PRD (`docs/specs/0.1/prd.md`), F04/F08/F10
 **Priority**: High — affects static asset serving, `tauriel build`, and `tauriel_components` integration
 
 ## Problem
@@ -132,6 +132,6 @@ Framework assets under `/assets/` prefix keeps them separate from app assets. Th
 
 ## References
 
-- PRD: `docs/specs/tauriel-v0.1/prd.md` — F04, F08, F10
+- PRD: `docs/specs/0.1/prd.md` — F04, F08, F10
 - Research: `docs/research/04-tauriel-research.md` §6 (Asset Strategy — Option A/B/Hybrid)
 - macOS .app bundle structure: https://developer.apple.com/library/archive/documentation/CoreFoundation/Conceptual/CFBundles/BundleTypes/BundleTypes.html

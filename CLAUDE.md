@@ -45,7 +45,7 @@ templates/
 
 ## Key Documentation
 
-- **v0.1 PRD**: `docs/specs/tauriel-v0.1/prd.md` — MVP product requirements (rebooted 2026-06-12: macOS, Trellis + HTMX 4, hot reload, iOS-proofed; supersedes `prd-2025-superseded.md`)
+- **v0.1 PRD**: `docs/specs/0.1/prd.md` — MVP product requirements (rebooted 2026-06-12: macOS, Trellis + HTMX 4, hot reload, iOS-proofed; supersedes `prd-2025-superseded.md`)
 - **Research**: `docs/research/` — Tauriel design research, FFI deep-dive, Dart native interop reference
 - **Original idea**: `docs/specs/idea-original.md`
 - **Guidelines**: `docs/guidelines/` — development, web dev, key commands
@@ -64,7 +64,7 @@ templates/
 | Product              | `docs/PRODUCT.md`                              | Product vision and high-level requirements                 |
 | Product Backlog      | `docs/PRODUCT-BACKLOG.md`                      | Requirements registry (REQ-IDs)                            |
 | Roadmap              | `docs/ROADMAP.md`                              | Phases with success criteria                               |
-| Specs & Plans        | `docs/specs/<version-or-feature>/`             | PRDs, plans, FIS (e.g. `docs/specs/tauriel-v0.1/`)         |
+| Specs & Plans        | `docs/specs/<version-or-feature>/`             | PRDs, plans, FIS (e.g. `docs/specs/0.1/`)         |
 | Decisions            | `docs/DECISIONS.md`                            | ADR index + Still Current / Pending                        |
 | ADRs                 | `docs/adrs/`                                   | Architecture Decision Records (incl. ADR briefs)           |
 | Research             | `docs/research/`                               | Design research, FFI deep-dive, native interop             |

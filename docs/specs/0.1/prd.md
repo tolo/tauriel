@@ -11,7 +11,7 @@
 - **Success Metrics** (launch criteria – required to declare v0.1 done):
   - Packages published to pub.dev (`tauriel_core`, `tauriel_ffi`, `tauriel_components`, `tauriel_cli`) – precondition: `trellis_shelf`/`trellis_dev` published to pub.dev first (coordinated Trellis release; pub.dev rejects path/git dependencies).
   - `tauriel create` → `tauriel run` → `tauriel build` produces a working macOS .app + .dmg.
-  - Todo-list demo app exercises commands, SSE push (including `app.refresh()`), Trellis templates, HTMX 4, and the pinned component library (or base-CSS-only styling if the component-pin fallback bottoms out – see Decisions Log).
+  - Todo-list demo app exercises commands, SSE push (including `app.refresh()`), Trellis templates, HTMX 4, and the selected component library when pinned (or base-CSS-only styling if the component-pin fallback bottoms out – see Decisions Log).
   - Dev-mode hot reload works: template/CSS edits visible in under 2 seconds without restart; Dart code changes applied via reload or automatic server-isolate restart.
   - Core behaviors covered by automated tests (routing, command dispatch, SSE bus, CSRF enforcement, asset resolution); `dart analyze` and the test suite pass clean.
   - FR13 dev-loop spike concluded with a recorded outcome; FR14 iOS spike concluded **or explicitly deferred with a recorded roadmap decision** (FR14's outcome gates the roadmap, never the v0.1 release).
@@ -30,14 +30,14 @@
 - **FR8: CLI – `tauriel create`** _(Must / P0)_ – scaffold a runnable project from the default template.
 - **FR9: CLI – `tauriel run` with Hot Reload** _(Must / P0)_ – dev mode with instant template/CSS reload and Dart code reload (VM-service fast path, isolate-restart fallback).
 - **FR10: CLI – `tauriel build`** _(Must / P0)_ – AOT compile and package a distributable .app + .dmg.
-- **FR11: Vendored Frontend Bundle** _(Must / P0)_ – HTMX 4 (htmax bundle), pinned component library, base CSS and `tauriel.js`/`tauriel.css` – no CDN.
+- **FR11: Vendored Frontend Bundle** _(Must / P0)_ – HTMX 4 (htmax bundle), selected component library when pinned or base-CSS fallback, base CSS and `tauriel.js`/`tauriel.css` – no CDN.
 - **FR12: Default Todo Template** _(Must / P0)_ – starter app demonstrating all core patterns out of the box.
 - **FR13: SPIKE – Dev-Loop Reload Validation** _(Must / P0)_ – validate VM-service hot reload with the main isolate blocked in `webview_run()`.
 - **FR14: SPIKE – iOS Feasibility** _(Should / P1)_ – Dart AOT runtime in a thin Swift host serving via `WKURLSchemeHandler` with streaming SSE; outcome gates iOS on the roadmap.
 
 ### Scope Highlights
 
-- **In scope**: macOS desktop apps (Apple Silicon + Intel) via webview C lib FFI; Trellis templating; HTMX 4 + SSE push with Hotwire-inspired refresh/stream-action conventions; CLI create/run/build with dev-mode hot reload; .app + .dmg packaging; automated tests; two timeboxed spikes.
+- **In scope**: macOS desktop apps (Apple Silicon + Intel) via webview C lib FFI; Trellis templating; HTMX 4 + SSE push with Hotwire-inspired refresh/stream-action conventions; CLI create/run/build with dev-mode hot reload; .app + .dmg packaging; selected component library when pinned or base-CSS fallback; automated tests; two timeboxed spikes.
 - **Out of scope**: iOS shell delivery (v0.2, spike-gated); menu bar/system tray; Windows/Linux shells; plugin system; multi-window; WebSocket channel; path configuration and bridge components (v0.2 conventions); automated code signing/notarization.
 - **MVP boundary**: a Dart developer can `tauriel create myapp`, develop with hot reload in `tauriel run`, and `tauriel build` a shareable macOS .app + .dmg – with the architecture transport-proofed for iOS without any iOS feature work.
 
@@ -45,8 +45,8 @@
 
 - *Constraint*: no experimental Dart toolchain dependencies (excludes `native_toolchain_c`/build hooks) – native dylibs are pre-built and signed in Tauriel CI (ADR-002).
 - *Constraint*: `webview_run()` owns the main thread; the entire app is constructed and run in the server isolate via a top-level `setup` entrypoint (ADR-001).
-- *Dependency*: `trellis` v0.8.0 (pub.dev, mature) plus pre-release `trellis_shelf`/`trellis_dev` – Tauriel reuses their CSRF, security headers, fragment rendering, and dev reload instead of building in-house.
-- *Decision pending*: component library must be picked and pinned before vendoring – Shoelace 2.x (prior plan) is superseded by Web Awesome 3.x (see Decisions Log).
+- *Dependency*: `trellis` v0.8.0 (pub.dev, mature) plus unpublished v0.8.0 companion packages `trellis_shelf`/`trellis_dev` – Tauriel reuses their CSRF, security headers, fragment rendering, and dev reload instead of building in-house.
+- *Decision pending*: component library must be picked and pinned before vendoring – Shoelace 2.x (prior plan) is superseded by Web Awesome Core 3.x (see Decisions Log).
 
 ## Problem Definition
 
@@ -69,7 +69,7 @@ No framework lets a Dart developer write a backend in Dart and a frontend in sta
 - Prior v0.1 stalled with zero releases; ~370 LOC of salvageable scaffolding (response types, `AppConfig`, `EventBus`, `CommandRegistry`, isolate harness, CLI arg parsing) and zero tests.
 - HTMX 2.x is frozen (no new features); pinning 2.x means absorbing the full 4.x breaking migration within months of launch.
 - Hotwire Native supports iOS + Android only – no macOS/desktop. A hypermedia-native desktop + mobile shell is an open market niche.
-- Trellis core has 900+ tests and is published (v0.8.0); `trellis_shelf` ships CSRF middleware, security headers, and HTMX-aware rendering today.
+- Trellis core has 900+ tests and is published (v0.8.0); unpublished companion package `trellis_shelf` provides CSRF middleware, security headers, and HTMX-aware rendering today.
 
 ## Scope
 
@@ -77,9 +77,9 @@ No framework lets a Dart developer write a backend in Dart and a frontend in sta
 
 - **tauriel_core**: app lifecycle (server-isolate construction), command routing, SSE event bus with `refresh` + stream-action vocabulary, Trellis integration, composite asset resolution, security baseline.
 - **tauriel_ffi**: macOS webview shell – FFI bindings to the webview C lib, pre-built signed per-arch dylibs, native resolver.
-- **tauriel_components**: vendored HTMX 4 (htmax bundle), pinned component library, base CSS, `tauriel.js`/`tauriel.css`.
+- **tauriel_components**: vendored HTMX 4 (htmax bundle), selected component library when pinned (or base-CSS fallback), base CSS, `tauriel.js`/`tauriel.css`.
 - **tauriel_cli**: `tauriel create | run | build`; dev mode with hot reload.
-- **Default template**: todo-list app demonstrating commands, SSE push, Trellis templates, components.
+- **Default template**: todo-list app demonstrating commands, SSE push, Trellis templates, and selected components when pinned (or base-CSS fallback styling).
 - **Security**: CSRF on all mutating (non-GET/HEAD/OPTIONS) requests (transport-independent), security headers, `127.0.0.1` binding.
 - **Platform**: macOS 12+ (Apple Silicon + Intel; per-host-arch builds, universal binary is P2).
 - **Distribution**: .app bundle + .dmg.
@@ -113,13 +113,13 @@ The minimum viable release: a Dart developer can `tauriel create myapp`, write c
 | US01 | As a developer, I want to scaffold a new Tauriel project so I can start building quickly | `tauriel create myapp` creates a runnable project with the todo-list template, pubspec, and correct structure; `tauriel run` works immediately | Must / P0 |
 | US02 | As a developer, I want to register command handlers in Dart so the frontend can call backend functions | `app.command('name', handler)` inside the `setup` entrypoint auto-routes as `POST /command/name`, callable via HTMX `hx-post`; closures capture app state freely | Must / P0 |
 | US03 | As a developer, I want to push updates from backend to frontend so the UI updates in real time | `app.emit('event', data)` delivers an SSE event the page consumes via the htmx 4 SSE extension; DOM updates without user action | Must / P0 |
-| US04 | As a developer, I want a refresh-by-default push primitive so I don't bookkeep DOM ids for every update | `app.refresh()` triggers a client re-fetch + idiomorph of the current page, preserving scroll, focus, and `data-permanent` elements | Must / P0 |
+| US04 | As a developer, I want a refresh-by-default push primitive so I don't bookkeep DOM ids for every update | `app.refresh()` triggers a client re-fetch + idiomorph of the current page, with Tauriel-managed scroll/focus and `data-permanent` preservation | Must / P0 |
 | US05 | As a developer, I want to render pages and fragments from templates so I can build maintainable UIs | Trellis templates render full pages on navigation and fragments on HTMX requests from the same template, automatically | Must / P0 |
 | US06 | As a developer, I want to run my app locally in a native window | `tauriel run` starts the Shelf server in the server isolate and opens a macOS webview window at `http://127.0.0.1:PORT/` | Must / P0 |
 | US07 | As a developer, I want my edits visible without restarting so the dev loop stays fast | Template/CSS saves visible in the webview in < 2s without restart; Dart code changes applied via VM-service reload or automatic server-isolate restart with SSE reconnect | Must / P0 |
 | US08 | As a developer, I want to build a distributable macOS app | `tauriel build` produces an .app bundle + .dmg containing the AOT binary, signed dylibs, templates, and web assets; the .app runs on another Mac of the same architecture | Must / P0 |
 | US09 | As a developer, I want the full `AppConfig` surface validated and documented | Basic title/size/port wiring is delivered by FR1/FR6 (Must); this story covers the complete validated `AppConfig` surface (all fields, validation messages, documented defaults) | Should / P1 |
-| US10 | As a developer, I want HTMX and UI components available offline | All frontend assets served from vendored `tauriel_components` files; the app renders fully with networking disabled | Must / P0 |
+| US10 | As a developer, I want HTMX and any selected UI components available offline | All frontend assets served from vendored `tauriel_components` files; the app renders fully with networking disabled | Must / P0 |
 | US11 | As a developer, I want my app's localhost server secured against local cross-app attacks | CSRF token validated on every mutating (non-GET/HEAD/OPTIONS) request regardless of transport; missing/invalid token → 403; server bound to `127.0.0.1` only | Must / P0 |
 | US12 | As a developer, I want to return different response types from commands | `HtmlResponse`, `JsonResponse`, `RedirectResponse`, and rendered Trellis fragments all work as command returns | Must / P0 |
 | US13 | As a developer, I want my app to shut down cleanly on window close or Ctrl+C | Webview, Shelf server, and all isolates terminate without orphan processes or port leaks | Must / P0 |
@@ -179,14 +179,14 @@ The minimum viable release: a Dart developer can `tauriel create myapp`, write c
 
 **Acceptance Criteria**:
 - [ ] Built-in `GET /events` SSE endpoint modeled as a streamed Shelf `Response` body (no transport-specific push channel).
-- [ ] `app.refresh()` emits a refresh signal; the client re-fetches the current page and morphs it (idiomorph), preserving scroll position, focus, and `data-permanent` elements.
+- [ ] `app.refresh()` emits a refresh signal; the client re-fetches the current page and morphs it (idiomorph), while Tauriel's client layer preserves scroll position, focus, and `data-permanent` elements where HTMX's native preservation semantics are insufficient.
 - [ ] Request-id de-duplication (Turbo 8 semantics): `tauriel.js` attaches a generated request id to each mutating request; refresh signals carry the id of the originating request; the client that initiated that request suppresses its own refresh (it already swapped the response).
 - [ ] Stream-action vocabulary: typed Dart helpers for at most the Turbo-inspired set (append, prepend, before, after, replace, update, remove, morph, refresh) targeting elements by id; the vocabulary is deliberately capped – new actions require a PRD-level decision.
 - [ ] `app.emit('eventName', data)` sends named events with JSON data to all connected clients; data accepts Map, List, String, num, bool.
 - [ ] Multiple concurrent SSE clients all receive events (broadcast); disconnected clients are cleaned up with no memory leak.
 - [ ] Client reconnect (htmx 4 built-in exponential backoff) recovers the stream after a server-isolate restart; `pauseOnBackground` is disabled in the Tauriel SSE configuration (desktop windows report hidden states; the stream must persist).
 - [ ] On SSE reconnect, the client re-fetches and morphs the current page (`tauriel.js` reconnect handler) – events emitted while disconnected are lost by design, so reconnect recovery must not depend on them.
-- [ ] Multi-region updates from one event supported via `<hx-partial>` payloads.
+- [ ] Multi-region updates from one event supported via `<hx-partial>` payloads: an unnamed SSE `data:` frame (or HTML response) may contain one or more `<hx-partial>` elements; each partial must declare `hx-target` (CSS selector) or `id` (shorthand for `#id`), `hx-target` wins when both are present, `hx-swap` is optional and defaults to `innerHTML`, the wrapper is discarded, and partials apply in document order after the main swap.
 
 **Inputs / Outputs**:
 - **Inputs**: `app.refresh()`, stream-action helper calls, `app.emit(String, Object)`.
@@ -272,6 +272,7 @@ The minimum viable release: a Dart developer can `tauriel create myapp`, write c
 **Acceptance Criteria**:
 - [ ] CSRF token validated on every mutating (non-GET/HEAD/OPTIONS) request **regardless of transport** – loopback binding is never trusted alone, and htmx 4 issues PUT/DELETE/PATCH, so the invariant is method-class-anchored, not POST-anchored.
 - [ ] CSRF implemented via `trellis_shelf` middleware (double-submit HMAC-SHA256); its cookie behavior inside WKWebView **and** its header-only operating mode are verified before FR7 implementation begins – if cookies are unreliable, the header-only token flow is used (decision recorded). Contingency if `trellis_shelf` lacks the needed mode: patch it upstream (same author, co-developed) – not in-house CSRF in Tauriel.
+- [ ] Default token delivery contract: page-rendering safe requests generate or reuse a `trellis_shelf` token, set the signed `__csrf` cookie, expose the raw token to templates as `csrfToken`, and the base layout renders `<meta name="csrf-token" content="...">`; `tauriel.js` reads that meta value and sends it as `X-CSRF-Token` on every HTMX mutating request. `/events` and static assets are not token delivery surfaces. If header-only mode replaces the cookie flow, the equivalent token source, header name, refresh/re-sync behavior, and decision record are specified before implementation.
 - [ ] Token auto-attached to HTMX requests by `tauriel.js` (htmx 4 request-configuration hook); missing/invalid token → 403 with a clear message.
 - [ ] `GET /events` and static assets (read-only) do not require the token.
 - [ ] Security headers / CSP applied via `trellis_shelf` defaults, tightened for the webview context.
@@ -363,10 +364,10 @@ The minimum viable release: a Dart developer can `tauriel create myapp`, write c
 **Description**: All frontend assets vendored in `tauriel_components` – no CDN, no internet at runtime.
 
 **Acceptance Criteria**:
-- [ ] HTMX 4 vendored as the **htmax bundle** (htmx + extensions incl. SSE) pinned exactly at `4.0.0-beta4` (0BSD); `npx htmx.org@next upgrade-check` re-run before 4.0.0 final (framework-maintainer tooling only – never a project, app, or runtime dependency; the no-npm rule governs shipped artifacts).
-- [ ] Component library vendored only after the pin decision (Decisions Log): candidate is Web Awesome 3.x (Shoelace 2.x superseded); license and free-tier scope verified before vendoring. Decision point: before FR11 vendoring work starts. Fallback ordering if verification fails: Shoelace 2.x accepted-as-frozen → plain Trellis + base CSS only.
+- [ ] HTMX 4 vendored as the **htmax bundle** (htmx + extensions incl. SSE) pinned exactly at `4.0.0-beta4` (BSD-0-Clause); `npx htmx.org@next upgrade-check` re-run before 4.0.0 final (framework-maintainer tooling only – never a project, app, or runtime dependency; the no-npm rule governs shipped artifacts).
+- [ ] Component library vendored only after the pin decision (Decisions Log): candidate is Web Awesome Core 3.x (MIT; Shoelace 2.x superseded); Pro components/themes/patterns/assets are excluded unless redistribution terms are explicitly accepted. Decision point: before FR11 vendoring work starts. Fallback ordering if verification fails: Shoelace 2.x accepted-as-frozen → plain Trellis + base CSS only.
 - [ ] Base CSS with custom properties for light/dark theme tokens.
-- [ ] `tauriel.js`: CSRF token attachment (FR7), request-id attachment + refresh suppression (FR3), SSE configuration (`pauseOnBackground: false`) + reconnect re-fetch handler (FR3), `data-permanent` element preservation through morphs (via the htmx 4 morph hook – verify the hook exists alongside FR13-adjacent work; it is a Hotwire convention, not a native htmx capability; default if no sufficient hook exists: `tauriel.js` implements preservation via pre/post-morph element capture, or the `data-permanent` contract downgrades to Should with a recorded decision), component-library form integration as needed.
+- [ ] `tauriel.js`: CSRF token attachment from the rendered `csrfToken` meta contract (FR7), request-id attachment + refresh suppression (FR3), SSE configuration (`pauseOnBackground: false`) + reconnect re-fetch handler (FR3), `data-permanent` element preservation through morphs (via the htmx 4 morph hook – verify the hook exists alongside FR13-adjacent work; it is a Hotwire convention, not a native htmx capability; default if no sufficient hook exists: `tauriel.js` implements preservation via pre/post-morph element capture, or the `data-permanent` contract downgrades to Should with a recorded decision), component-library form integration as needed.
 - [ ] Assets served at stable `/assets/*` paths (FR5).
 - [ ] `VENDORS.md` documents exact versions, licenses, and upgrade procedure.
 - [ ] The app renders and functions fully with networking disabled (loopback only).
@@ -390,7 +391,7 @@ The minimum viable release: a Dart developer can `tauriel create myapp`, write c
 - [ ] Rendering via Trellis templates: full page + fragments from the same templates.
 - [ ] SSE demonstrated both ways: `app.refresh()` for list updates and a named-event badge counter via stream actions.
 - [ ] `data-permanent` demonstrated (e.g. a filter input that survives refresh morphs).
-- [ ] Components from the pinned library (or base-CSS-only styling if the Decisions Log fallback bottoms out); clean styling from base CSS.
+- [ ] Components from the selected pinned library (or base-CSS-only styling if the Decisions Log fallback bottoms out); clean styling from base CSS.
 - [ ] Code commented to teach the patterns; works immediately after `tauriel create` + `tauriel run`.
 
 **Inputs / Outputs**:
@@ -436,7 +437,7 @@ The minimum viable release: a Dart developer can `tauriel create myapp`, write c
 1. Developer runs `tauriel create myapp`; CLI scaffolds the todo template and runs `dart pub get`.
 2. Developer runs `cd myapp && tauriel run`.
 3. Server isolate starts (JIT, VM service on), binds `127.0.0.1` on an auto-assigned port; native window opens at the served URL.
-4. Todo app renders from Trellis templates with HTMX 4 + components.
+4. Todo app renders from Trellis templates with HTMX 4 and selected components (or base CSS if the component fallback is used).
 5. Developer edits a template – the page updates in < 2s without restart.
 6. Developer edits a command handler – CLI reloads (or restarts the server isolate); the SSE connection reconnects automatically.
 7. Ctrl+C or window close stops everything cleanly.
@@ -455,7 +456,7 @@ The minimum viable release: a Dart developer can `tauriel create myapp`, write c
 
 #### Flow 4: Push Server State to the UI
 
-1. Default path: a background task calls `app.refresh()`; every connected page re-fetches and morphs – scroll, focus, and `data-permanent` elements preserved; no DOM-id bookkeeping.
+1. Default path: a background task calls `app.refresh()`; every connected page re-fetches and morphs while Tauriel preserves scroll, focus, and `data-permanent` elements; no DOM-id bookkeeping.
 2. High-frequency path: the handler uses a stream-action helper (e.g. append to a list, update a badge) for targeted updates where a full refresh is wasteful.
 3. Failure path: the server isolate restarts (crash or hot-restart); the SSE client reconnects with backoff and the UI recovers via refresh.
 
@@ -506,7 +507,7 @@ The minimum viable release: a Dart developer can `tauriel create myapp`, write c
 | Recipient's Mac blocks the ad-hoc-signed app (Gatekeeper) | Expected for v0.1: quarantined first launch | Right-click → Open (or clear quarantine attribute) – documented contract (FR10) |
 | Dylib blocked by Gatekeeper/quarantine on first run | Load error distinguishing signature/quarantine cause with remediation | ADR-002 smoke-test gate exists to prevent this shipping |
 | CSRF cookie unreliable inside WKWebView | Header-only token flow used instead (FR7) | Decision recorded once verified |
-| CSRF token mismatch | 403 with clear message | Page reload re-syncs token |
+| CSRF token mismatch | 403 with clear message | Page reload re-syncs the active FR7 token source + header contract; in default cookie mode this refreshes the `__csrf` cookie and rendered `csrfToken` meta flow |
 | `tauriel create` into an existing directory | Error, no partial writes | Developer picks a new name |
 | `dart pub get` fails during create | Project still created; error + manual-fix guidance printed | Developer resolves and re-runs pub get |
 | `tauriel run`/`build` outside a Tauriel project | Actionable error ("not a Tauriel project") | Developer runs `tauriel create` first |
@@ -534,7 +535,7 @@ The minimum viable release: a Dart developer can `tauriel create myapp`, write c
 - Developers have the Dart SDK installed.
 - HTMX 4.0.0 final ships in roughly the researched window (Summer 2026); beta4 is feature-complete/bug-fix-only, so pinning it is safe for development now.
 - `webview` C lib remains maintained for macOS (its lack of an iOS roadmap is already designed around via ADR-004).
-- Trellis pre-release packages (`trellis_shelf`, `trellis_dev`) are co-developed and can absorb integration fixes during v0.1 (same author; local repos available).
+- Trellis companion packages (`trellis_shelf`, `trellis_dev`) are co-developed at v0.8.0 and can absorb integration fixes during v0.1 (same author; local repos available); they must be published before Tauriel packages that depend on them can publish.
 - `trellis_shelf` CSRF can operate header-only if double-submit cookies prove unreliable in WKWebView.
 - Early adopters tolerate alpha-quality software and manual code signing.
 - The ~370 LOC of existing scaffolding (response types, `AppConfig`, `EventBus`, `CommandRegistry`, isolate harness, CLI arg parsing) is salvageable but carries zero tests – tests are written as part of v0.1, not retrofitted later.
@@ -546,10 +547,10 @@ The minimum viable release: a Dart developer can `tauriel create myapp`, write c
 | `webview` C lib (pre-built signed dylibs) | macOS native window; desktop-only with no iOS roadmap – iOS path is independent (ADR-004) |
 | `package:shelf` (+ `shelf_router`) | HTTP server and the transport seam itself; Dart-team maintained |
 | `trellis` v0.8.0 (pub.dev) | Template engine – pages, fragments, inheritance, i18n; 900+ tests |
-| `trellis_shelf` v0.1 (pre-release) | CSRF middleware, security headers, HTMX-aware rendering – replaces planned in-house work; pre-release API risk. **Must be published to pub.dev before `tauriel_core` can publish** (pub.dev rejects path/git deps) |
-| `trellis_dev` v0.1 (pre-release) | Dev-mode SSE browser reload – part of the FR9 hot-reload stack. Same pub.dev publish precondition as `trellis_shelf` |
-| HTMX 4.0.0-beta4 / htmax bundle (0BSD) | Frontend wire library incl. fetch-based SSE and idiomorph; pinned exactly; upgrade-check before final |
-| Component library (Web Awesome 3.x candidate) | UI components – **decision to pin before vendoring** (see Decisions Log) |
+| `trellis_shelf` v0.8.0 (unpublished companion package) | CSRF middleware, security headers, HTMX-aware rendering – replaces planned in-house work; pre-release API risk. **Must be published to pub.dev before `tauriel_core` can publish** (pub.dev rejects path/git deps) |
+| `trellis_dev` v0.8.0 (unpublished companion package) | Dev-mode SSE browser reload – part of the FR9 hot-reload stack. Same pub.dev publish precondition as `trellis_shelf` |
+| HTMX 4.0.0-beta4 / htmax bundle (BSD-0-Clause) | Frontend wire library incl. fetch-based SSE and idiomorph; pinned exactly; upgrade-check before final |
+| Component library (Web Awesome Core 3.x candidate) | UI components – **decision to pin before vendoring** (see Decisions Log); Pro assets excluded unless redistribution terms are explicitly accepted |
 | `package:ffigen` | FFI binding generation (bindings checked in; not a runtime dep) |
 | `package:args` | CLI argument parsing |
 | Tauriel CI signing pipeline | Builds + signs per-arch dylibs; needed before `tauriel_ffi` can publish |
@@ -562,14 +563,14 @@ The minimum viable release: a Dart developer can `tauriel create myapp`, write c
 | Trellis + `trellis_shelf` for templating, CSRF, security headers, fragment rendering | Mature engine (v0.8.0, 900+ tests), same-author co-development; subsumes the old in-house F09 CSRF plan and the deferred "leafy" templating project | In-house CSRF + plain HTML (old plan); leafy/dart-leaf (superseded) |
 | HTMX 4 (pin `4.0.0-beta4`, htmax bundle) instead of 2.x | Greenfield framework shipping after 4.0 final; pinning 2.x means absorbing the full breaking migration within months. Beta4 is feature-complete; fetch-based SSE is required by the iOS transport design | HTMX 2.x (frozen; migration debt) |
 | SSE via htmx 4 fetch-based extension, `pauseOnBackground: false` | Desktop windows report hidden states; the stream must persist. Fetch-based SSE also rides custom-scheme transports (iOS) | EventSource-based SSE (incompatible with custom schemes) |
-| Hotwire-inspired push conventions: morph-refresh default (`app.refresh()`), capped stream-action vocabulary, `data-permanent`/scroll-preservation contract | Eliminates per-feature DOM-id bookkeeping; idiomorph in htmx 4 core makes it nearly free; desktop apps hit state-preservation harder than websites | Per-event `sse-swap` wiring only (old plan – kept as the low-level tier) |
+| Hotwire-inspired push conventions: morph-refresh default (`app.refresh()`), capped stream-action vocabulary, `data-permanent`/scroll-preservation contract | Eliminates per-feature DOM-id bookkeeping; idiomorph in htmx 4 core makes it nearly free; desktop apps hit state-preservation harder than websites | Per-event swap wiring only (old plan – kept as the low-level tier) |
 | Dev-mode hot reload is an MVP requirement | Surfaced during ADR-001 review; the edit-restart loop undermines the DX pitch. Layered: Trellis devMode (instant), VM-service reload (fast, spike-gated), isolate restart (guaranteed) | Manual restart only (old plan – rejected) |
 | ADR-001 Option D – app constructed in the server isolate via top-level entrypoint | Preserves closure DX; nothing crosses the isolate boundary but `AppConfig` + port handshake; iOS-symmetric; enables hot reload | Message-passing proxies; single isolate + native event-loop thread (AppKit crashes) |
 | ADR-002 Option A – webview C lib + pre-built signed per-arch dylibs in `tauriel_ffi` | Zero build tools for app devs; no experimental toolchain deps; deterministic | CLI-managed compile; `package:objective_c` bindings now; unified Swift host (kills hot reload, gates macOS on unproven runtime path) |
 | ADR-003 Option D – composite `AssetResolver` + Trellis `FileSystemLoader` (devMode/bundle) | Forced: Trellis `AssetLoader` is JIT-only, so runtime package-URI resolution cannot serve AOT production; same chain enumerates assets for `tauriel build` | Filesystem-only with context detection; embed-as-Dart-constants |
 | ADR-004 Option B – the Shelf `Handler` is the transport seam | Loopback HTTP is adapter #1; iOS scheme handler is adapter #2 later; SSE = streamed response body; full `trellis_shelf` middleware reuse; zero v0.1 cost | Reified transport interface now (one-implementation layer); defer entirely (invites socket coupling) |
 | CSRF transport-independent (never trust loopback alone) | ADR-004 discipline rule; prevents the classic loopback-trust regression and keeps iOS viable | Loopback-bind-only; Origin-header check (spoofable) |
-| Component library: **decide and pin before vendoring** (candidate Web Awesome 3.x) | Old plan's Shoelace 2.x is superseded by Web Awesome 3.x (freemium – license/free-tier scope must be verified). Decision point: before FR11 vendoring starts. Fallback if verification fails: Shoelace 2.x accepted-as-frozen → plain Trellis + base CSS only. Blocking only for FR11/FR12 vendoring work, not for core | Shoelace 2.x (superseded); Fluent UI; Material Web |
+| Component library: **decide and pin before vendoring** (candidate Web Awesome Core 3.x) | Old plan's Shoelace 2.x is superseded by Web Awesome Core 3.x (MIT); Web Awesome Pro components/themes/patterns/assets are excluded unless redistribution terms are explicitly accepted. Decision point: before FR11 vendoring starts. Fallback if verification fails: Shoelace 2.x accepted-as-frozen → plain Trellis + base CSS only. Blocking only for FR11/FR12 vendoring work, not for core | Shoelace 2.x (superseded); Fluent UI; Material Web |
 | Two timeboxed spikes (dev-loop FR13, iOS FR14) | Convert the two "probable but unverified" claims (VM reload with blocked main isolate; SSE through `WKURLSchemeHandler`) into recorded evidence; iOS spike gates the roadmap, not the release | Assume and discover during implementation (schedule risk) |
 | macOS-only delivery, iOS-proofed architecture | iOS has no supported standalone Dart (AOT-embed path is DIY); shipping macOS now with the transport seam keeps iOS to "write one adapter" | Delay v0.1 for dual-platform (no evidence base yet); drop iOS entirely (forfeits the open niche) |
 | .app + .dmg as build output; todo list as default template; in-memory data only | Carried over from the prior PRD – still correct: .dmg is the standard share format; todo demonstrates CRUD + lists + forms + SSE; no database keeps scope lean | AOT binary only; counter template; bundled persistence |

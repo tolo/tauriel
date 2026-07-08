@@ -43,6 +43,11 @@
 <!-- ADR briefs under docs/adrs/ awaiting trade-off analysis (status "Pending analysis").
      Run `andthen:architecture --mode trade-off` to resolve each into a finalized ADR. -->
 
-- None. Briefs 001–003 were resolved by trade-off analysis on 2026-06-12 (see Current ADRs;
-  the `*-brief-*.md` files remain as historical ADR inputs). Trade-off artifacts:
-  `docs/research/tauriel-v0.1-adrs/` + report `docs/research/tauriel-v0.1-adrs-architecture-claude-2026-06-12.md`.
+- [ADR-005 brief](adrs/005-brief-security-composition-mounted-handler.md) — Security middleware
+  composition around a mounted external handler (added 2026-07-05, from DartClaw R6,
+  `docs/specs/dartclaw-host-app-requirements.md`). Joint decision with DartClaw; **must resolve
+  before plan story S06 executes**. Loopback binding is a fixed point, not part of the analysis.
+
+Briefs 001–003 were resolved by trade-off analysis on 2026-06-12 (see Current ADRs;
+the `*-brief-*.md` files remain as historical ADR inputs). Trade-off artifacts:
+`docs/research/tauriel-v0.1-adrs/` + report `docs/research/tauriel-v0.1-adrs-architecture-claude-2026-06-12.md`.

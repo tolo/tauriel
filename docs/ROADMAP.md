@@ -26,11 +26,16 @@
 | Spikes (dev-loop reload; iOS feasibility) | v0.1 | Not Started |
 
 ## Phase 2: v0.2 — Native polish + cross-platform
-<!-- Goal: iOS shell (spike-gated), menu bar/tray, and the first non-macOS desktop shells. -->
+<!-- Goal: iOS shell (spike-gated), menu bar/tray, and the first non-macOS desktop shells.
+     DartClaw (first flagship consumer) desktop milestone gates on tray + notifications;
+     see docs/specs/dartclaw-host-app-requirements.md (REQ-003..REQ-007). -->
 
 **Success Criteria:**
 - [ ] iOS shell (thin Swift host, scheme-handler transport adapter) — gated on the v0.1 iOS feasibility spike
-- [ ] macOS menu bar / system tray (ObjC shim)
+- [ ] macOS menu bar / system tray (ObjC shim; REQ-004 — includes app-alive-with-window-closed lifecycle change vs v0.1 FR1)
+- [ ] Native notifications (`UNUserNotificationCenter` via ObjC shim; REQ-003)
+- [ ] Deep links / custom URL scheme handler (REQ-005 — required by notification click-through)
+- [ ] Secure storage primitive (Keychain FFI; REQ-006)
 - [ ] Windows FFI shell (WebView2)
 - [ ] Linux FFI shell (webkit2gtk)
 - [ ] Path configuration + bridge components conventions
@@ -39,5 +44,6 @@
 <!-- Acknowledged, not yet scheduled (from PRD "Out of Scope"). -->
 
 - Flutter shell fallback (`tauriel_flutter`), plugin system
-- Multi-window, WebSocket channel, auto-updater, custom protocol handler (`tauriel://`)
+- Multi-window, WebSocket channel, auto-updater
+- SSE resilience hooks: wake-from-sleep / network-change shell events (REQ-007, v0.2+)
 - Compile-time asset embedding, Android, code-signing/notarization automation

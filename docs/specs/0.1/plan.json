@@ -1,0 +1,631 @@
+{
+  "schemaVersion": "1",
+  "prd": "prd.md",
+  "references": [
+    "docs/PRODUCT.md",
+    "docs/PRODUCT-BACKLOG.md",
+    "docs/ROADMAP.md",
+    "docs/ARCHITECTURE.md",
+    "docs/STACK.md",
+    "docs/UBIQUITOUS_LANGUAGE.md",
+    "docs/LEARNINGS.md",
+    "docs/DECISIONS.md",
+    "docs/adrs/001-isolate-boundary-design.md",
+    "docs/adrs/002-native-library-distribution.md",
+    "docs/adrs/003-asset-resolution-strategy.md",
+    "docs/adrs/004-transport-seam.md",
+    "docs/research/tauriel-v0.1-adrs/recommendation.md"
+  ],
+  "overview": {
+    "summary": "Start with the core runtime seams: app lifecycle, the Shelf handler shape, command/page/SSE/static routing, and the dev-loop spike that de-risks `tauriel run`. Once those contracts exist, security wraps the full request surface instead of being retrofitted route by route.\n\nThe second phase builds the native shell and starter app experience on top of those contracts. The CLI then layers create/run/build workflows over the same package and template surfaces, followed by the iOS feasibility spike and release-readiness pass.",
+    "phases": [
+      {
+        "id": "P1",
+        "name": "Core contracts",
+        "waves": [
+          "W1",
+          "W2",
+          "W3"
+        ]
+      },
+      {
+        "id": "P2",
+        "name": "Native shell and starter experience",
+        "waves": [
+          "W4",
+          "W5"
+        ]
+      },
+      {
+        "id": "P3",
+        "name": "Developer workflows",
+        "waves": [
+          "W6",
+          "W7"
+        ]
+      },
+      {
+        "id": "P4",
+        "name": "Roadmap and release readiness",
+        "waves": [
+          "W8",
+          "W9"
+        ]
+      }
+    ]
+  },
+  "sharedDecisions": [
+    {
+      "title": "Shelf Handler remains the seam",
+      "description": "S01 produces one transport-blind Shelf Handler; S02-S06, S10-S12 must consume that handler without adding socket-specific assumptions or a custom transport interface.",
+      "stories": [
+        "S01",
+        "S02",
+        "S03",
+        "S04",
+        "S05",
+        "S06",
+        "S10",
+        "S11",
+        "S12"
+      ]
+    },
+    {
+      "title": "Server isolate owns app construction",
+      "description": "S01 establishes the top-level/static setup contract; S02-S04 and S08 rely on handlers, templates, and event state being constructed inside the server isolate.",
+      "stories": [
+        "S01",
+        "S02",
+        "S03",
+        "S04",
+        "S08",
+        "S10"
+      ]
+    },
+    {
+      "title": "Route precedence is centralized",
+      "description": "S01 defines the ordered route-slot API and precedence; S02-S06 consume command, page, event, asset, and security slots without each story inventing a router.",
+      "stories": [
+        "S01",
+        "S02",
+        "S03",
+        "S04",
+        "S05",
+        "S06"
+      ]
+    },
+    {
+      "title": "Assets and templates use separate resolution paths",
+      "description": "S05 owns the asset resolver and build enumeration contract; S03 owns Trellis template loading and must not use Trellis AssetLoader for AOT production.",
+      "stories": [
+        "S03",
+        "S05",
+        "S08",
+        "S11"
+      ]
+    },
+    {
+      "title": "tauriel.js owns browser runtime glue",
+      "description": "S05 owns vendored client runtime assets; S04 and S06 define the SSE and CSRF server contracts that tauriel.js must consume.",
+      "stories": [
+        "S04",
+        "S05",
+        "S06",
+        "S08",
+        "S10"
+      ]
+    },
+    {
+      "title": "External handler mounts into the slot order",
+      "description": "S01 defines a mount slot where an externally-built Shelf Handler is served through the same transport-blind seam (first consumer: DartClaw, docs/specs/dartclaw-host-app-requirements.md R1); S06 security middleware composes around that slot per ADR-005 instead of double-applying or conflicting.",
+      "stories": [
+        "S01",
+        "S06"
+      ]
+    },
+    {
+      "title": "PRD reboot wins over stale older docs",
+      "description": "S05 and S13 must follow the rebooted PRD and ADRs when README, STACK, or ARCHITECTURE still mention HTMX 2.x or Shoelace as current defaults.",
+      "stories": [
+        "S05",
+        "S08",
+        "S13"
+      ]
+    }
+  ],
+  "bindingConstraints": [
+    {
+      "featureId": "FR1",
+      "anchor": "prd.md#fr1-app-lifecycle--isolate-boundary",
+      "verbatim": "`webview_run()` owns the main thread; the entire app is constructed and run in the server isolate via a top-level `setup` entrypoint (ADR-001)."
+    },
+    {
+      "featureId": "FR7",
+      "anchor": "prd.md#fr7-security-baseline",
+      "verbatim": "CSRF token validated on every mutating (non-GET/HEAD/OPTIONS) request **regardless of transport** - loopback binding is never trusted alone, and htmx 4 issues PUT/DELETE/PATCH, so the invariant is method-class-anchored, not POST-anchored."
+    },
+    {
+      "featureId": "FR7",
+      "anchor": "prd.md#fr7-security-baseline",
+      "verbatim": "Shelf binds `127.0.0.1` only - never `0.0.0.0`."
+    },
+    {
+      "featureId": "FR11",
+      "anchor": "prd.md#fr11-vendored-frontend-bundle",
+      "verbatim": "HTMX 4 vendored as the **htmax bundle** (htmx + extensions incl. SSE) pinned exactly at `4.0.0-beta4` (BSD-0-Clause); `npx htmx.org@next upgrade-check` re-run before 4.0.0 final (framework-maintainer tooling only - never a project, app, or runtime dependency; the no-npm rule governs shipped artifacts)."
+    },
+    {
+      "featureId": "FR5",
+      "anchor": "prd.md#fr5-asset-serving--resolution",
+      "verbatim": "`tauriel build` bundles `web/` and framework assets by iterating the same resolver chain - no separate copy logic for assets; `templates/` is the named exception, copied wholesale (FR10, ADR-003)."
+    },
+    {
+      "featureId": "FR10",
+      "anchor": "prd.md#fr10-cli--tauriel-build",
+      "verbatim": "v0.1 distribution contract: an ad-hoc-signed app transferred to another Mac is quarantined by Gatekeeper - the recipient must right-click -> Open (or clear the quarantine attribute) on first launch; `tauriel build` output and the README state this until notarization lands."
+    },
+    {
+      "featureId": "FR14",
+      "anchor": "prd.md#fr14-spike--ios-feasibility",
+      "verbatim": "Default on inconclusive expiry of the timebox: iOS is deferred from the roadmap until the spike is re-run (recorded as a roadmap decision; the timebox itself is set at planning time)."
+    }
+  ],
+  "stories": [
+    {
+      "id": "S01",
+      "name": "Runtime lifecycle and transport seam",
+      "phase": "P1",
+      "wave": "W1",
+      "dependsOn": [],
+      "parallel": true,
+      "risk": "high",
+      "status": "spec-ready",
+      "fis": "docs/specs/0.1/s01-runtime-lifecycle-and-transport-seam.md",
+      "owner": null,
+      "scope": "Establish the app lifecycle contract from `Tauriel.run` through server-isolate startup, port handshake, transport-blind Shelf handler creation, basic `AppConfig` validation, and clean production shutdown. Includes the public setup shape, process failure behavior, and a mount slot for an externally-built Shelf `Handler` in the ordered composition (API shape only); excludes concrete command/page/SSE/static implementations beyond the handler extension points consumed by later stories.",
+      "sourceRefs": [
+        "FR1",
+        "US06",
+        "US13",
+        "prd.md#fr1-app-lifecycle--isolate-boundary",
+        "prd.md#flow-1-create-and-run-a-new-app",
+        "docs/adrs/001-isolate-boundary-design.md",
+        "docs/adrs/004-transport-seam.md"
+      ],
+      "provenance": null,
+      "assetRefs": [
+        "docs/ARCHITECTURE.md",
+        "docs/UBIQUITOUS_LANGUAGE.md"
+      ],
+      "notes": "This story owns the shared handler composition seam that later routing stories extend. The external-handler mount slot (docs/specs/dartclaw-host-app-requirements.md R1, added 2026-07-05) is API shape only: mounted before app `web/` fallback, unmatched requests fall through; security composition around it is S06/ADR-005."
+    },
+    {
+      "id": "S02",
+      "name": "Command and response contracts",
+      "phase": "P1",
+      "wave": "W2",
+      "dependsOn": [
+        "S01"
+      ],
+      "parallel": true,
+      "risk": "medium",
+      "status": "spec-ready",
+      "fis": "docs/specs/0.1/s02-command-and-response-contracts.md",
+      "owner": null,
+      "scope": "Make named Dart commands callable through `POST /command/<name>` with validated registration, request context parsing, response conversion, error behavior, and startup-time registration limits. Includes `HtmlResponse`, `JsonResponse`, `RedirectResponse`, and the command-side fragment return contract; excludes Trellis page rendering internals, CSRF enforcement, and template app wiring.",
+      "sourceRefs": [
+        "FR2",
+        "FR12",
+        "US02",
+        "US12",
+        "prd.md#fr2-command-system",
+        "prd.md#flow-3-add-a-custom-command-with-a-fragment-response"
+      ],
+      "provenance": null,
+      "assetRefs": [
+        "docs/UBIQUITOUS_LANGUAGE.md"
+      ],
+      "notes": null
+    },
+    {
+      "id": "S03",
+      "name": "Trellis pages and fragments",
+      "phase": "P1",
+      "wave": "W2",
+      "dependsOn": [
+        "S01"
+      ],
+      "parallel": true,
+      "risk": "medium",
+      "status": "spec-ready",
+      "fis": "docs/specs/0.1/s03-trellis-pages-and-fragments.md",
+      "owner": null,
+      "scope": "Add `app.page` and Trellis-backed full-page and HTMX-fragment rendering so navigation and fragment requests can use the same templates. Includes dev/prod template loader behavior, debug-vs-production render errors, and command-handler fragment integration points; excludes static asset resolution, security middleware, and the default todo template.",
+      "sourceRefs": [
+        "FR4",
+        "US05",
+        "prd.md#fr4-trellis-template-rendering",
+        "prd.md#flow-3-add-a-custom-command-with-a-fragment-response"
+      ],
+      "provenance": null,
+      "assetRefs": [
+        "docs/adrs/003-asset-resolution-strategy.md",
+        "docs/LEARNINGS.md"
+      ],
+      "notes": "Trellis `AssetLoader` is out of scope for production template loading because it is JIT-only."
+    },
+    {
+      "id": "S04",
+      "name": "SSE push and refresh vocabulary",
+      "phase": "P1",
+      "wave": "W2",
+      "dependsOn": [
+        "S01"
+      ],
+      "parallel": true,
+      "risk": "high",
+      "status": "spec-ready",
+      "fis": "docs/specs/0.1/s04-sse-push-and-refresh-vocabulary.md",
+      "owner": null,
+      "scope": "Deliver the server-side SSE event bus, streamed `/events` response, `app.emit`, `app.refresh`, capped stream-action helpers, request-id refresh de-duplication contract, reconnect recovery contract, and multi-region partial update semantics. Includes server wire format and client-facing contract boundaries; excludes vendoring the browser runtime files and CSRF token attachment.",
+      "sourceRefs": [
+        "FR3",
+        "US03",
+        "US04",
+        "prd.md#fr3-sse-event-bus--push-vocabulary",
+        "prd.md#flow-4-push-server-state-to-the-ui",
+        "prd.md#edge-cases"
+      ],
+      "provenance": null,
+      "assetRefs": [
+        "docs/adrs/004-transport-seam.md",
+        "docs/LEARNINGS.md"
+      ],
+      "notes": "The concrete `tauriel.js` implementation of client hooks is owned by S05."
+    },
+    {
+      "id": "S05",
+      "name": "Asset resolver and frontend bundle",
+      "phase": "P1",
+      "wave": "W2",
+      "dependsOn": [
+        "S01"
+      ],
+      "parallel": true,
+      "risk": "high",
+      "status": "spec-ready",
+      "fis": "docs/specs/0.1/s05-asset-resolver-and-frontend-bundle.md",
+      "owner": null,
+      "scope": "Provide the composite asset resolver, locked URL namespace, route/static precedence, traversal protection, asset enumeration for build, vendored HTMX 4/component/base assets, `VENDORS.md`, and `tauriel.js`/`tauriel.css` browser runtime assets. Includes offline rendering expectations and client hooks for SSE, refresh suppression, preservation, and CSRF header attachment; excludes the security server-side validation and default todo template.",
+      "sourceRefs": [
+        "FR5",
+        "FR11",
+        "US10",
+        "prd.md#fr5-asset-serving--resolution",
+        "prd.md#fr11-vendored-frontend-bundle",
+        "prd.md#decisions-log"
+      ],
+      "provenance": null,
+      "assetRefs": [
+        "docs/adrs/003-asset-resolution-strategy.md",
+        "docs/STACK.md",
+        "docs/LEARNINGS.md",
+        "packages/tauriel_components/assets/VENDORS.md"
+      ],
+      "notes": "When existing docs mention HTMX 2.x or Shoelace as current, the rebooted PRD and ADRs are authoritative for v0.1 planning."
+    },
+    {
+      "id": "S06",
+      "name": "Security baseline",
+      "phase": "P1",
+      "wave": "W3",
+      "dependsOn": [
+        "S02",
+        "S03",
+        "S04",
+        "S05"
+      ],
+      "parallel": false,
+      "risk": "high",
+      "status": "spec-ready",
+      "fis": "docs/specs/0.1/s06-security-baseline.md",
+      "owner": null,
+      "scope": "Apply transport-independent request security across the mutating request surface with `trellis_shelf` CSRF, security headers, loopback-only binding, token delivery to templates, HTMX header attachment compatibility, and debug/production error behavior. Includes validation of cookie-vs-header token mode before implementation and resolving ADR-005 (security composition around the S01 mount slot) before middleware wiring; excludes writing in-house CSRF and non-core template styling.",
+      "sourceRefs": [
+        "FR7",
+        "US11",
+        "prd.md#fr7-security-baseline",
+        "prd.md#non-functional-requirements",
+        "prd.md#edge-cases"
+      ],
+      "provenance": null,
+      "assetRefs": [
+        "docs/adrs/004-transport-seam.md",
+        "docs/DECISIONS.md"
+      ],
+      "notes": "This story must cover all mutating methods, not only POST commands."
+    },
+    {
+      "id": "S07",
+      "name": "macOS webview shell and dylibs",
+      "phase": "P2",
+      "wave": "W4",
+      "dependsOn": [
+        "S01"
+      ],
+      "parallel": true,
+      "risk": "high",
+      "status": "spec-ready",
+      "fis": "docs/specs/0.1/s07-macos-webview-shell-and-dylibs.md",
+      "owner": null,
+      "scope": "Implement the macOS native shell through pure Dart FFI to the webview C library, including generated bindings, per-architecture signed dylib resolution, window title/size/navigation, main-thread `webview_run`, debug inspector behavior, load-error diagnostics, and window-close process termination. Excludes CLI build bundling and app template concerns.",
+      "sourceRefs": [
+        "FR6",
+        "US06",
+        "prd.md#fr6-macos-webview-shell",
+        "prd.md#flow-1-create-and-run-a-new-app"
+      ],
+      "provenance": null,
+      "assetRefs": [
+        "docs/adrs/002-native-library-distribution.md",
+        "docs/adrs/001-isolate-boundary-design.md",
+        "docs/research/05-pure-ffi-deep-dive.md"
+      ],
+      "notes": null
+    },
+    {
+      "id": "S08",
+      "name": "Create command and todo template",
+      "phase": "P2",
+      "wave": "W4",
+      "dependsOn": [
+        "S02",
+        "S03",
+        "S04",
+        "S05",
+        "S06"
+      ],
+      "parallel": true,
+      "risk": "medium",
+      "status": "spec-ready",
+      "fis": "docs/specs/0.1/s08-create-command-and-todo-template.md",
+      "owner": null,
+      "scope": "Make `tauriel create <name>` scaffold a runnable project from the default todo template and demonstrate the required Tauriel patterns: commands, Trellis pages/fragments, SSE refresh and named-event updates, `data-permanent`, selected component assets or base-CSS fallback, local path overrides before publication, and immediate `dart pub get` workflow. Excludes `tauriel run` orchestration and build packaging.",
+      "sourceRefs": [
+        "FR8",
+        "FR12",
+        "US01",
+        "prd.md#fr8-cli--tauriel-create",
+        "prd.md#fr12-default-todo-template",
+        "prd.md#flow-1-create-and-run-a-new-app"
+      ],
+      "provenance": null,
+      "assetRefs": [
+        "templates/default/",
+        "docs/UBIQUITOUS_LANGUAGE.md"
+      ],
+      "notes": null
+    },
+    {
+      "id": "S09",
+      "name": "Dev-loop reload spike",
+      "phase": "P2",
+      "wave": "W5",
+      "dependsOn": [
+        "S01",
+        "S07"
+      ],
+      "parallel": false,
+      "risk": "high",
+      "status": "spec-ready",
+      "fis": "docs/specs/0.1/s09-dev-loop-reload-spike.md",
+      "owner": null,
+      "scope": "Run and record the dev-loop spike that validates or refutes VM-service `reloadSources` with the main isolate blocked in `webview_run`, proves the restart fallback actor, measures observed constraints, and records the outcome against ADR-001 and FR9. Includes the default downgrade path when the timebox is inconclusive; excludes productionizing the `tauriel run` workflow.",
+      "sourceRefs": [
+        "FR13",
+        "US15",
+        "prd.md#fr13-spike--dev-loop-reload-validation",
+        "prd.md#fr9-cli--tauriel-run-with-hot-reload"
+      ],
+      "provenance": null,
+      "assetRefs": [
+        "docs/adrs/001-isolate-boundary-design.md"
+      ],
+      "notes": "Run after S01 and S07 so the blocked-main webview evidence uses the real runtime seam and native shell, not missing prerequisites. This story should execute before S10 chooses how much VM-service fast path to promise."
+    },
+    {
+      "id": "S10",
+      "name": "Run command and hot reload",
+      "phase": "P3",
+      "wave": "W6",
+      "dependsOn": [
+        "S07",
+        "S08",
+        "S09"
+      ],
+      "parallel": false,
+      "risk": "high",
+      "status": "spec-ready",
+      "fis": "docs/specs/0.1/s10-run-command-and-hot-reload.md",
+      "owner": null,
+      "scope": "Make `tauriel run` detect a Tauriel project, start dev mode from source with VM service enabled, open the native shell, deliver template/CSS reload under 2 seconds, apply the S09-backed Dart reload or isolate-restart behavior, preserve CSRF key material across restarts, report reload outcomes, and shut down cleanly on Ctrl+C. Excludes build packaging and create-template generation.",
+      "sourceRefs": [
+        "FR9",
+        "US07",
+        "prd.md#fr9-cli--tauriel-run-with-hot-reload",
+        "prd.md#flow-1-create-and-run-a-new-app",
+        "prd.md#edge-cases"
+      ],
+      "provenance": null,
+      "assetRefs": [
+        "docs/adrs/001-isolate-boundary-design.md",
+        "docs/LEARNINGS.md"
+      ],
+      "notes": null
+    },
+    {
+      "id": "S11",
+      "name": "Build packaging workflow",
+      "phase": "P3",
+      "wave": "W7",
+      "dependsOn": [
+        "S05",
+        "S07",
+        "S08",
+        "S10"
+      ],
+      "parallel": false,
+      "risk": "high",
+      "status": "spec-ready",
+      "fis": "docs/specs/0.1/s11-build-packaging-workflow.md",
+      "owner": null,
+      "scope": "Make `tauriel build` compile the app AOT, assemble a macOS `.app`, copy templates and resolver-enumerated assets, include and re-sign the correct webview dylib, generate a `.dmg`, report output path/size, handle missing macOS tooling and Ctrl+C cleanup, and preserve the documented v0.1 Gatekeeper distribution contract. Excludes publish/readme polish beyond build-output messages.",
+      "sourceRefs": [
+        "FR10",
+        "US08",
+        "prd.md#fr10-cli--tauriel-build",
+        "prd.md#flow-2-build-and-distribute",
+        "prd.md#edge-cases"
+      ],
+      "provenance": null,
+      "assetRefs": [
+        "docs/adrs/002-native-library-distribution.md",
+        "docs/adrs/003-asset-resolution-strategy.md"
+      ],
+      "notes": null
+    },
+    {
+      "id": "S12",
+      "name": "iOS feasibility spike",
+      "phase": "P4",
+      "wave": "W8",
+      "dependsOn": [
+        "S01",
+        "S04",
+        "S05"
+      ],
+      "parallel": true,
+      "risk": "high",
+      "status": "spec-ready",
+      "fis": "docs/specs/0.1/s12-ios-feasibility-spike.md",
+      "owner": null,
+      "scope": "Run the iOS feasibility spike that proves or refutes Dart AOT execution in a thin Swift host, `WKURLSchemeHandler` serving the shared Shelf handler, htmx 4 fetch-based SSE event delivery and reconnect behavior, and a recorded roadmap go/no-go or explicit defer decision. Evidence collection also records background/foreground lifecycle effects on the server isolate and on in-flight SSE responses. Excludes shipping an iOS shell in v0.1.",
+      "sourceRefs": [
+        "FR14",
+        "US16",
+        "prd.md#fr14-spike--ios-feasibility",
+        "prd.md#decisions-log",
+        "docs/ROADMAP.md#phase-1-v01--macos-mvp"
+      ],
+      "provenance": null,
+      "assetRefs": [
+        "docs/adrs/004-transport-seam.md",
+        "docs/research/07-mvp-reboot-research.md"
+      ],
+      "notes": "FR14 gates the roadmap, not the v0.1 release; inconclusive expiry records iOS deferred."
+    },
+    {
+      "id": "S13",
+      "name": "Release readiness and docs",
+      "phase": "P4",
+      "wave": "W9",
+      "dependsOn": [
+        "S08",
+        "S10",
+        "S11",
+        "S12"
+      ],
+      "parallel": false,
+      "risk": "medium",
+      "status": "spec-ready",
+      "fis": "docs/specs/0.1/s13-release-readiness-and-docs.md",
+      "owner": null,
+      "scope": "Bring the v0.1 release surface into alignment with the rebooted PRD: README quick-start, package descriptions and publish readiness, stale frontend-version docs, Trellis companion package publish precondition, launch-criteria verification, and early-adopter validation instructions. Excludes implementing missing product features; those stay in their owning stories.",
+      "sourceRefs": [
+        "REQ-001",
+        "Launch Criteria",
+        "prd.md#executive-summary",
+        "prd.md#moscow-prioritization",
+        "docs/ROADMAP.md",
+        "docs/PRODUCT-BACKLOG.md"
+      ],
+      "provenance": null,
+      "assetRefs": [
+        "README.md",
+        "docs/PRODUCT.md",
+        "docs/ARCHITECTURE.md",
+        "docs/STACK.md",
+        "docs/DECISIONS.md"
+      ],
+      "notes": "This story should remove or explicitly qualify stale HTMX 2.x and Shoelace language in docs once S05 resolves the component-library pin path."
+    }
+  ],
+  "riskSummary": [
+    {
+      "story": "S01",
+      "risk": "high",
+      "mitigation": "Prove lifecycle behavior through isolate startup/shutdown tests and keep the public transport seam as a Shelf Handler."
+    },
+    {
+      "story": "S02",
+      "risk": "medium",
+      "mitigation": "Lock command registration, context parsing, and response conversion with focused route tests before template work consumes them."
+    },
+    {
+      "story": "S03",
+      "risk": "medium",
+      "mitigation": "Use Trellis loaders directly and test debug/production render failures around real template files."
+    },
+    {
+      "story": "S04",
+      "risk": "high",
+      "mitigation": "Separate server SSE semantics from browser runtime assets and test broadcast, disconnect cleanup, and refresh de-dup wire contracts."
+    },
+    {
+      "story": "S05",
+      "risk": "high",
+      "mitigation": "Resolve the component-library pin before vendoring and make asset enumeration the single source for build bundling."
+    },
+    {
+      "story": "S06",
+      "risk": "high",
+      "mitigation": "Verify `trellis_shelf` token mode before implementation and test every mutating HTTP method, not just POST."
+    },
+    {
+      "story": "S07",
+      "risk": "high",
+      "mitigation": "Keep dylib loading diagnostics explicit and gate acceptance on a clean-Mac dlopen smoke test."
+    },
+    {
+      "story": "S08",
+      "risk": "medium",
+      "mitigation": "Treat the scaffolded todo app as an integration fixture for commands, Trellis, SSE, security, and vendored assets."
+    },
+    {
+      "story": "S09",
+      "risk": "high",
+      "mitigation": "Record a downgrade decision if VM-service reload is inconclusive; S10 can still ship on isolate-restart fallback."
+    },
+    {
+      "story": "S10",
+      "risk": "high",
+      "mitigation": "Drive run-mode validation through a created template app so reload, restart, native shell, SSE reconnect, and CSRF persistence are tested together."
+    },
+    {
+      "story": "S11",
+      "risk": "high",
+      "mitigation": "Use resolver enumeration for assets and package smoke tests against a built app on a machine without Dart installed when available."
+    },
+    {
+      "story": "S12",
+      "risk": "high",
+      "mitigation": "Keep the spike explicitly timeboxed and make roadmap update or deferral a required output."
+    },
+    {
+      "story": "S13",
+      "risk": "medium",
+      "mitigation": "Reconcile stale docs against the rebooted PRD and verify launch criteria through a concise release checklist."
+    }
+  ],
+  "executionNotes": "Run W1-W3 first so the lifecycle seam, route-slot API, command/page/SSE/asset slots, and security wrapper are available before template and shell work. S09 moved after S07 because the dev-loop spike requires real `webview_run()` participation; a missing native shell is a blocker, not inconclusive reload evidence. S10 should consume S09's recorded outcome before promising VM-service reload behavior; S11 follows S10 to reuse project-detection and CLI conventions. S12 can run before final release readiness, but S13 must record either the iOS go/no-go or the explicit deferral required by the PRD. US09 full `AppConfig` surface is P1 polish beyond S01's basic title/size/port/debug lifecycle contract; US14 `app.use(middleware)` is P2 and explicitly deferred unless pulled into a later plan. ADR-005 (security composition around the mount slot) must resolve before S06 executes. S12's dependencies complete after W2, so it may be pulled forward from W8 if the flagship consumer (DartClaw mobile gates on the spike) needs an earlier go/no-go."
+}

@@ -4,7 +4,7 @@ Last Updated: 2026-06-12
 
 ## Current Phase
 
-Phase: v0.1 (MVP) — macOS, pure FFI, no menu bar
+Phase: Phase 1: Core contracts
 Status: On Track
 
 ## Active Stories

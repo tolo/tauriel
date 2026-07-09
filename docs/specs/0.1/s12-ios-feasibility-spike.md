@@ -183,7 +183,7 @@ doc    | docs/ROADMAP.md#phase-1-v01--macos-mvp                          | Roadm
 - **Critical**: Device proof means arm64-ios device execution; simulator success can be supporting evidence only.
 - **Constraint**: `WKURLSchemeHandler` cannot register `http` or `https`, so the prototype uses a custom scheme such as `tauriel://localhost`.
 - **Avoid**: EventSource-based SSE validation – the relevant mechanism is htmx 4 fetch/ReadableStream SSE via htmax.
-- **Constraint**: If the spike expires inconclusively, record `defer`; do not silently keep iOS committed on the roadmap.
+- **Constraint (resolved 2026-07-08)**: No wall-clock timebox – the spike is agent-executed and runs to evidence-completion in a single execution, ending with an explicit verdict `VALIDATED` / `REFUTED` / `INCONCLUSIVE`. On `INCONCLUSIVE` (or a run ending without a verdict), record `defer`; do not silently keep iOS committed on the roadmap (see DECISION NOTE `ios-spike-timebox-duration` and `docs/DECISIONS.md#still-current` "Spike stop conditions (FR13/FR14)").
 - **NOTICED**: `docs/STACK.md`, `docs/ARCHITECTURE.md`, and `docs/UBIQUITOUS_LANGUAGE.md` still contain HTMX 2.x/Shoelace or localhost-only wording; the rebooted PRD and ADR-004 are authoritative for this FIS.
 - **Constraint**: The flagship consumer (DartClaw, `docs/specs/dartclaw-host-app-requirements.md` R7) gates its mobile roadmap on this spike's SSE-through-scheme-handler result; the plan allows pulling S12 forward once its W2 dependencies (S01, S04, S05) complete. Background/foreground observations are evidence for that consumer, not extra proof points for the go/no-go itself.
 
@@ -191,9 +191,9 @@ doc    | docs/ROADMAP.md#phase-1-v01--macos-mvp                          | Roadm
 
 ### Implementation Tasks
 
-- [ ] **TI01** Spike inputs and timebox are reproducible before experiment work starts
-  - Create an untracked scratch workspace for generated Swift/Xcode/Dart SDK artifacts and a dated `docs/research/ios-feasibility-spike-*.md` report skeleton with environment, commands, evidence, and outcome sections.
-  - **Verify**: `rg -n "Environment|Timebox|Commands|Evidence|Outcome" docs/research/ios-feasibility-spike-*.md`
+- [ ] **TI01** Spike inputs and stop condition are reproducible before experiment work starts
+  - Create an untracked scratch workspace for generated Swift/Xcode/Dart SDK artifacts and a dated `docs/research/ios-feasibility-spike-*.md` report skeleton with environment, commands, evidence, verdict, and outcome sections (verdict is the mandatory `VALIDATED`/`REFUTED`/`INCONCLUSIVE` stop condition).
+  - **Verify**: `rg -n "Environment|Commands|Evidence|Verdict|Outcome" docs/research/ios-feasibility-spike-*.md`
 
 - [ ] **TI02** Dart AOT execution in a thin Swift host is proven or blocked with evidence
   - Follow `docs/research/07-mvp-reboot-research.md#5-macos--ios-runtime-architecture`; use arm64-ios `gen_snapshot` plus `dart_precompiled_runtime` if available, and mark simulator-only evidence as supporting rather than conclusive.
@@ -242,4 +242,11 @@ Discovered Requirements entries use this shape:
 - **Traced from**: task ID where the discovery occurred
 - **Date**: YYYY-MM-DD
 
-_No observations recorded yet._
+#### DECISION NOTE: ios-spike-timebox-duration
+
+Decision-Key: ios-spike-timebox-duration
+Altitude: fis-local
+Affected surface: the spike's stop condition and the FR14 roadmap go/no-go/defer classification.
+Decision: no wall-clock timebox — the spike is agent-executed and runs to evidence-completion in a single execution; the executor must record an explicit verdict VALIDATED / REFUTED / INCONCLUSIVE, and the FR14 default (iOS deferred from the roadmap until the spike is re-run) fires on a recorded INCONCLUSIVE or on a run ending without a verdict.
+Rationale: timeboxes are human-effort constructs; the defer-on-inconclusive default protects the v0.1 release without an effort ceiling (user, 2026-07-08 preflight interview).
+Evidence: docs/DECISIONS.md Still Current 'Spike stop conditions (FR13/FR14)'.

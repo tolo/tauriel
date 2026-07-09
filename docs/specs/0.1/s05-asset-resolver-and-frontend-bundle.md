@@ -201,7 +201,7 @@ doc    | docs/LEARNINGS.md#htmx--sse                                       | htm
 - **Critical**: Do not use `Isolate.resolvePackageUri` for production asset resolution – use `package_config.json` only for dev-mode framework assets, and bundle resources relative to `Platform.resolvedExecutable` in prod.
 - **Constraint**: `/assets/*`, `/command/*`, and `/events` are stable reserved namespaces – static fallback must not shadow registered command/event/page routes.
 - **Avoid**: Separate runtime and build asset manifests – S11 depends on enumeration from this resolver chain.
-- **Constraint**: Component vendoring waits for the pin decision – if Web Awesome Core 3.x cannot be accepted, use the PRD fallback order and record the chosen result in `VENDORS.md`.
+- **Constraint**: Component pin is resolved (2026-07-08, `docs/DECISIONS.md#still-current` "Component library pin (FR11)"): vendor Web Awesome Core pinned exactly at `3.10.0` (MIT) – built Core dist assets only, never Pro assets – and record exact version, license, source, and upgrade procedure in `VENDORS.md`. The PRD fallback order (Shoelace 2.x accepted-as-frozen → base-CSS only) applies only if the pin fails in practice, with the change recorded.
 
 ## Implementation Plan
 
@@ -220,8 +220,8 @@ doc    | docs/LEARNINGS.md#htmx--sse                                       | htm
   - **Verify**: `dart test packages/tauriel_core --name "asset enumeration includes web and framework assets for Contents/Resources and excludes templates without a separate framework copy manifest"`
 
 - [ ] **TI04** Frontend bundle is vendored, pinned, and documented without runtime npm/CDN
-  - Place the HTMX 4 htmax bundle and chosen component path or base-CSS fallback under `packages/tauriel_components/assets/`; `VENDORS.md` records exact versions, licenses, sources, and upgrade procedure.
-  - **Verify**: `rg "4\\.0\\.0-beta4" packages/tauriel_components/assets packages/tauriel_components/lib && rg "BSD-0-Clause" packages/tauriel_components/assets/VENDORS.md && rg "upgrade-check" packages/tauriel_components/assets/VENDORS.md && rg "Web Awesome Core 3.x|Shoelace 2.x accepted-as-frozen|base-CSS fallback" packages/tauriel_components/assets/VENDORS.md && bash -lc '! rg "https://(cdn|unpkg|esm|jsdelivr)|npm install" packages/tauriel_components/assets packages/tauriel_components/lib'`
+  - Place the HTMX 4 htmax bundle and the pinned component library – Web Awesome Core exactly `3.10.0` (MIT; built Core dist assets only, never Pro) – under `packages/tauriel_components/assets/`; `VENDORS.md` records exact versions, licenses, sources, and upgrade procedure.
+  - **Verify**: `rg "4\\.0\\.0-beta4" packages/tauriel_components/assets packages/tauriel_components/lib && rg "BSD-0-Clause" packages/tauriel_components/assets/VENDORS.md && rg "upgrade-check" packages/tauriel_components/assets/VENDORS.md && rg "Web Awesome Core 3\\.10\\.0" packages/tauriel_components/assets/VENDORS.md && rg "MIT" packages/tauriel_components/assets/VENDORS.md && bash -lc '! rg "https://(cdn|unpkg|esm|jsdelivr)|npm install" packages/tauriel_components/assets packages/tauriel_components/lib'`
 
 - [ ] **TI05** `tauriel.js` supplies Tauriel browser hooks over htmx 4
   - Browser runtime attaches `X-CSRF-Token` from `csrfToken`, emits `X-Tauriel-Request-ID`, suppresses self refreshes, configures `pauseOnBackground: false`, reconnect re-fetches, applies refresh/stream-action frames to DOM updates under `< 100 ms` on the local browser test host, and preserves scroll, focus, and `data-permanent` via verified htmx 4 morph hook or recorded fallback decision.

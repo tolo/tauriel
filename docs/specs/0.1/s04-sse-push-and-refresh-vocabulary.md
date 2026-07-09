@@ -27,7 +27,7 @@ connected UI without a custom native bridge or per-feature DOM-id bookkeeping.
 > Shared decisions applying to S04:
 > - "Shelf Handler remains the seam": "S01 produces one transport-blind Shelf Handler; S02-S06, S10-S12 must consume that handler without adding socket-specific assumptions or a custom transport interface."
 > - "Server isolate owns app construction": "S01 establishes the top-level/static setup contract; S02-S04 and S08 rely on handlers, templates, and event state being constructed inside the server isolate."
-> - "Route precedence is centralized": "S01 defines handler composition and precedence; S02-S05 add commands, pages, events, and static assets into that order without each story inventing a router."
+> - "Route precedence is centralized": "S01 defines the ordered route-slot API and precedence; S02-S06 consume command, page, event, asset, and security slots without each story inventing a router."
 > - "tauriel.js owns browser runtime glue": "S05 owns vendored client runtime assets; S04 and S06 define the SSE and CSRF server contracts that tauriel.js must consume."
 >
 > Binding constraints:

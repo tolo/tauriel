@@ -22,6 +22,7 @@ macOS serves the webview over loopback HTTP; iOS (v0.2, spike-gated) cannot rely
 1. CSRF token validated on every mutating (non-GET/HEAD/OPTIONS) request **regardless of transport** — never trust loopback binding alone. (Strengthened from "POST" 2026-06-12 with the v0.1 PRD reboot: htmx 4 issues PUT/DELETE/PATCH, so the invariant is method-class-anchored.)
 2. Core code must not assume socket semantics (no reliance on remote address, connection counts, or port identity for logic or security).
 3. Server→client push is only ever a streamed response body — no transport-specific push channel.
+4. **The webview's document origin is always the local seam** (`http://127.0.0.1:PORT` on macOS, `tauriel://localhost` on iOS) — the webview is never pointed at a remote origin (added 2026-07-08). Remote-rendered UI and remote/CDN assets enter only through the Dart side of the seam (a Shelf handler that fetches upstream — a special case of the mounted-external-handler slot, S01/REQ-002), so from the webview's view everything is same-origin and the CSRF/CSP/cookie model has exactly one origin to reason about. Pointing the webview cross-origin reintroduces nav-policy, allowed-origins, TLS, cookie-persistence, and dual-origin session/CSRF concerns that this seam exists to avoid. Loading a remote asset cross-origin (widening CSP to trust an external origin) is the one sanctioned exception and is an explicit, per-app, allowlisted decision — never a blanket loosening (see ADR-005).
 
 ## Consequences
 

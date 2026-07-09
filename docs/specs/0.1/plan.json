@@ -167,7 +167,7 @@
     {
       "featureId": "FR14",
       "anchor": "prd.md#fr14-spike--ios-feasibility",
-      "verbatim": "Default on inconclusive expiry of the timebox: iOS is deferred from the roadmap until the spike is re-run (recorded as a roadmap decision; the timebox itself is set at planning time)."
+      "verbatim": "Default on a recorded INCONCLUSIVE verdict, or on a spike run ending without a verdict: iOS is deferred from the roadmap until the spike is re-run (recorded as a roadmap decision)."
     }
   ],
   "stories": [
@@ -420,7 +420,7 @@
       "status": "spec-ready",
       "fis": "docs/specs/0.1/s09-dev-loop-reload-spike.md",
       "owner": null,
-      "scope": "Run and record the dev-loop spike that validates or refutes VM-service `reloadSources` with the main isolate blocked in `webview_run`, proves the restart fallback actor, measures observed constraints, and records the outcome against ADR-001 and FR9. Includes the default downgrade path when the timebox is inconclusive; excludes productionizing the `tauriel run` workflow.",
+      "scope": "Run and record the dev-loop spike that validates or refutes VM-service `reloadSources` with the main isolate blocked in `webview_run`, proves the restart fallback actor, measures observed constraints, and records the outcome against ADR-001 and FR9. Includes the default downgrade path on a recorded INCONCLUSIVE verdict (or a spike run ending without a verdict); excludes productionizing the `tauriel run` workflow.",
       "sourceRefs": [
         "FR13",
         "US15",
@@ -619,7 +619,7 @@
     {
       "story": "S12",
       "risk": "high",
-      "mitigation": "Keep the spike explicitly timeboxed and make roadmap update or deferral a required output."
+      "mitigation": "Run the spike to evidence-completion with a required VALIDATED/REFUTED/INCONCLUSIVE verdict and make roadmap update or deferral a required output."
     },
     {
       "story": "S13",

@@ -147,8 +147,8 @@
 - [ ] S06 uses `trellis_shelf` CSRF/security middleware or an upstream `trellis_shelf` patch; no in-house CSRF implementation ships in Tauriel.
 - [ ] The `tauriel_core` public runtime still exposes one transport-blind Shelf `Handler`; no `TaurielTransport` or socket-specific security abstraction is introduced.
 - [ ] Existing S02 command, S03 page, S04 `/events`, and S05 asset/client-runtime contracts remain compatible with the secured handler composition.
-- [ ] The `docs/DECISIONS.md` POST-only CSRF wording is treated as stale relative to ADR-004/PRD and must not narrow S06 to POST.
-- [ ] Security middleware composes as a configurable layer around S01's mounted-external-handler slot per ADR-005; loopback-only binding is never configurable, regardless of what the mounted handler declares authoritative for CSRF or headers.
+- [ ] S06 covers every mutating (non-GET/HEAD/OPTIONS) method, never POST-only (the `docs/DECISIONS.md` CSRF row was reconciled to this wording 2026-07-08).
+- [ ] Security middleware composes around S01's mounted-external-handler slot per ADR-005 (resolved 2026-07-08): `MountSecurity.baseline` mounts sit inside the FR7 wrapper; `MountSecurity.guest` mounts sit outside Tauriel CSRF, header injection, and error shaping, with a loud startup log. Loopback-only binding is never configurable, regardless of the mount's declared authority.
 
 ## Scope & Boundaries
 
@@ -188,15 +188,16 @@ file   | packages/tauriel_core/lib/src/response.dart#TaurielResponse    | Existi
 file   | packages/tauriel_core/lib/tauriel_core.dart                    | Public API export surface for any security config/context
 file   | packages/tauriel_core/pubspec.yaml#dependencies                | Dependency surface for `trellis_shelf`
 doc    | docs/adrs/004-transport-seam.md#decision                       | Handler seam and transport-blind CSRF discipline
-doc    | docs/DECISIONS.md#still-current                                | Stale POST-only CSRF row to avoid following
+doc    | docs/adrs/005-security-composition-mounted-handler.md#decision | Resolved MountSecurity composition + validation gates for the mount slot
+doc    | docs/DECISIONS.md#still-current                                | Method-class CSRF row (reconciled 2026-07-08) and mount/pin/identity decisions
 ```
 
 ## Constraints & Gotchas
 
 - **Constraint**: PRD default header `X-CSRF-Token` is authoritative. Do not introduce or accept a second Tauriel-specific CSRF header unless a later design change updates the PRD, plan, S05, and S06 together. Token generation and template meta naming remain the PRD `csrfToken` / `<meta name="csrf-token">` contract.
-- **NOTICED**: `docs/DECISIONS.md#still-current` still says CSRF is "validated on POST"; ADR-004 and the rebooted PRD strengthen this to all mutating non-GET/HEAD/OPTIONS methods.
+- **NOTICED (resolved 2026-07-08)**: the stale `docs/DECISIONS.md#still-current` "validated on POST" wording was reconciled to the ADR-004/PRD method-class-anchored contract; no doc drift remains to work around.
 - **Critical**: Cookie-vs-header token mode is not optional implementation detail - verify WKWebView cookie behavior and `trellis_shelf` header-only support before wiring every route.
-- **Critical**: ADR-005 (security composition around the mounted external handler - `docs/adrs/005-brief-security-composition-mounted-handler.md`) must be resolved before TI03 middleware wiring; the default until then is baseline-on for the mount slot. Binding (`127.0.0.1`) is outside ADR-005's negotiation space.
+- **Critical**: ADR-005 is resolved (2026-07-08, `docs/adrs/005-security-composition-mounted-handler.md`): `app.mount(handler, security: MountSecurity)` with exactly two v0.1 values - `MountSecurity.baseline` (default; full FR7 wrapper applies to the mount) and `MountSecurity.guest` (mount excluded from Tauriel CSRF/headers/error shaping; loud startup log + documented guest obligation). The type is per-concern internally so granular values can land later without an API break. Binding (`127.0.0.1`) is outside `MountSecurity` entirely.
 - **Avoid**: Any security logic based on remote address, connection counts, or port identity - loopback is an adapter detail, not the trust boundary.
 - **Constraint**: Static assets and `GET /events` are read-only surfaces; they receive security headers where applicable but do not become CSRF token delivery or validation surfaces.
 
@@ -213,7 +214,7 @@ doc    | docs/DECISIONS.md#still-current                                | Stale 
   - **Verify**: `dart test packages/tauriel_core --name "csrf token delivery"` requests a registered page and asserts security headers, `Set-Cookie: __csrf` in cookie mode, template `csrfToken`, and `<meta name="csrf-token"` in the rendered body.
 
 - [ ] **TI03** Mutating requests validate CSRF before app handlers run
-  - Register `trellis_shelf` CSRF middleware through S01's security/middleware wrapper slot; apply to every non-GET/HEAD/OPTIONS method across command and page mutation surfaces before downstream slots run. For the mounted-external-handler slot, apply the ADR-005 composition decision (default baseline-on until ADR-005 records otherwise).
+  - Register `trellis_shelf` CSRF middleware through S01's security/middleware wrapper slot; apply to every non-GET/HEAD/OPTIONS method across command and page mutation surfaces before downstream slots run. For the mounted-external-handler slot, implement the resolved ADR-005 composition: wrap per-slot so `MountSecurity.baseline` mounts validate against Tauriel CSRF and receive Tauriel headers, while `MountSecurity.guest` mounts bypass Tauriel CSRF/header/error middleware (Tauriel-owned routes stay wrapped) and startup logs the guest declaration; prove ADR-005's four validation gates (baseline mount, guest mount, non-mounting app unchanged, startup log).
   - **Verify**: `dart test packages/tauriel_core --name "csrf protects mutating methods"` sends `POST`, `PUT`, `PATCH`, and `DELETE` without a valid token and asserts `403` plus zero handler invocations; `GET`, `HEAD`, and `OPTIONS` are not rejected solely for missing CSRF.
 
 - [ ] **TI04** HTMX header contract accepts the selected token header compatibly

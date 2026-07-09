@@ -28,6 +28,11 @@
 
 - **htmx 4 SSE is fetch-based, not EventSource** – `pauseOnBackground: true` drops SSE when the webview is hidden (disable via `htmx.config.sse`); fetch basis enables iOS custom-scheme SSE.
 
+## Security & Middleware
+
+- **One security authority per concern around a mounted handler** – nested trellisCsrf instances 403 (both token schemes must pass); trellisSecurityHeaders overwrites per-key (ADR-005).
+- **trellis_shelf is cookie-mode only** – no header-only CSRF or meta-tag delivery; S06's WKWebView contingency is an upstream patch, not config.
+
 ## Error Patterns
 <!-- Log recurring errors. Deterministic errors → conclude immediately.
      Infrastructure errors → log, no conclusion until a pattern emerges. -->

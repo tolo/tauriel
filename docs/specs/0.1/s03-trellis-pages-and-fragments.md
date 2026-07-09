@@ -161,7 +161,7 @@ file   | packages/tauriel_core/pubspec.yaml#dependencies    | Package dependency
 - **Constraint**: S01 owns the ordered route-slot API - page routing must consume the registered-page slot instead of replacing `TaurielApp.buildHandler()` or reordering sibling slots.
 - **Critical**: Trellis `AssetLoader` is JIT-only - production templates must load from filesystem or bundle resources copied by build packaging.
 - **Avoid**: Treating HTMX fragments as separate templates - use `trellis_shelf` HTMX detection and fragment/OOB rendering from the same template source.
-- **ASSUMPTION**: Because S02 is parallel, S03 specifies command fragment return compatibility at the handler/response boundary; concrete `/command/<name>` routing remains S02's responsibility.
+- **ASSUMPTION**: Because S02 is parallel, S03 specifies command fragment return compatibility at the handler/response boundary; concrete `/command/<name>` routing remains S02's responsibility. Fragment responses ride S02's `HtmlResponse` (per the S02 FIS and PRD US12, `HtmlResponse` is the fragment vehicle, including fragments rendered by Trellis in S03) – S03 adds no dedicated fragment response type.
 
 ## Implementation Plan
 

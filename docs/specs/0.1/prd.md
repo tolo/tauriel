@@ -37,7 +37,7 @@
 
 ### Scope Highlights
 
-- **In scope**: macOS desktop apps (Apple Silicon + Intel) via webview C lib FFI; Trellis templating; HTMX 4 + SSE push with Hotwire-inspired refresh/stream-action conventions; CLI create/run/build with dev-mode hot reload; .app + .dmg packaging; selected component library when pinned or base-CSS fallback; automated tests; two timeboxed spikes.
+- **In scope**: macOS desktop apps (Apple Silicon + Intel) via webview C lib FFI; Trellis templating; HTMX 4 + SSE push with Hotwire-inspired refresh/stream-action conventions; CLI create/run/build with dev-mode hot reload; .app + .dmg packaging; selected component library when pinned or base-CSS fallback; automated tests; two agent-executed spikes.
 - **Out of scope**: iOS shell delivery (v0.2, spike-gated); menu bar/system tray; Windows/Linux shells; plugin system; multi-window; WebSocket channel; path configuration and bridge components (v0.2 conventions); automated code signing/notarization.
 - **MVP boundary**: a Dart developer can `tauriel create myapp`, develop with hot reload in `tauriel run`, and `tauriel build` a shareable macOS .app + .dmg – with the architecture transport-proofed for iOS without any iOS feature work.
 
@@ -46,7 +46,7 @@
 - *Constraint*: no experimental Dart toolchain dependencies (excludes `native_toolchain_c`/build hooks) – native dylibs are pre-built and signed in Tauriel CI (ADR-002).
 - *Constraint*: `webview_run()` owns the main thread; the entire app is constructed and run in the server isolate via a top-level `setup` entrypoint (ADR-001).
 - *Dependency*: `trellis` v0.8.0 (pub.dev, mature) plus unpublished v0.8.0 companion packages `trellis_shelf`/`trellis_dev` – Tauriel reuses their CSRF, security headers, fragment rendering, and dev reload instead of building in-house.
-- *Decision pending*: component library must be picked and pinned before vendoring – Shoelace 2.x (prior plan) is superseded by Web Awesome Core 3.x (see Decisions Log).
+- *Decided 2026-07-08*: component library is Web Awesome Core, pinned exactly at 3.10.0 (MIT) – Shoelace 2.x (prior plan) is superseded (see Decisions Log).
 
 ## Problem Definition
 
@@ -365,7 +365,7 @@ The minimum viable release: a Dart developer can `tauriel create myapp`, write c
 
 **Acceptance Criteria**:
 - [ ] HTMX 4 vendored as the **htmax bundle** (htmx + extensions incl. SSE) pinned exactly at `4.0.0-beta4` (BSD-0-Clause); `npx htmx.org@next upgrade-check` re-run before 4.0.0 final (framework-maintainer tooling only – never a project, app, or runtime dependency; the no-npm rule governs shipped artifacts).
-- [ ] Component library vendored only after the pin decision (Decisions Log): candidate is Web Awesome Core 3.x (MIT; Shoelace 2.x superseded); Pro components/themes/patterns/assets are excluded unless redistribution terms are explicitly accepted. Decision point: before FR11 vendoring work starts. Fallback ordering if verification fails: Shoelace 2.x accepted-as-frozen → plain Trellis + base CSS only.
+- [ ] Component library: Web Awesome Core pinned exactly at 3.10.0 (MIT; decided 2026-07-08 – Decisions Log; Shoelace 2.x superseded); vendor the built Core dist assets; Pro components/themes/patterns/assets are never vendored. Fallback ordering only if the pin fails in practice: Shoelace 2.x accepted-as-frozen → plain Trellis + base CSS only.
 - [ ] Base CSS with custom properties for light/dark theme tokens.
 - [ ] `tauriel.js`: CSRF token attachment from the rendered `csrfToken` meta contract (FR7), request-id attachment + refresh suppression (FR3), SSE configuration (`pauseOnBackground: false`) + reconnect re-fetch handler (FR3), `data-permanent` element preservation through morphs (via the htmx 4 morph hook – verify the hook exists alongside FR13-adjacent work; it is a Hotwire convention, not a native htmx capability; default if no sufficient hook exists: `tauriel.js` implements preservation via pre/post-morph element capture, or the `data-permanent` contract downgrades to Should with a recorded decision), component-library form integration as needed.
 - [ ] Assets served at stable `/assets/*` paths (FR5).
@@ -406,27 +406,27 @@ The minimum viable release: a Dart developer can `tauriel create myapp`, write c
 
 #### FR13: SPIKE – Dev-Loop Reload Validation
 
-**Description**: Timeboxed spike validating ADR-001's hot-reload fast path: VM-service `reloadSources` against a process whose main isolate is blocked in `webview_run()` (native thread state ≈ at-safepoint – probable but unverified).
+**Description**: Agent-executed spike validating ADR-001's hot-reload fast path: VM-service `reloadSources` against a process whose main isolate is blocked in `webview_run()` (native thread state ≈ at-safepoint – probable but unverified). The spike runs to evidence-completion and records an explicit VALIDATED/REFUTED/INCONCLUSIVE verdict – no wall-clock timebox (stop conditions ratified 2026-07-08, superseding the earlier planning-time timebox; see DECISIONS.md).
 
 **Acceptance Criteria**:
 - [ ] Demonstrates (or refutes) that `reloadSources` succeeds with the main isolate blocked in an FFI call, and that subsequent requests to the server isolate hit reloaded code.
 - [ ] Validates the restart-fallback mechanism and its actor (CLI-driven vs in-process supervisor isolate – the main isolate is blocked in `webview_run()` and cannot respawn isolates itself; the VM service has no spawn RPC). The selected mechanism must satisfy FR9's contract: webview window stays open, same port, CSRF key stable across the restart.
 - [ ] Measures reload latency and documents observed constraints (what reloads, what requires restart).
 - [ ] Outcome recorded in the ADR-001 implementation notes; FR9's fast-path acceptance is confirmed or formally downgraded to restart-only.
-- [ ] Default on inconclusive expiry of the timebox: FR9 formally downgrades to restart-only (the timebox itself is set at planning time).
+- [ ] Default on a recorded INCONCLUSIVE verdict, or on a spike run ending without a verdict: FR9 formally downgrades to restart-only.
 
 **Priority**: Must / P0 – run before/alongside FR9 implementation; the restart fallback removes schedule risk either way.
 
 #### FR14: SPIKE – iOS Feasibility
 
-**Description**: Timeboxed spike that gates iOS on the roadmap (it does not gate v0.1 launch). Builds `gen_snapshot` + static `dart_precompiled_runtime` from dart-lang/sdk source for arm64-ios, links the AOT snapshot into a hello-world thin Swift host, and serves the webview through a custom scheme.
+**Description**: Agent-executed spike that gates iOS on the roadmap (it does not gate v0.1 launch). Builds `gen_snapshot` + static `dart_precompiled_runtime` from dart-lang/sdk source for arm64-ios, links the AOT snapshot into a hello-world thin Swift host, and serves the webview through a custom scheme. The spike runs to evidence-completion and records an explicit VALIDATED/REFUTED/INCONCLUSIVE verdict – no wall-clock timebox (stop conditions ratified 2026-07-08, superseding the earlier planning-time timebox; see DECISIONS.md).
 
 **Acceptance Criteria**:
 - [ ] Dart AOT code executes inside a thin Swift host app on an iOS device (arm64-ios – the runtime build target; simulator support is optional and requires its own runtime build target).
 - [ ] `WKURLSchemeHandler` serves a page rendered by the in-process Shelf handler (ADR-004 seam: `WKURLSchemeTask` → Shelf `Request` → same handler).
 - [ ] An htmx 4 fetch-based SSE stream connects, receives a named event, and survives reconnect through the scheme handler's incremental `didReceive` delivery (ADR-004 validation gate).
 - [ ] Go/no-go outcome recorded; v0.2 roadmap updated accordingly (iOS shell vs deferred).
-- [ ] Default on inconclusive expiry of the timebox: iOS is deferred from the roadmap until the spike is re-run (recorded as a roadmap decision; the timebox itself is set at planning time).
+- [ ] Default on a recorded INCONCLUSIVE verdict, or on a spike run ending without a verdict: iOS is deferred from the roadmap until the spike is re-run (recorded as a roadmap decision).
 
 **Priority**: Should / P1 – parallel to v0.1 implementation; informs the roadmap, not the v0.1 release.
 
@@ -550,7 +550,7 @@ The minimum viable release: a Dart developer can `tauriel create myapp`, write c
 | `trellis_shelf` v0.8.0 (unpublished companion package) | CSRF middleware, security headers, HTMX-aware rendering – replaces planned in-house work; pre-release API risk. **Must be published to pub.dev before `tauriel_core` can publish** (pub.dev rejects path/git deps) |
 | `trellis_dev` v0.8.0 (unpublished companion package) | Dev-mode SSE browser reload – part of the FR9 hot-reload stack. Same pub.dev publish precondition as `trellis_shelf` |
 | HTMX 4.0.0-beta4 / htmax bundle (BSD-0-Clause) | Frontend wire library incl. fetch-based SSE and idiomorph; pinned exactly; upgrade-check before final |
-| Component library (Web Awesome Core 3.x candidate) | UI components – **decision to pin before vendoring** (see Decisions Log); Pro assets excluded unless redistribution terms are explicitly accepted |
+| Web Awesome Core 3.10.0 (MIT) | UI components – pinned exactly (decided 2026-07-08, see Decisions Log); Pro assets are never vendored |
 | `package:ffigen` | FFI binding generation (bindings checked in; not a runtime dep) |
 | `package:args` | CLI argument parsing |
 | Tauriel CI signing pipeline | Builds + signs per-arch dylibs; needed before `tauriel_ffi` can publish |
@@ -570,8 +570,8 @@ The minimum viable release: a Dart developer can `tauriel create myapp`, write c
 | ADR-003 Option D – composite `AssetResolver` + Trellis `FileSystemLoader` (devMode/bundle) | Forced: Trellis `AssetLoader` is JIT-only, so runtime package-URI resolution cannot serve AOT production; same chain enumerates assets for `tauriel build` | Filesystem-only with context detection; embed-as-Dart-constants |
 | ADR-004 Option B – the Shelf `Handler` is the transport seam | Loopback HTTP is adapter #1; iOS scheme handler is adapter #2 later; SSE = streamed response body; full `trellis_shelf` middleware reuse; zero v0.1 cost | Reified transport interface now (one-implementation layer); defer entirely (invites socket coupling) |
 | CSRF transport-independent (never trust loopback alone) | ADR-004 discipline rule; prevents the classic loopback-trust regression and keeps iOS viable | Loopback-bind-only; Origin-header check (spoofable) |
-| Component library: **decide and pin before vendoring** (candidate Web Awesome Core 3.x) | Old plan's Shoelace 2.x is superseded by Web Awesome Core 3.x (MIT); Web Awesome Pro components/themes/patterns/assets are excluded unless redistribution terms are explicitly accepted. Decision point: before FR11 vendoring starts. Fallback if verification fails: Shoelace 2.x accepted-as-frozen → plain Trellis + base CSS only. Blocking only for FR11/FR12 vendoring work, not for core | Shoelace 2.x (superseded); Fluent UI; Material Web |
-| Two timeboxed spikes (dev-loop FR13, iOS FR14) | Convert the two "probable but unverified" claims (VM reload with blocked main isolate; SSE through `WKURLSchemeHandler`) into recorded evidence; iOS spike gates the roadmap, not the release | Assume and discover during implementation (schedule risk) |
+| Component library: **Web Awesome Core pinned exactly at 3.10.0 (MIT)** – decided 2026-07-08 (see DECISIONS.md), resolving the earlier "decide and pin before vendoring" decision point | Old plan's Shoelace 2.x is superseded by Web Awesome Core 3.x; research confirmed Core 3.x GA, MIT explicitly permits offline vendoring, clean Core/Pro license boundary, npm-free asset acquisition. Vendor the built Core dist assets with provenance/license/upgrade metadata in VENDORS.md; Pro components/themes/patterns/assets are never vendored. Fallback only if the pin fails in practice: Shoelace 2.x accepted-as-frozen → plain Trellis + base CSS only | Shoelace 2.x (sunset upstream; superseded); Fluent UI; Material Web |
+| Two spikes (dev-loop FR13, iOS FR14) – agent-executed, run to evidence-completion with a recorded VALIDATED/REFUTED/INCONCLUSIVE verdict (stop conditions ratified 2026-07-08, superseding the original planning-time timebox – see DECISIONS.md) | Convert the two "probable but unverified" claims (VM reload with blocked main isolate; SSE through `WKURLSchemeHandler`) into recorded evidence; iOS spike gates the roadmap, not the release | Assume and discover during implementation (schedule risk); wall-clock timebox (original wording – superseded) |
 | macOS-only delivery, iOS-proofed architecture | iOS has no supported standalone Dart (AOT-embed path is DIY); shipping macOS now with the transport seam keeps iOS to "write one adapter" | Delay v0.1 for dual-platform (no evidence base yet); drop iOS entirely (forfeits the open niche) |
 | .app + .dmg as build output; todo list as default template; in-memory data only | Carried over from the prior PRD – still correct: .dmg is the standard share format; todo demonstrates CRUD + lists + forms + SSE; no database keeps scope lean | AOT binary only; counter template; bundled persistence |
 

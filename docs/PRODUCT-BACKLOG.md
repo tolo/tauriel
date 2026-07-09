@@ -20,6 +20,7 @@
 | REQ-005 | Deep links / custom URL scheme registration with cold-start and running-app callback (DartClaw R4) | Should (v0.2) | Travels with REQ-003 (notification click-through depends on it); was PRD v0.2+ out-of-scope – roadmap slot granted 2026-07-05 |
 | REQ-006 | Secure storage primitive: Keychain-backed `read/write/delete(key)` (Security.framework FFI; DartClaw R5) | Should (v0.2) | Per-app keychain access group sufficient? |
 | REQ-007 | SSE resilience hooks: shell-level wake-from-sleep / network-change events via registered Dart callback or injected JS event (DartClaw R8) | Could (v0.2+) | Callback vs JS-event delivery; overlap with S04 reconnect contract |
+| REQ-008 | Hybrid remote-backed UI: ergonomic proxy route groups (a mounted handler that fetches HTML/assets upstream) + a per-app CSP external-origin allowlist for direct remote/CDN loads (2026-07-08; extends REQ-002, decided in ADR-005) | Should (v0.2) | Proxy helper (`shelf_proxy`-based) w/ streaming + caching-header + Range passthrough vs. leave to app code; CSP allowlist config shape; proxy-and-cache default vs. allowlist opt-in; framework-assets-stay-vendored boundary |
 
 ## Out of Scope
 <!-- Explicitly excluded (from PRD v0.2+). Prevents scope creep. -->

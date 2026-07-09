@@ -186,7 +186,7 @@ doc    | docs/specs/0.1/prd.md#fr9-cli--tauriel-run-with-hot-reload             
 ## Constraints & Gotchas
 
 - **Prerequisite**: Run S09 only after S01 and S07 provide the runtime lifecycle protocol plus real `webview_run()` participation. Missing native-shell support blocks S09 execution; it is not evidence that VM-service reload is inconclusive.
-- **ASSUMPTION (AUTO_MODE)**: The plan does not name a concrete timebox; the executor must record a stop condition in the spike report before running the probe and apply the PRD's default downgrade if that stop condition expires without proof.
+- **Constraint (resolved 2026-07-08)**: No wall-clock timebox – the spike is agent-executed and runs to evidence-completion in a single execution. The spike report must record an explicit verdict `VALIDATED` / `REFUTED` / `INCONCLUSIVE`; the FR13 restart-only downgrade for FR9 fires on a recorded `INCONCLUSIVE` or on a run ending without a verdict (see DECISION NOTE `dev-loop-spike-timebox-value` and `docs/DECISIONS.md#still-current` "Spike stop conditions (FR13/FR14)").
 - **Critical**: A blocking FFI call other than actual `webview_run()` is not sufficient evidence for the VM-service fast path; it can support harness debugging but cannot mark FR13 validated.
 - **Constraint**: The main isolate cannot be the restart actor once it has surrendered to `webview_run()`; if an in-process supervisor is selected, it must be separate from the blocked main isolate.
 - **Constraint**: The VM service has no spawn RPC; restart fallback must account for process/isolate creation outside `reloadSources`.
@@ -255,4 +255,11 @@ Discovered Requirements entries use this shape:
 - **Traced from**: task ID where the discovery occurred
 - **Date**: YYYY-MM-DD
 
-_No observations recorded yet._
+#### DECISION NOTE: dev-loop-spike-timebox-value
+
+Decision-Key: dev-loop-spike-timebox-value
+Altitude: fis-local
+Affected surface: the spike's stop condition and the FR13→FR9 downgrade trigger.
+Decision: no wall-clock timebox — the spike is agent-executed and runs to evidence-completion in a single execution; the executor must record an explicit verdict VALIDATED / REFUTED / INCONCLUSIVE, and the FR13 restart-only downgrade for FR9 fires on a recorded INCONCLUSIVE or on a run ending without a verdict.
+Rationale: timeboxes are human-effort constructs; the shippable restart-fallback default makes an effort ceiling unnecessary (user, 2026-07-08 preflight interview).
+Evidence: docs/DECISIONS.md Still Current 'Spike stop conditions (FR13/FR14)'.

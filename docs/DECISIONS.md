@@ -18,6 +18,7 @@
 | [ADR-002](adrs/002-native-library-distribution.md) | Native layer — webview C lib + pre-built signed dylibs | Proposed | macOS shell, `tauriel_ffi` packaging |
 | [ADR-003](adrs/003-asset-resolution-strategy.md) | Asset & template resolution — composite resolver + Trellis loaders | Proposed | `tauriel_core` assets, `tauriel build`, Trellis templates |
 | [ADR-004](adrs/004-transport-seam.md) | Transport seam — the Shelf Handler is the abstraction | Proposed | `tauriel_core` HTTP/SSE surface, future iOS shell |
+| [ADR-005](adrs/005-security-composition-mounted-handler.md) | Mount-slot security — per-concern-typed `MountSecurity`, coarse-valued in v0.1 (`baseline` default / `guest` opt-out) | Proposed | S01 mount slot + S06 FR7 composition, DartClaw R6 |
 
 ## Superseded
 
@@ -36,18 +37,21 @@
 - **Pure Dart**: no Flutter, Node.js, or npm — AOT binary + OS webview. Defining product constraint.
 - **Vendored frontend assets**: HTMX + Shoelace bundled in `tauriel_components`; no CDN, no runtime internet.
 - **macOS-first**: v0.1 ships macOS only via the webview C lib; Windows/Linux follow via the same lib.
-- **CSRF + loopback binding**: random token at startup, validated on POST; server bound to 127.0.0.1.
+- **CSRF + loopback binding**: trellis_shelf CSRF token validated on every mutating (non-GET/HEAD/OPTIONS) request regardless of transport — never POST-only, never loopback-trust-alone (ADR-004 discipline rule 1); server bound to 127.0.0.1 only. Reconciles the row with the rebooted PRD FR7 and ADR-004 (drift noticed by S06 preflight detection).
+- **Webview pinned to the local origin**: the webview always loads the local seam origin, never a remote URL (ADR-004 discipline rule 4). Remote-rendered UI and remote/CDN assets reach the webview only through a Dart-side handler that fetches upstream (proxy), keeping one origin for CSRF/CSP/cookies. Widening CSP to load an external origin directly is an explicit, allowlisted per-app opt-out (ADR-005), not the default.
+- **Component library pin (FR11)**: Web Awesome Core pinned exactly at 3.10.0 (MIT) — vendor the built Core dist assets in tauriel_components with provenance/license/upgrade metadata in VENDORS.md; Pro assets are never vendored. Shoelace 2.x (sunset upstream) and base-CSS remain fallbacks only if the pin fails in practice. Decided 2026-07-08 (preflight interview; research confirmed WA Core 3.x GA, MIT explicitly permits offline vendoring, clean Core/Pro license boundary, npm-free asset acquisition).
+- **macOS bundle identity (FR10)**: tauriel build derives packaging identity from the app's pubspec.yaml: CFBundleVersion from version; executable and <App> output name from name; CFBundleName from optional tauriel: displayName key (defaults to name); CFBundleIdentifier from tauriel: bundleId key, defaulting to com.tauriel.<name> with a loud build warning to set a real reverse-DNS id before distributing. Runtime AppConfig carries no packaging identity. Decided 2026-07-08 (preflight interview).
+- **Spike stop conditions (FR13/FR14)**: Outcome-based, not wall-clock: spikes are agent-executed, run to evidence-completion, and must record an explicit verdict — VALIDATED / REFUTED / INCONCLUSIVE. The FR13 restart-only downgrade and FR14 iOS-defer defaults fire on a recorded INCONCLUSIVE or on a spike run ending without a verdict, not on time expiry. Supersedes the PRD's 'timebox set at planning time' wording in FR13/FR14 (PRD text update pending). Decided 2026-07-08 (preflight interview).
 
 ## Pending
 
 <!-- ADR briefs under docs/adrs/ awaiting trade-off analysis (status "Pending analysis").
      Run `andthen:architecture --mode trade-off` to resolve each into a finalized ADR. -->
 
-- [ADR-005 brief](adrs/005-brief-security-composition-mounted-handler.md) — Security middleware
-  composition around a mounted external handler (added 2026-07-05, from DartClaw R6,
-  `docs/specs/dartclaw-host-app-requirements.md`). Joint decision with DartClaw; **must resolve
-  before plan story S06 executes**. Loopback binding is a fixed point, not part of the analysis.
+- _None._
 
 Briefs 001–003 were resolved by trade-off analysis on 2026-06-12 (see Current ADRs;
 the `*-brief-*.md` files remain as historical ADR inputs). Trade-off artifacts:
 `docs/research/tauriel-v0.1-adrs/` + report `docs/research/tauriel-v0.1-adrs-architecture-claude-2026-06-12.md`.
+Brief 005 was resolved by trade-off analysis on 2026-07-08 (see Current ADRs). Trade-off artifacts:
+`docs/research/adr-005-security-composition/` + report `docs/research/security-composition-mounted-handler-architecture-claude-2026-07-08.md`.

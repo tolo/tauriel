@@ -22,7 +22,7 @@
 > "id": "S10",
 > "name": "Run command and hot reload",
 > "phase": "P3",
-> "wave": "W5",
+> "wave": "W6",
 > "dependsOn": ["S07", "S08", "S09"],
 > "parallel": false,
 > "risk": "high",

@@ -22,7 +22,7 @@
 > "id": "S13",
 > "name": "Release readiness and docs",
 > "phase": "P4",
-> "wave": "W8",
+> "wave": "W9",
 > "dependsOn": ["S08", "S10", "S11", "S12"],
 > "parallel": false,
 > "risk": "medium",

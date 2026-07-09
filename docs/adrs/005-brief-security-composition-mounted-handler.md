@@ -23,6 +23,18 @@ The question: per security concern, which side is authoritative when an external
    The guest's templates don't render Tauriel's `csrfToken` meta contract unless adapted, so baseline-on breaks guest mutations unless the guest adopts the token contract or the slot is exempted.
 2. **Security headers / CSP** on mounted-handler responses — Tauriel default headers, guest-supplied, or merge precedence?
 3. **Error surface** — debug/production 403/500 behavior for requests inside the mounted handler.
+4. **CSP external-origin allowlist** — see "Remote-backed route groups and CSP" below. Which external origins (if any) may the webview load directly, per app?
+
+## Remote-backed route groups and CSP
+
+A mounted handler whose implementation fetches HTML/assets from a remote server or CDN (a **proxy route group**) is a special case of this same slot — it happens to source its response upstream rather than render locally (ADR-004 rule 4 keeps the webview on the local origin; the remoteness lives in the handler). This is how Tauriel supports hybrid apps (a local shell with remote-rendered screens, anywhere on the spectrum from thin-shell to mostly-local). Two concerns this ADR must settle for that pattern:
+
+- **Binary/asset proxying is supported and is byte-stream-correct** — a proxied image, font, or media file flows through as a `Stream<List<int>>` with its content-type preserved (Shelf/`shelf_proxy` model, consistent with ADR-004 rule 3). Contract points to pin: (a) **stream, never buffer** upstream bodies (large assets must not be read fully into memory); (b) **preserve caching/validator headers** (`Content-Type`, `Cache-Control`, `ETag`, `Last-Modified`) and **strip hop-by-hop headers** (`Connection`, `Transfer-Encoding`, `Keep-Alive`); (c) **pass through `Range`/`Accept-Ranges`/`Content-Range` and `206`** if the app proxies media. The real cost is throughput, not messiness: the server isolate sits in the data path for every proxied byte.
+- **Direct external loads require an explicit CSP allowlist.** If remote-rendered HTML references assets by absolute remote/CDN URL (fonts, CSS, JS, images), the webview loads them cross-origin and Tauriel's locked-down CSP blocks them. Two sanctioned resolutions, and the app must choose consciously:
+  1. **Proxy-and-cache (default recommendation)** — a local route fetches and caches the external asset, serving it same-origin. Keeps CSP tight, stays offline-capable after first load, remains auditable ("vendoring at runtime").
+  2. **CSP external-origin allowlist (explicit opt-in)** — a per-app allowlist widens the relevant CSP directives (`img-src`, `font-src`, `style-src`, `script-src`, `connect-src`) to trust named origins. Simpler, but takes a **runtime-internet and supply-chain dependency** (the app breaks offline and trusts the external origin's integrity/availability). Defaults to none (self only); never a blanket `*`.
+
+  **Framework vs. tenant boundary**: Tauriel's *own* framework assets (HTMX, component library, `tauriel.js`) stay vendored, always — the no-CDN product constraint is non-negotiable for the framework. The allowlist governs only a *tenant app's* choice to load *its own* external origins; that tradeoff (giving up offline for its own screens) is the tenant's to make, exposed as explicit config, not a silent default. Fonts are a common gotcha: a font CSS file and its font files often live on different origins (e.g. `fonts.googleapis.com` + `fonts.gstatic.com`), so both must be proxied or both allowlisted.
 
 ## Options to Analyze
 
@@ -49,12 +61,13 @@ A single flag: the mounted handler is either inside the baseline (Option A behav
 
 ## Evaluation Criteria
 
-1. **Fail-safe default** — can a developer end up with an unprotected mutating surface without an explicit, visible decision?
+1. **Fail-safe default** — can a developer end up with an unprotected mutating surface, or an unintended internet dependency, without an explicit, visible decision?
 2. **Guest adaptation cost** — how much must an existing Shelf+HTMX codebase (DartClaw) change to mount cleanly?
 3. **Double-application risk** — can both sides' CSRF/headers run and conflict silently?
-4. **API surface added to v0.1** — size and reversibility of the public contract.
+4. **API surface added to v0.1** — size and reversibility of the public contract (including the CSP allowlist shape).
 5. **Testability** — can S06 prove the composition matrix at the Handler level?
 6. **iOS seam neutrality** — decision holds unchanged under the scheme-handler transport (ADR-004).
+7. **Offline integrity** — does the default keep an app offline-capable, with internet dependency reachable only by explicit opt-in?
 
 ## References
 

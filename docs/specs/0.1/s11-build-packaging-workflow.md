@@ -22,7 +22,7 @@
 > "id": "S11",
 > "name": "Build packaging workflow",
 > "phase": "P3",
-> "wave": "W6",
+> "wave": "W7",
 > "dependsOn": ["S05", "S07", "S08", "S10"],
 > "parallel": false,
 > "risk": "high",
@@ -240,8 +240,8 @@ doc    | docs/adrs/003-asset-resolution-strategy.md#decision                    
   - **Verify**: `dart test apps/tauriel_cli --name "build compiles app entrypoint to Contents MacOS executable in production mode"` asserts the compile invocation, executable path under `Contents/MacOS/`, and production/debug flag propagation.
 
 - [ ] **TI03** macOS `.app` bundle metadata matches the FR10 contract
-  - Generate `Info.plist` with `CFBundleIdentifier`, `CFBundleName`, `CFBundleVersion`, `CFBundleExecutable`, and `LSMinimumSystemVersion` set to `12.0`; keep output under `build/<App>.app` only after staging succeeds.
-  - **Verify**: `dart test apps/tauriel_cli --name "build writes macOS app bundle Info plist and executable layout"` asserts the five plist keys, `LSMinimumSystemVersion` value `12.0`, and executable layout.
+  - Generate `Info.plist` with `CFBundleIdentifier`, `CFBundleName`, `CFBundleVersion`, `CFBundleExecutable`, and `LSMinimumSystemVersion` set to `12.0`; keep output under `build/<App>.app` only after staging succeeds. Identity source (resolved 2026-07-08, `docs/DECISIONS.md#still-current` "macOS bundle identity (FR10)"): `CFBundleVersion` from pubspec `version`; `CFBundleExecutable` and the `<App>` output name from pubspec `name`; `CFBundleName` from the optional `tauriel: displayName` key (defaults to `name`); `CFBundleIdentifier` from `tauriel: bundleId`, defaulting to `com.tauriel.<name>` with a loud build warning to set a real reverse-DNS id before distributing.
+  - **Verify**: `dart test apps/tauriel_cli --name "build writes macOS app bundle Info plist and executable layout"` asserts the five plist keys, `LSMinimumSystemVersion` value `12.0`, executable layout, pubspec-derived name/version values, and the distribution warning when `tauriel: bundleId` is absent (default `com.tauriel.<name>` used).
 
 - [ ] **TI04** Bundle resources come from resolver enumeration plus wholesale templates copy
   - Consume S05's enumerable resolver surface for `web/` and framework assets; copy project `templates/` wholesale as the named ADR-003 exception and do not use Trellis `AssetLoader`.

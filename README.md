@@ -15,16 +15,16 @@ Desktop apps in Dart today mean Flutter (heavy runtime, ~20MB) or Electron (Node
 ## How it works
 
 - **Backend** — Dart Shelf HTTP server: commands, SSE events, static assets, CSRF.
-- **Frontend** — HTMX + Shoelace (vendored, no CDN), rendered in the native webview.
-- **Shell** — pure Dart FFI to the [webview](https://github.com/webview/webview) C library (macOS in v0.1).
+- **Frontend** — HTMX 4 + Web Awesome Core (vendored, no CDN), rendered in the native webview.
+- **Shell** — a signed native helper process owning the macOS main thread, over the [webview](https://github.com/webview/webview) C library (macOS in v0.1).
 
 ## Packages
 
 | Package | Purpose |
 |---------|---------|
 | `tauriel_core` | Shelf backend: commands, SSE bus, response types, asset serving |
-| `tauriel_ffi` | Pure Dart FFI webview shell (macOS v0.1) |
-| `tauriel_components` | Vendored HTMX 2.x + Shoelace 2.x + base CSS |
+| `tauriel_ffi` | Native webview shell: resolves and supervises the `tauriel_shell` helper process (macOS v0.1) |
+| `tauriel_components` | Vendored HTMX 4 (htmax `4.0.0-beta4`) + Web Awesome Core 3.10.0 + base CSS |
 | `tauriel_cli` | `tauriel create` / `run` / `build` developer workflow |
 
 ## Workflow (target)

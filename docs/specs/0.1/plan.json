@@ -137,7 +137,7 @@
     {
       "featureId": "FR1",
       "anchor": "prd.md#fr1-app-lifecycle--isolate-boundary",
-      "verbatim": "`webview_run()` owns the main thread; the entire app is constructed and run in the server isolate via a top-level `setup` entrypoint (ADR-001)."
+      "verbatim": "the Cocoa event loop is owned by the native shell child process, not by Dart (ADR-006); the entire app is constructed and run in the server isolate via a top-level `setup` entrypoint (ADR-001)."
     },
     {
       "featureId": "FR7",

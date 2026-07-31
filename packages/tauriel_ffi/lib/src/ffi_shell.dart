@@ -1,61 +1,84 @@
-import 'dart:io';
-import 'dart:isolate';
+import 'dart:async';
 
 import 'package:logging/logging.dart';
 import 'package:tauriel_core/tauriel_core.dart';
 
+import 'native_shell.dart';
+import 'shell_lifecycle.dart';
+
 final _log = Logger('tauriel_ffi');
 
-/// Pure Dart FFI shell using the webview C library.
-///
-/// Architecture:
-/// - Main thread: Dart main() -> spawn Shelf isolate -> call webview_run() -> Cocoa owns main thread
-/// - Background isolate: Shelf server on 127.0.0.1:PORT
-/// - WebView: loads localhost:PORT
+/// Coordinates the native-capable shell with the core server isolate.
 class FfiShell {
-  final TaurielApp app;
+  FfiShell({ShellLifecycle? shell}) : _shell = shell ?? NativeWebviewShellLifecycle();
 
-  FfiShell({required this.app});
+  final ShellLifecycle _shell;
 
-  /// Run the app with native webview.
-  ///
-  /// This method blocks the main thread (webview event loop).
-  /// The Shelf server runs in a background isolate.
-  Future<void> run() async {
-    // 1. Start Shelf server in background isolate
-    final portReceiver = ReceivePort();
-    await Isolate.spawn(
-      _shelfIsolateMain,
-      _ShelfConfig(sendPort: portReceiver.sendPort, app: app),
-    );
-    final serverPort = await portReceiver.first as int;
-    _log.info('Shelf server started on port $serverPort');
+  Future<void> run({required AppConfig config, required AppSetup setup}) async {
+    final startupClock = Stopwatch()..start();
+    config.validate();
+    final failurePort = switch (_shell) {
+      ShellFailureSupervisor supervisor => await supervisor.startFailureSupervisor(),
+      _ => null,
+    };
+    late final TaurielServerProcess server;
+    try {
+      server = await TaurielServerProcess.start(config: config, setup: setup, unexpectedExitPort: failurePort);
+    } catch (error, stackTrace) {
+      try {
+        await _shell.close();
+      } catch (cleanupError, cleanupStackTrace) {
+        _log.warning('Native shell cleanup failed after server startup failed', cleanupError, cleanupStackTrace);
+      }
+      Error.throwWithStackTrace(error, stackTrace);
+    }
+    try {
+      final initialUrl = Uri.parse('http://${AppConfig.loopbackHost}:${server.port}/');
+      final outcome = await Future.any<_RuntimeOutcome>([
+        _shell
+            .open(config: config, initialUrl: initialUrl, startupElapsed: startupClock.elapsed)
+            .then<_RuntimeOutcome>(_ShellStopped.new),
+        server.unexpectedExit.then<_RuntimeOutcome>(_ServerStopped.new),
+      ]);
 
-    // 2. Load webview dylib and launch
-    // TODO: load libwebview.dylib via DynamicLibrary.open()
-    // TODO: create webview, set title/size, navigate to localhost:PORT
-    // TODO: call webview_run() (blocks main thread)
-
-    _log.warning('FFI shell not yet implemented — falling back to stdout');
-    print('Tauriel server running at http://127.0.0.1:$serverPort');
-    print('Open this URL in your browser. Press Ctrl+C to quit.');
-
-    // Keep main isolate alive until signal
-    await ProcessSignal.sigint.watch().first;
-    exit(0);
+      if (outcome case _ServerStopped(:final failure)) {
+        await _shell.terminateApp(failure);
+        throw failure;
+      }
+      if (outcome case _ShellStopped(reason: ShellExit.serverFailure)) {
+        final failure = await server.unexpectedExit.timeout(const Duration(seconds: 2));
+        await _shell.terminateApp(failure);
+        throw failure;
+      }
+    } finally {
+      try {
+        await _shell.close();
+      } finally {
+        await server.shutdown();
+      }
+    }
   }
 }
 
-/// Configuration passed to the Shelf server isolate.
-class _ShelfConfig {
-  final SendPort sendPort;
-  final TaurielApp app;
-
-  _ShelfConfig({required this.sendPort, required this.app});
+/// Public runtime entrypoint for native-capable Tauriel apps.
+abstract final class Tauriel {
+  static Future<void> run({required AppConfig config, required AppSetup setup, ShellLifecycle? shell}) {
+    return FfiShell(shell: shell).run(config: config, setup: setup);
+  }
 }
 
-/// Entry point for the Shelf server isolate.
-Future<void> _shelfIsolateMain(_ShelfConfig config) async {
-  final port = await config.app.serve();
-  config.sendPort.send(port);
+sealed class _RuntimeOutcome {
+  const _RuntimeOutcome();
+}
+
+class _ShellStopped extends _RuntimeOutcome {
+  const _ShellStopped(this.reason);
+
+  final ShellExit reason;
+}
+
+class _ServerStopped extends _RuntimeOutcome {
+  const _ServerStopped(this.failure);
+
+  final ServerIsolateFailure failure;
 }

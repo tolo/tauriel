@@ -8,6 +8,7 @@ docs/STATE.local.md
 .dart_tool/
 build/
 *.g.dart
+!packages/tauriel_ffi/lib/src/webview.g.dart
 pubspec.lock
 
 # Native build artifacts
@@ -15,6 +16,8 @@ pubspec.lock
 *.dll
 *.so
 *.o
+!packages/tauriel_ffi/native/macos-arm64/libwebview.dylib
+!packages/tauriel_ffi/native/macos-x64/libwebview.dylib
 
 # IDE
 .idea/

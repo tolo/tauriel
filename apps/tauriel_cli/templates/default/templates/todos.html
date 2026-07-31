@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="" tl:attr="content=${csrfToken}">
+    <title>{{project_title}} · Tauriel</title>
+    <link rel="stylesheet" href="/assets/tauriel.css">
+    <link rel="stylesheet" href="/assets/webawesome/styles/webawesome.css">
+    <link rel="stylesheet" href="/assets/webawesome/styles/themes/default.css">
+    <link rel="stylesheet" href="/app.css">
+    <script defer src="/assets/htmax.min.js"></script>
+    <script defer src="/assets/tauriel.js"></script>
+    <script defer src="/app.js"></script>
+    <script type="module" src="/assets/webawesome/webawesome.loader.js"></script>
+  </head>
+  <body hx-ext="sse, tauriel-preserve" hx-sse:connect="/events">
+    <main class="app-shell">
+      <header class="app-header">
+        <div>
+          <p class="eyebrow">Tauriel starter</p>
+          <h1>Make today count.</h1>
+          <p class="lede">A tiny, local-first list powered by Dart commands and Trellis fragments.</p>
+        </div>
+        <wa-badge variant="brand" pill>
+          <span id="todo-count" tl:text="${remainingCount}">0</span>
+          <span class="sr-only">todos remaining</span>
+        </wa-badge>
+      </header>
+
+      <section class="composer" aria-labelledby="add-heading">
+        <h2 id="add-heading" class="sr-only">Add a todo</h2>
+        <form hx-post="/command/todo-add" hx-target="#todo-list" hx-swap="outerHTML" hx-include="#todo-filter">
+          <label for="new-todo">What needs doing?</label>
+          <div class="composer-row">
+            <input id="new-todo" name="title" type="text" autocomplete="off" required maxlength="120"
+              placeholder="Add a clear next step">
+            <wa-button type="submit" variant="brand">Add todo</wa-button>
+          </div>
+        </form>
+      </section>
+
+      <section class="list-card" aria-labelledby="list-heading">
+        <div class="list-toolbar">
+          <div>
+            <h2 id="list-heading">Your list</h2>
+            <p>In-memory only · changes stay local</p>
+          </div>
+          <form hx-get="/" hx-target="#todo-list" hx-swap="outerHTML" hx-push-url="true"
+            hx-trigger="input changed delay:200ms from:#todo-filter, submit">
+            <label class="sr-only" for="todo-filter">Filter todos</label>
+            <input id="todo-filter" name="q" type="search" data-permanent autocomplete="off"
+              placeholder="Filter list" tl:value="${filter}">
+          </form>
+        </div>
+
+        <section id="todo-list" class="todo-list" tl:fragment="todo-list" aria-live="polite">
+          <div class="empty-state" tl:if="${empty}">
+            <p class="empty-mark" aria-hidden="true">✓</p>
+            <h3>Nothing here yet</h3>
+            <p>Add a todo or clear the current filter.</p>
+          </div>
+          <ul tl:if="${hasTodos}">
+            <li tl:each="todo : ${todos}" tl:class="${todo.cssClass}" tl:attr="data-todo-id=${todo.id}">
+              <form hx-post="/command/todo-toggle" hx-target="#todo-list" hx-swap="outerHTML"
+                hx-include="#todo-filter">
+                <input type="hidden" name="id" tl:value="${todo.id}">
+                <button class="todo-toggle" type="submit" tl:attr="aria-label=${todo.toggleLabel}">
+                  <span aria-hidden="true" tl:text="${todo.marker}"></span>
+                </button>
+              </form>
+              <span class="todo-title" tl:text="${todo.title}">Todo title</span>
+              <form hx-post="/command/todo-delete" hx-target="#todo-list" hx-swap="outerHTML"
+                hx-include="#todo-filter">
+                <input type="hidden" name="id" tl:value="${todo.id}">
+                <button class="todo-delete" type="submit" tl:attr="aria-label=${todo.deleteLabel}">Delete</button>
+              </form>
+            </li>
+          </ul>
+        </section>
+      </section>
+
+      <footer>
+        <span class="status-dot" aria-hidden="true"></span>
+        Connected locally · refresh, focus, scroll, and permanent controls are preserved.
+      </footer>
+    </main>
+  </body>
+</html>

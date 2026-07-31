@@ -1,6 +1,7 @@
-name: my_tauriel_app
-description: A Tauriel desktop application.
+name: tauriel_project_name
+description: A Tauriel desktop todo application.
 version: 0.1.0
+publish_to: none
 
 environment:
   sdk: ^3.11.0

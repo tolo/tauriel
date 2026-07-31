@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="csrf-token" content="browser-test-csrf">
+  <base href="../../../">
+  <title>Tauriel runtime browser test</title>
+  <link rel="x-dart-test" href="packages/tauriel_components/test/browser_runtime_test.dart">
+  <style>body { min-height: 1800px; }</style>
+</head>
+<body>
+  <ul id="items"><li>Initial</li></ul>
+  <section id="morph-target">
+    <div id="permanent" data-permanent>
+      <input id="filter" value="browser state">
+    </div>
+    <p id="morph-copy">Before morph</p>
+  </section>
+  <wa-icon id="offline-icon" name="user"></wa-icon>
+  <script src="packages/tauriel_components/assets/htmax.min.js"></script>
+  <script src="packages/tauriel_components/assets/tauriel.js"></script>
+  <script>
+    globalThis.__taurielExternalFetches = [];
+    const taurielOriginalFetch = globalThis.fetch;
+    globalThis.fetch = (input, options) => {
+      const url = new URL(typeof input === 'string' ? input : input.url, globalThis.location.href);
+      if (url.origin !== globalThis.location.origin) globalThis.__taurielExternalFetches.push(url.href);
+      return taurielOriginalFetch(input, options);
+    };
+
+    globalThis.__installTaurielReconnectMock = () => {
+      const state = { fetches: 0, swaps: 0, headers: null };
+      const originalFetch = globalThis.fetch;
+      const originalSwap = globalThis.htmx.swap;
+      globalThis.fetch = async (_url, options) => {
+        state.fetches += 1;
+        state.headers = options.headers;
+        return new Response('<body><main>Full shell</main></body>', { status: 200 });
+      };
+      globalThis.htmx.swap = async () => { state.swaps += 1; };
+      globalThis.__taurielReconnectState = state;
+      globalThis.__restoreTaurielReconnectMock = () => {
+        globalThis.fetch = originalFetch;
+        globalThis.htmx.swap = originalSwap;
+      };
+    };
+  </script>
+  <script type="module" src="packages/tauriel_components/assets/webawesome/components/icon/icon.js"></script>
+  <script src="packages/test/dart.js"></script>
+</body>
+</html>

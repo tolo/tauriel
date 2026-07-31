@@ -1,5 +1,5 @@
 name: tauriel_components
-description: Vendored frontend assets for Tauriel — HTMX, Shoelace, base CSS.
+description: Offline HTMX 4, Web Awesome Core, and Tauriel browser runtime assets.
 version: 0.1.0
 
 environment:
@@ -12,3 +12,5 @@ dependencies:
 
 dev_dependencies:
   lints: ^6.0.0
+  test: ^1.29.0
+  web: ^1.1.1

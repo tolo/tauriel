@@ -117,38 +117,38 @@
 
 ## Acceptance Scenarios
 
-- [ ] **S01 [OC01,OC02] [TI01,TI02,TI04] Safe page request establishes the token contract**
+- [x] **S01 [OC01,OC02] [TI01,TI02,TI04] Safe page request establishes the token contract**
   - **Given** a Tauriel app has a registered page route and security middleware enabled
   - **When** a client sends a safe `GET /todos` page request
   - **Then** the response includes `trellis_shelf` security headers, sets or reuses the signed `__csrf` cookie in cookie mode, and exposes a template-visible `csrfToken` rendered as `<meta name="csrf-token" content="...">`
 
-- [ ] **S02 [OC01] [TI01,TI03,TI05] Every mutating HTTP method requires CSRF**
+- [x] **S02 [OC01] [TI01,TI03,TI05] Every mutating HTTP method requires CSRF**
   - **Given** registered command or page mutation routes exist through the same `TaurielApp.buildHandler()` Shelf Handler
   - **When** `POST`, `PUT`, `PATCH`, or `DELETE` requests are sent without a valid CSRF token
   - **Then** each request returns `403` before app handlers run, while `GET`, `HEAD`, and `OPTIONS` requests do not require a token solely because they are safe methods
 
-- [ ] **S03 [OC01,OC04] [TI03,TI05] Invalid tokens fail closed with mode-specific detail**
+- [x] **S03 [OC01,OC04] [TI03,TI05] Invalid tokens fail closed with mode-specific detail**
   - **Given** a mutating request includes a stale or malformed CSRF token
   - **When** the request reaches the secured handler in debug mode and in production mode
   - **Then** both modes return `403`; debug output includes actionable CSRF guidance, and production output omits stack traces, token values, cookie contents, and middleware internals
 
-- [ ] **S04 [OC01,OC02] [TI01,TI02,TI04] Header-only mode is selected when cookies are unreliable**
+- [x] **S04 [OC01,OC02] [TI01,TI02,TI04] Header-only mode is selected when cookies are unreliable**
   - **Given** verification shows WKWebView does not preserve the `trellis_shelf` double-submit cookie flow reliably
   - **When** FR7 implementation proceeds
   - **Then** the recorded decision selects a header-only token source, header name, refresh/re-sync behavior, and tests prove HTMX mutating requests succeed with that header and fail without it
 
-- [ ] **S05 [OC02,OC03] [TI01,TI03,TI06] Read-only routes and transport seam stay security-compatible**
+- [x] **S05 [OC02,OC03] [TI01,TI03,TI06] Read-only routes and transport seam stay security-compatible**
   - **Given** the app exposes `GET /events`, static `/assets/*` files, and the central Shelf Handler served by `shelf_io`
   - **When** those read-only routes are requested without a CSRF token and the server starts
   - **Then** `/events` and static assets do not require CSRF, all responses receive the configured security headers where applicable, the server binds `127.0.0.1` only, and security decisions do not inspect remote address, connection count, or port identity
 
 ## Structural Criteria
 
-- [ ] S06 uses `trellis_shelf` CSRF/security middleware or an upstream `trellis_shelf` patch; no in-house CSRF implementation ships in Tauriel.
-- [ ] The `tauriel_core` public runtime still exposes one transport-blind Shelf `Handler`; no `TaurielTransport` or socket-specific security abstraction is introduced.
-- [ ] Existing S02 command, S03 page, S04 `/events`, and S05 asset/client-runtime contracts remain compatible with the secured handler composition.
-- [ ] S06 covers every mutating (non-GET/HEAD/OPTIONS) method, never POST-only (the `docs/DECISIONS.md` CSRF row was reconciled to this wording 2026-07-08).
-- [ ] Security middleware composes around S01's mounted-external-handler slot per ADR-005 (resolved 2026-07-08): `MountSecurity.baseline` mounts sit inside the FR7 wrapper; `MountSecurity.guest` mounts sit outside Tauriel CSRF, header injection, and error shaping, with a loud startup log. Loopback-only binding is never configurable, regardless of the mount's declared authority.
+- [x] S06 uses `trellis_shelf` CSRF/security middleware or an upstream `trellis_shelf` patch; no in-house CSRF implementation ships in Tauriel.
+- [x] The `tauriel_core` public runtime still exposes one transport-blind Shelf `Handler`; no `TaurielTransport` or socket-specific security abstraction is introduced.
+- [x] Existing S02 command, S03 page, S04 `/events`, and S05 asset/client-runtime contracts remain compatible with the secured handler composition.
+- [x] S06 covers every mutating (non-GET/HEAD/OPTIONS) method, never POST-only (the `docs/DECISIONS.md` CSRF row was reconciled to this wording 2026-07-08).
+- [x] Security middleware composes around S01's mounted-external-handler slot per ADR-005 (resolved 2026-07-08): `MountSecurity.baseline` mounts sit inside the FR7 wrapper; `MountSecurity.guest` mounts sit outside Tauriel CSRF, header injection, and error shaping, with a loud startup log. Loopback-only binding is never configurable, regardless of the mount's declared authority.
 
 ## Scope & Boundaries
 
@@ -205,27 +205,27 @@ doc    | docs/DECISIONS.md#still-current                                | Method
 
 ### Implementation Tasks
 
-- [ ] **TI01** Token mode decision is recorded and backed by executable verification
+- [x] **TI01** Token mode decision is recorded and backed by executable verification
   - Verify `trellis_shelf` double-submit cookie behavior in WKWebView and header-only support before broad wiring; record the chosen cookie or header-only flow in a small decision note or security config doc near the implementation.
   - **Verify**: `dart test packages/tauriel_core --name "csrf token mode"` proves cookie mode sets/reuses `__csrf` and renders `csrfToken`, or proves header-only mode has a documented token source, header name, and refresh/re-sync behavior.
 
-- [ ] **TI02** Safe page renders expose CSRF token context and security headers
+- [x] **TI02** Safe page renders expose CSRF token context and security headers
   - Integrate token delivery with S03 Trellis page rendering through `trellis_shelf`; page-rendering safe requests expose `csrfToken` and render `<meta name="csrf-token" content="...">`.
   - **Verify**: `dart test packages/tauriel_core --name "csrf token delivery"` requests a registered page and asserts security headers, `Set-Cookie: __csrf` in cookie mode, template `csrfToken`, and `<meta name="csrf-token"` in the rendered body.
 
-- [ ] **TI03** Mutating requests validate CSRF before app handlers run
+- [x] **TI03** Mutating requests validate CSRF before app handlers run
   - Register `trellis_shelf` CSRF middleware through S01's security/middleware wrapper slot; apply to every non-GET/HEAD/OPTIONS method across command and page mutation surfaces before downstream slots run. For the mounted-external-handler slot, implement the resolved ADR-005 composition: wrap per-slot so `MountSecurity.baseline` mounts validate against Tauriel CSRF and receive Tauriel headers, while `MountSecurity.guest` mounts bypass Tauriel CSRF/header/error middleware (Tauriel-owned routes stay wrapped) and startup logs the guest declaration; prove ADR-005's four validation gates (baseline mount, guest mount, non-mounting app unchanged, startup log).
   - **Verify**: `dart test packages/tauriel_core --name "csrf protects mutating methods"` sends `POST`, `PUT`, `PATCH`, and `DELETE` without a valid token and asserts `403` plus zero handler invocations; `GET`, `HEAD`, and `OPTIONS` are not rejected solely for missing CSRF.
 
-- [ ] **TI04** HTMX header contract accepts the selected token header compatibly
+- [x] **TI04** HTMX header contract accepts the selected token header compatibly
   - Server validation must accept the PRD `X-CSRF-Token` header emitted by S05's `tauriel.js` runtime and reject missing or invalid tokens before app handlers run.
   - **Verify**: `dart test packages/tauriel_core --name "csrf htmx header compatibility"` proves valid `X-CSRF-Token` succeeds, missing/invalid token fails with `403`, and `! rg "X-Tauriel-CSRF" packages/tauriel_core packages/tauriel_components docs/specs/0.1/s05-asset-resolver-and-frontend-bundle.md docs/specs/0.1/s08-create-command-and-todo-template.md docs/specs/0.1/s10-run-command-and-hot-reload.md` confirms no active client/server contract uses the deprecated header.
 
-- [ ] **TI05** Security failures and handler errors keep debug/production boundaries
+- [x] **TI05** Security failures and handler errors keep debug/production boundaries
   - CSRF failures return debug guidance without leaking token material; production responses are terse and generic. Preserve S02/S03 thrown-handler/render-error boundaries under secured middleware.
   - **Verify**: `dart test packages/tauriel_core --name "security debug production errors"` asserts debug `403` includes CSRF guidance, production `403` omits token values, cookies, stack traces, and middleware internals, and existing command/page 500 mode tests still pass.
 
-- [ ] **TI06** Loopback binding and transport-blind security invariants hold
+- [x] **TI06** Loopback binding and transport-blind security invariants hold
   - Keep `AppConfig.host` defaulting to `127.0.0.1`, reject or fail closed for `0.0.0.0`, and ensure security logic never reads remote address, connection count, or port identity.
   - **Verify**: `dart test packages/tauriel_core --name "loopback transport blind security"` asserts serving uses `127.0.0.1`, rejects `0.0.0.0`, `/events` and `/assets/*` do not require CSRF, and `rg "remoteAddress|connectionInfo|0\\.0\\.0\\.0|TaurielTransport" packages/tauriel_core/lib` has no security-path matches except explicit validation/tests.
 
@@ -247,4 +247,11 @@ doc    | docs/DECISIONS.md#still-current                                | Method
 
 > _Managed by exec-spec post-implementation - append-only. Tag semantics: see [`data-contract.md`](data-contract.md) (FIS Mutability Contract, tag definitions). AUTO_MODE assumption-recording: see [`automation-mode.md`](automation-mode.md). Spec authors: leave this section empty._
 
-_No observations recorded yet._
+### Run: 2026-07-09 – observations
+
+#### IMPLEMENTATION NOTES
+
+- Cookie mode was selected after a real macOS WKWebView probe returned `COOKIE_OK`; the durable probe exits nonzero on missing-cookie, script-error, and timeout paths.
+- `trellis_shelf` remains the sole owner of token generation, HMAC signing, cookie parsing, and constant-time comparison. Tauriel canonicalizes the full unsafe method class into the upstream middleware's supported methods, restores the downstream method, and supplies an empty authoritative header when missing so malformed form bodies deterministically fail with 403.
+- `MountSecurity.guest` preserves exact slot order. Custom pre-mount slots declare a side-effect-free `ownsUnsafeRequest` matcher so owned mutations validate before handler invocation while unrelated tokenless mutations fall through to the raw guest; missing matchers fail handler construction.
+- The S05 browser selector and Chrome harness were reconciled to the authoritative `<meta name="csrf-token">` DOM contract.

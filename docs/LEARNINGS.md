@@ -8,12 +8,13 @@
 ## FFI & Native Interop
 <!-- webview C lib bindings, ffigen quirks, dylib loading, memory ownership. -->
 
-- _No learnings recorded yet._
+- **Standalone Dart cannot own AppKit's main thread** – JIT and AOT run Dart on worker threads; pure FFI cannot call Webview or dispatch onto Dart's blocked process main thread.
+- **iOS AOT objects are not device proof** – Flutter artifacts can emit arm64 iOS objects; standalone feasibility still needs a pinned runtime build, signing, and device execution.
 
 ## Isolates & Concurrency
 <!-- Main-thread surrender (webview_run blocks the Cocoa loop), Shelf-in-isolate, shutdown ordering. -->
 
-- _No learnings recorded yet._
+- **Nested cleanup preserves server shutdown** – Put shell close and server-isolate shutdown in nested finally blocks; shell teardown errors must not leak the port or isolate.
 
 ## macOS Packaging
 <!-- .app/.dmg layout, native lib placement, code signing (manual in v0.1). -->
@@ -30,8 +31,12 @@
 
 ## Security & Middleware
 
-- **One security authority per concern around a mounted handler** – nested trellisCsrf instances 403 (both token schemes must pass); trellisSecurityHeaders overwrites per-key (ADR-005).
-- **trellis_shelf is cookie-mode only** – no header-only CSRF or meta-tag delivery; S06's WKWebView contingency is an upstream patch, not config.
+- **One security authority per concern around a mounted handler** – nested trellisCsrf instances 403 (both token schemes must pass); guest opt-out still needs exact slot order and explicit unsafe-route ownership for custom pre-mount slots (ADR-005).
+- **trellis_shelf needs a method-class adapter** – it is cookie-mode only and recognizes four uppercase unsafe methods; canonicalize all unsafe methods into it, restore downstream spelling, and keep Tauriel's submitted-token contract header-only.
+
+## Error Handling
+
+- **Generic client errors still need server logs** – Catch boundaries must log context, error, and stack before returning safe production 500 bodies.
 
 ## Error Patterns
 <!-- Log recurring errors. Deterministic errors → conclude immediately.
@@ -44,4 +49,5 @@
 ## Process & Tooling
 <!-- Non-code knowledge: build steps, test prerequisites, workspace quirks. -->
 
-- _No learnings recorded yet._
+- **Package name filters still compile all tests** – `dart test <package> --name ...` loads every package test file; use a file target during concurrent edits, then rerun package-wide.
+- **Archive-test package-local templates** – Source-tree create tests can pass while Pub omits external files; keep scaffolds inside the package and smoke Pub's selected inventory.

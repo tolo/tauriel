@@ -18,7 +18,7 @@
 | [ADR-002](adrs/002-native-library-distribution.md) | Native layer — webview C lib + pre-built signed dylibs | Proposed | macOS shell, `tauriel_ffi` packaging |
 | [ADR-003](adrs/003-asset-resolution-strategy.md) | Asset & template resolution — composite resolver + Trellis loaders | Proposed | `tauriel_core` assets, `tauriel build`, Trellis templates |
 | [ADR-004](adrs/004-transport-seam.md) | Transport seam — the Shelf Handler is the abstraction | Proposed | `tauriel_core` HTTP/SSE surface, future iOS shell |
-| [ADR-005](adrs/005-security-composition-mounted-handler.md) | Mount-slot security — per-concern-typed `MountSecurity`, coarse-valued in v0.1 (`baseline` default / `guest` opt-out) | Proposed | S01 mount slot + S06 FR7 composition, DartClaw R6 |
+| [ADR-005](adrs/005-security-composition-mounted-handler.md) | Mount-slot security — per-concern-typed `MountSecurity`, coarse-valued in v0.1 (`baseline` default / `guest` opt-out) | Accepted | S01 mount slot + S06 FR7 composition, DartClaw R6 |
 
 ## Superseded
 

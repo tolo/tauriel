@@ -99,37 +99,37 @@
 
 ## Acceptance Scenarios
 
-- [ ] **S01 [OC01,OC02,OC03] [TI01,TI02,TI03,TI04] Form post returns an HTML fragment**
+- [x] **S01 [OC01,OC02,OC03] [TI01,TI02,TI03,TI04] Form post returns an HTML fragment**
   - **Given** a Tauriel app registers `app.command('greet', handler)` during setup and the handler reads `ctx.param('name')`
   - **When** an HTMX-style `POST /command/greet` sends form data `name=Tauriel`
   - **Then** the handler runs once and the HTTP response is `200`, `text/html; charset=utf-8`, with the returned fragment body
 
-- [ ] **S02 [OC02] [TI02,TI03] JSON command receives parsed JSON, raw body, and headers**
+- [x] **S02 [OC02] [TI02,TI03] JSON command receives parsed JSON, raw body, and headers**
   - **Given** a registered command reads `ctx.jsonBody`, `ctx.rawBody`, and `ctx.headers`
   - **When** `POST /command/inspect` sends `{"name":"Tauriel"}` with `Content-Type: application/json` and `X-Tauriel-Test: yes`
   - **Then** the handler can observe the parsed JSON map, the original raw body string, and the request header value
 
-- [ ] **S03 [OC03] [TI04] JSON and redirect command responses map to HTTP correctly**
+- [x] **S03 [OC03] [TI04] JSON and redirect command responses map to HTTP correctly**
   - **Given** one command returns `JsonResponse({'ok': true})` and another returns `RedirectResponse('/done')`
   - **When** each command is called through `POST /command/<name>`
   - **Then** the JSON command returns `application/json; charset=utf-8` with `{"ok":true}`, and the redirect command returns `302` with `Location: /done`
 
-- [ ] **S04 [OC04] [TI02,TI05] Unknown commands and handler exceptions are bounded**
+- [x] **S04 [OC04] [TI02,TI05] Unknown commands and handler exceptions are bounded**
   - **Given** the command registry contains `greet` but not `missing`
   - **When** `POST /command/missing` is requested or a registered handler throws `StateError('boom')`
   - **Then** unknown command returns `404`, debug mode exception output includes `boom`, and production mode exception output omits `boom`
 
-- [ ] **S05 [OC01] [TI01] Invalid, duplicate, and late command registration fail early**
+- [x] **S05 [OC01] [TI01] Invalid, duplicate, and late command registration fail early**
   - **Given** setup registers `greet` and the app command handler has been built for serving
   - **When** code registers an empty command name, `bad_name`, a duplicate `greet`, or a new command after startup
   - **Then** each rejected registration throws `ArgumentError` before a request can reach that handler
 
 ## Structural Criteria
 
-- [ ] `TaurielApp.buildHandler()` remains the single transport-blind Shelf `Handler` surface consumed by command routing.
-- [ ] `tauriel_core.dart` continues to export command and response public API types needed by app code.
-- [ ] CSRF enforcement is not implemented in S02, but command routing stays compatible with later transport-independent middleware from S06.
-- [ ] Simple command response latency evidence covers the PRD `< 50 ms` threshold for handler dispatch excluding app I/O.
+- [x] `TaurielApp.buildHandler()` remains the single transport-blind Shelf `Handler` surface consumed by command routing.
+- [x] `tauriel_core.dart` continues to export command and response public API types needed by app code.
+- [x] CSRF enforcement is not implemented in S02, but command routing stays compatible with later transport-independent middleware from S06.
+- [x] Simple command response latency evidence covers the PRD `< 50 ms` threshold for handler dispatch excluding app I/O.
 
 ## Scope & Boundaries
 
@@ -182,27 +182,27 @@ doc    | docs/adrs/004-transport-seam.md#decision                   | Handler se
 
 ### Implementation Tasks
 
-- [ ] **TI01** Command registration is validated and closed at startup
+- [x] **TI01** Command registration is validated and closed at startup
   - In `CommandRegistry`/`TaurielApp.command`, enforce non-empty alphanumeric-plus-hyphen names, reject duplicates with `ArgumentError`, and reject registrations after the app handler is built for serving.
   - **Verify**: `dart test packages/tauriel_core --name "command registration"` covers valid `greet`, invalid empty name, invalid `bad_name`, duplicate `greet`, and late registration after `buildHandler()`.
 
-- [ ] **TI02** Command POST dispatch works through the central Shelf Handler
+- [x] **TI02** Command POST dispatch works through the central Shelf Handler
   - Register the command dispatcher into the S01 `/command/*` route slot so `POST /command/<name>` invokes the registered handler and unknown commands return `404`; direct Handler tests must not open a socket.
   - **Verify**: `dart test packages/tauriel_core --name "command route dispatch"` proves `POST /command/greet` invokes once, `POST /command/missing` returns `404`, non-POST command requests do not invoke the handler, and `/events`, `/assets/tauriel.css`, and a registered page path are not claimed by the command slot.
 
-- [ ] **TI03** CommandContext exposes form params, JSON body, raw body, and headers
+- [x] **TI03** CommandContext exposes form params, JSON body, raw body, and headers
   - Preserve `ctx.param(String)` for form data used by HTMX; add public `jsonBody`, `rawBody`, and `headers` accessors populated from the incoming Shelf `Request`.
   - **Verify**: `dart test packages/tauriel_core --name "command context"` posts form `name=Tauriel` and JSON `{"name":"Tauriel"}` with `X-Tauriel-Test: yes`, then asserts `ctx.param('name')`, `ctx.jsonBody`, `ctx.rawBody`, and `ctx.headers` values.
 
-- [ ] **TI04** TaurielResponse values convert to correct Shelf responses
+- [x] **TI04** TaurielResponse values convert to correct Shelf responses
   - Convert `HtmlResponse`, `JsonResponse`, and `RedirectResponse` into Shelf responses with their status, body, content type, and redirect `Location` header; HTML remains the Trellis-ready fragment return vehicle.
   - **Verify**: `dart test packages/tauriel_core --name "command response conversion"` asserts HTML `text/html; charset=utf-8`, JSON `application/json; charset=utf-8` with `{"ok":true}`, and redirect `302` with `Location: /done`.
 
-- [ ] **TI05** Command failures use documented debug and production error surfaces
+- [x] **TI05** Command failures use documented debug and production error surfaces
   - Wrap handler execution so thrown exceptions return `500`; include exception detail when `AppConfig.debug` is true and a generic body when false.
   - **Verify**: `dart test packages/tauriel_core --name "command errors"` asserts `StateError('boom')` appears in debug `500` output and does not appear in production `500` output.
 
-- [ ] **TI06** Public exports and transport-seam constraints stay intact
+- [x] **TI06** Public exports and transport-seam constraints stay intact
   - Keep `TaurielApp`, `CommandRegistry`, `CommandContext`, `HtmlResponse`, `JsonResponse`, and `RedirectResponse` exported from `tauriel_core.dart`; command tests construct and call `TaurielApp.buildHandler()` directly.
   - **Verify**: `dart analyze` succeeds, `dart test packages/tauriel_core` succeeds, a test imports `package:tauriel_core/tauriel_core.dart` to compile a `TaurielApp` command returning each response type, and a no-I/O command dispatch benchmark/test records response latency under `50 ms` on the local test host or emits explicit NFR evidence for S13.
 

@@ -121,39 +121,39 @@
 
 ## Acceptance Scenarios
 
-- [ ] **S01 [OC01,OC02] [TI01,TI02,TI04,TI06] Stable asset URLs serve app and framework assets offline**
+- [x] **S01 [OC01,OC02] [TI01,TI02,TI04,TI06] Stable asset URLs serve app and framework assets offline**
   - **Given** a Tauriel app has `web/index.html`, `web/app.css`, and vendored `tauriel_components` assets including `tauriel.js`, `tauriel.css`, and the HTMX 4 htmax bundle
   - **When** the app is served with networking disabled and the browser requests `GET /`, `GET /app.css`, `GET /assets/tauriel.js`, `GET /assets/tauriel.css`, and the vendored htmax bundle URL
   - **Then** every existing asset returns bytes with the correct MIME type, no request points to a CDN or npm-hosted URL, and missing assets return 404
 
-- [ ] **S02 [OC01] [TI01,TI02] Registered routes take precedence over static fallback and unsafe paths fail closed**
+- [x] **S02 [OC01] [TI01,TI02] Registered routes take precedence over static fallback and unsafe paths fail closed**
   - **Given** registered command, page, and event routes exist alongside files under `web/`
   - **When** requests target `/command/<name>`, `/events`, a registered page path, an unmatched GET path backed by `web/`, and traversal forms such as `/../pubspec.yaml` or `/assets/../VENDORS.md`
   - **Then** registered routes handle their namespaces before static resolution, unmatched safe GET paths can fall back to `web/`, and traversal attempts return 404 without reading outside resolver roots
 
-- [ ] **S03 [OC01,OC03] [TI01,TI03] Build bundling enumerates the runtime resolver chain**
+- [x] **S03 [OC01,OC03] [TI01,TI03] Build bundling enumerates the runtime resolver chain**
   - **Given** app assets live under `web/` and framework assets live under `tauriel_components`
   - **When** build code asks the asset system for files to place under `Contents/Resources/`
   - **Then** the emitted file list comes from the same resolver chain used at runtime, includes app `web/` and framework assets, excludes `templates/`, and has no duplicate separate copy manifest for framework assets
 
-- [ ] **S04 [OC02] [TI04,TI06,TI07] Vendored frontend metadata reflects the rebooted PRD**
+- [x] **S04 [OC02] [TI04,TI06,TI07] Vendored frontend metadata reflects the rebooted PRD**
   - **Given** the existing component package still describes HTMX 2.x or Shoelace as current in S05-owned asset metadata
   - **When** vendoring is complete
   - **Then** `packages/tauriel_components/assets/VENDORS.md` records exact versions, licenses, and upgrade procedure for `4.0.0-beta4` htmax and the chosen component path or base-CSS fallback, and S05-owned public package comments/exports no longer advertise stale HTMX 2.x/Shoelace defaults
 
-- [ ] **S05 [OC04] [TI05] Tauriel browser runtime wires htmx 4 integration hooks**
+- [x] **S05 [OC04] [TI05] Tauriel browser runtime wires htmx 4 integration hooks**
   - **Given** rendered HTML exposes the `csrfToken` meta contract, htmx 4 is loaded from `/assets/*`, the page is scrolled, focus is inside a form control, and a filter input is marked with `data-permanent`
   - **When** HTMX sends mutating requests, receives a Tauriel refresh or stream-action SSE frame, reconnects SSE, and morphs DOM containing a `data-permanent` element
   - **Then** `tauriel.js` attaches `X-CSRF-Token` and `X-Tauriel-Request-ID`, suppresses self-originated refreshes, configures `pauseOnBackground: false`, re-fetches after reconnect, applies the SSE frame to an observable DOM update in `< 100 ms` on the local browser test host, and preserves scroll position, focused control, and `data-permanent` elements through morphs or records the required downgrade decision if the htmx hook cannot support it
 
 ## Structural Criteria
 
-- [ ] The Shelf `Handler` remains the transport seam; S05 does not introduce a JS-native bridge or socket-specific transport abstraction.
-- [ ] Trellis templates keep their separate `FileSystemLoader` path and are not routed through `AssetResolver`; `templates/` remains a build-copy exception.
-- [ ] The project ships no runtime npm dependency and no CDN dependency; any `npx htmx.org@next upgrade-check` usage is documented as maintainer tooling only.
-- [ ] Server-side CSRF validation behavior remains owned by S06; S05 only attaches the client header/token contract consumed by that story.
-- [ ] Refresh morph preservation covers scroll position and focused control as well as `data-permanent`; a test that only proves `data-permanent` is insufficient.
-- [ ] Browser-side SSE handling includes user-visible DOM update timing evidence for the PRD `< 100 ms` threshold; server-frame timing from S04 alone is insufficient.
+- [x] The Shelf `Handler` remains the transport seam; S05 does not introduce a JS-native bridge or socket-specific transport abstraction.
+- [x] Trellis templates keep their separate `FileSystemLoader` path and are not routed through `AssetResolver`; `templates/` remains a build-copy exception.
+- [x] The project ships no runtime npm dependency and no CDN dependency; any `npx htmx.org@next upgrade-check` usage is documented as maintainer tooling only.
+- [x] Server-side CSRF validation behavior remains owned by S06; S05 only attaches the client header/token contract consumed by that story.
+- [x] Refresh morph preservation covers scroll position and focused control as well as `data-permanent`; a test that only proves `data-permanent` is insufficient.
+- [x] Browser-side SSE handling includes user-visible DOM update timing evidence for the PRD `< 100 ms` threshold; server-frame timing from S04 alone is insufficient.
 
 ## Scope & Boundaries
 
@@ -207,31 +207,31 @@ doc    | docs/LEARNINGS.md#htmx--sse                                       | htm
 
 ### Implementation Tasks
 
-- [ ] **TI01** Asset resolver chain resolves app, framework, and bundle resources safely
+- [x] **TI01** Asset resolver chain resolves app, framework, and bundle resources safely
   - Provide `AssetResolver`/`AssetData` contracts in `tauriel_core`, with filesystem, bundle-resource, and minimal dev `package_config.json` framework resolution; keep production off `Isolate.resolvePackageUri`.
   - **Verify**: `dart test packages/tauriel_core --name "AssetResolver resolves web, package_config framework, and bundle assets; traversal returns null/404 without reading outside roots; Isolate.resolvePackageUri is not used"`
 
-- [ ] **TI02** Tauriel handler serves registered routes before static asset fallbacks
+- [x] **TI02** Tauriel handler serves registered routes before static asset fallbacks
   - Consume S01's framework-asset and app-static route slots; `/command/*`, `/events`, and registered pages win before static files, while `GET /` can fall back to `web/index.html`.
   - **Verify**: `dart test packages/tauriel_core --name "routing precedence keeps /command/*, /events, registered pages before static fallback; GET / falls back to web/index.html; /assets/* serves framework assets"`
 
-- [ ] **TI03** Build asset enumeration is shared with runtime resolution
+- [x] **TI03** Build asset enumeration is shared with runtime resolution
   - Resolver chain exposes enumerable app/framework assets for future S11 packaging, including destination paths under `Contents/Resources/`; `templates/` is explicitly excluded as the Trellis loader exception.
   - **Verify**: `dart test packages/tauriel_core --name "asset enumeration includes web and framework assets for Contents/Resources and excludes templates without a separate framework copy manifest"`
 
-- [ ] **TI04** Frontend bundle is vendored, pinned, and documented without runtime npm/CDN
+- [x] **TI04** Frontend bundle is vendored, pinned, and documented without runtime npm/CDN
   - Place the HTMX 4 htmax bundle and the pinned component library – Web Awesome Core exactly `3.10.0` (MIT; built Core dist assets only, never Pro) – under `packages/tauriel_components/assets/`; `VENDORS.md` records exact versions, licenses, sources, and upgrade procedure.
   - **Verify**: `rg "4\\.0\\.0-beta4" packages/tauriel_components/assets packages/tauriel_components/lib && rg "BSD-0-Clause" packages/tauriel_components/assets/VENDORS.md && rg "upgrade-check" packages/tauriel_components/assets/VENDORS.md && rg "Web Awesome Core 3\\.10\\.0" packages/tauriel_components/assets/VENDORS.md && rg "MIT" packages/tauriel_components/assets/VENDORS.md && bash -lc '! rg "https://(cdn|unpkg|esm|jsdelivr)|npm install" packages/tauriel_components/assets packages/tauriel_components/lib'`
 
-- [ ] **TI05** `tauriel.js` supplies Tauriel browser hooks over htmx 4
+- [x] **TI05** `tauriel.js` supplies Tauriel browser hooks over htmx 4
   - Browser runtime attaches `X-CSRF-Token` from `csrfToken`, emits `X-Tauriel-Request-ID`, suppresses self refreshes, configures `pauseOnBackground: false`, reconnect re-fetches, applies refresh/stream-action frames to DOM updates under `< 100 ms` on the local browser test host, and preserves scroll, focus, and `data-permanent` via verified htmx 4 morph hook or recorded fallback decision.
-  - **Verify**: `dart test packages/tauriel_components --name "tauriel.js attaches X-CSRF-Token and X-Tauriel-Request-ID, sets pauseOnBackground false, updates DOM from SSE under 100 ms, handles reconnect refresh, and preserves scroll focus and data-permanent or records downgrade"`
+  - **Verify**: `./tool/verify_tauriel_components.sh`
 
-- [ ] **TI06** `tauriel.css` provides base theme tokens at stable asset URLs
+- [x] **TI06** `tauriel.css` provides base theme tokens at stable asset URLs
   - Base CSS is served through `/assets/tauriel.css` and includes light/dark custom properties usable with or without a component library.
   - **Verify**: `dart test packages/tauriel_components --name "tauriel.css exposes light and dark custom properties and is served at /assets/tauriel.css"`
 
-- [ ] **TI07** Public exports expose resolver and component asset contracts without stale defaults
+- [x] **TI07** Public exports expose resolver and component asset contracts without stale defaults
   - Export new core resolver contracts and component asset locators; S05-owned comments/descriptions no longer present HTMX 2.x or Shoelace as current defaults.
   - **Verify**: `dart test packages/tauriel_core packages/tauriel_components && rg "AssetResolver" packages/tauriel_core/lib && rg "AssetData" packages/tauriel_core/lib && rg "tauriel.js|tauriel.css|htmax" packages/tauriel_components/lib && bash -lc '! rg "HTMX 2.x|Shoelace 2.x|shoelaceDir" packages/tauriel_components/lib packages/tauriel_core/lib'`
 
@@ -262,4 +262,10 @@ Discovered Requirements entries use this shape:
 - **Traced from**: task ID where the discovery occurred
 - **Date**: YYYY-MM-DD
 
-_No observations recorded yet._
+### Run: 2026-07-09 – observations
+
+#### IMPLEMENTATION NOTES
+
+- `htmax.min.js` keeps the pinned `4.0.0-beta4` upstream hash and records a separate vendored hash after repairing one missing IIFE separator that otherwise aborts later bundled extensions.
+- Web Awesome Core excludes non-runtime skill docs and its network-backed optional theme; the default icon resolver no longer falls back to remote Font Awesome hosts when no local icon path is configured.
+- HTMX 4 morphing uses the pinned runtime's `outerMorph` swap style and registered `htmx_before_morph_node` hook, with a DOMParser fallback. Full-page reconnect refreshes omit `HX-Request` so Trellis returns the full shell.

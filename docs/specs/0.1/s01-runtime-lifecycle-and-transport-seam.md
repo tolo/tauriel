@@ -171,52 +171,52 @@
 
 ## Acceptance Scenarios
 
-- [ ] **S01 [OC01,OC02] [TI01,TI03,TI05] Shell starts only after the server binds**
+- [x] **S01 [OC01,OC02] [TI01,TI03,TI05] Shell starts only after the server binds**
   - **Given** a Dart app calls `Tauriel.run(config: AppConfig(port: null), setup: appSetup)` with `appSetup` as a top-level or static function
   - **When** the runtime starts the app
   - **Then** the server isolate constructs `TaurielApp`, runs `appSetup`, binds `127.0.0.1` on an auto-assigned port, and the shell receives `http://127.0.0.1:PORT/` only after the port handshake completes
 
-- [ ] **S02 [OC01] [TI01,TI03] Setup closures keep app state inside the server isolate**
+- [x] **S02 [OC01] [TI01,TI03] Setup closures keep app state inside the server isolate**
   - **Given** `appSetup` creates ordinary Dart state and registers command/page/event extension entries that close over it
   - **When** startup runs through the server-isolate bootstrap
   - **Then** setup completes without trying to send that captured state across isolates, and only `AppConfig` plus the port/error handshake cross the isolate boundary
 
-- [ ] **S03 [OC03] [TI02] Invalid config fails before any shell navigation**
+- [x] **S03 [OC03] [TI02] Invalid config fails before any shell navigation**
   - **Given** an `AppConfig` requests fixed port `1023`, fixed port `65536`, or a widened bind host such as `0.0.0.0`
   - **When** `Tauriel.run` validates startup inputs
   - **Then** startup fails before spawning or navigating the webview, with an actionable error naming `1024-65535` or `127.0.0.1`
 
-- [ ] **S04 [OC03] [TI01,TI03,TI05] Startup failure reports the root cause before opening a window**
+- [x] **S04 [OC03] [TI01,TI03,TI05] Startup failure reports the root cause before opening a window**
   - **Given** a fixed port is already occupied, setup throws, or the setup function is unsendable
   - **When** the runtime starts
   - **Then** the app exits non-zero before any webview opens, reports the underlying port/setup/sendability error, and the sendability error states the top-level or static setup requirement
 
-- [ ] **S05 [OC03] [TI05,TI06] Production server-isolate death terminates the app**
+- [x] **S05 [OC03] [TI05,TI06] Production server-isolate death terminates the app**
   - **Given** a production app has completed startup and the main isolate is about to block in `webview_run()`
   - **When** the server isolate crashes or exits unexpectedly
   - **Then** the main process observes the isolate exit/error port and terminates rather than supervising or respawning the server isolate
 
-- [ ] **S06 [OC04] [TI06] Window close and Ctrl+C release all runtime resources**
+- [x] **S06 [OC04] [TI06] Window close and Ctrl+C release all runtime resources**
   - **Given** a Tauriel app is running on a loopback port with event resources initialized
   - **When** the webview closes or Ctrl+C is received
   - **Then** the webview, Shelf server, EventBus, and spawned isolates shut down, and the previously bound port can be rebound by a subsequent process
 
-- [ ] **S07 [OC02] [TI04] The same Shelf Handler works through loopback and direct invocation**
+- [x] **S07 [OC02] [TI04] The same Shelf Handler works through loopback and direct invocation**
   - **Given** the server isolate has built the app handler
   - **When** tests invoke that handler directly as a Shelf `Handler` and through `shelf_io.serve(handler, '127.0.0.1', port)`
   - **Then** both paths use the same handler object and no core logic depends on remote address, connection counts, port identity, or a custom `TaurielTransport` interface
 
-- [ ] **S08 [OC02] [TI04] An externally-built Shelf Handler mounts into the slot order**
+- [x] **S08 [OC02] [TI04] An externally-built Shelf Handler mounts into the slot order**
   - **Given** setup mounts an externally-built Shelf `Handler` on `TaurielApp` (with or without Tauriel command/page registrations)
   - **When** requests route through `TaurielApp.buildHandler()`
   - **Then** framework slots (security wrapper, `/command/*`, registered pages, `/events`, `/assets/*`) keep precedence, the mounted handler serves its own routes through the same transport-blind handler, and requests it does not match (404) fall through to the app `web/` fallback and final 404 without a parallel router
 
 ## Structural Criteria
 
-- [ ] `tauriel_core` remains native-shell-free: no dependency on `tauriel_ffi`, `dart:ffi`, or webview libraries.
-- [ ] No `TaurielTransport` or equivalent custom transport abstraction is introduced; Shelf `Handler` remains the public transport seam.
-- [ ] Existing `CommandRegistry`, `EventBus`, and response types remain importable for S02-S04.
-- [ ] S01 tests do not claim concrete command routing, page rendering, SSE endpoint behavior, static asset resolution, or CSRF enforcement complete beyond extension points and the loopback bind invariant.
+- [x] `tauriel_core` remains native-shell-free: no dependency on `tauriel_ffi`, `dart:ffi`, or webview libraries.
+- [x] No `TaurielTransport` or equivalent custom transport abstraction is introduced; Shelf `Handler` remains the public transport seam.
+- [x] Existing `CommandRegistry`, `EventBus`, and response types remain importable for S02-S04.
+- [x] S01 tests do not claim concrete command routing, page rendering, SSE endpoint behavior, static asset resolution, or CSRF enforcement complete beyond extension points and the loopback bind invariant.
 
 ## Scope & Boundaries
 
@@ -271,27 +271,27 @@ file   | packages/tauriel_ffi/lib/tauriel_ffi.dart           | Native-capable pu
 
 ### Implementation Tasks
 
-- [ ] **TI01** Public runtime entrypoint accepts sendable config and setup contract
+- [x] **TI01** Public runtime entrypoint accepts sendable config and setup contract
   - Preserve `TaurielApp` as the setup target; expose `Tauriel.run(config, setup)` from a native-capable runtime surface without making `tauriel_core` import FFI.
   - **Verify**: `dart test packages/tauriel_core --plain-name "Tauriel.run setup contract"` proves top-level/static setup starts, unsendable setup fails before shell navigation, and the error contains `top-level or static`.
 
-- [ ] **TI02** App Config validation enforces lifecycle defaults and loopback binding
+- [x] **TI02** App Config validation enforces lifecycle defaults and loopback binding
   - Follow `packages/tauriel_core/lib/src/config.dart#AppConfig`; support auto-assigned port when absent/default and fixed ports only in `1024-65535`; reject any widened bind host.
   - **Verify**: `dart test packages/tauriel_core --plain-name "AppConfig lifecycle validation"` proves port `null`, port `0`, or absent port auto-assigns, `1023` and `65536` fail, `0.0.0.0` fails, and successful binds use `127.0.0.1`.
 
-- [ ] **TI03** Server isolate bootstrap constructs all app state inside the isolate
+- [x] **TI03** Server isolate bootstrap constructs all app state inside the isolate
   - Define the bootstrap protocol consumed by the shell: only `AppConfig`, setup reference, and handshake/error/exit messages cross the boundary. S07 replaces the real `FfiShell` implementation with this protocol.
   - **Verify**: `dart test packages/tauriel_core --plain-name "server isolate bootstrap"` proves setup executes inside the server isolate, captured setup state is never sent across isolates, and setup throw/port bind errors return before window startup.
 
-- [ ] **TI04** Route-slot API and precedence are transport-blind and centrally ordered
+- [x] **TI04** Route-slot API and precedence are transport-blind and centrally ordered
   - `TaurielApp.buildHandler()` remains a Shelf `Handler`; define one concrete internal composition surface with ordered slots: security/middleware wrapper, `/command/*`, registered pages, `/events`, `/assets/*`, mounted external handler, app `web/` fallback, and final 404. S02-S06 must register or consume their slot instead of adding parallel router logic. The mount slot accepts one externally-built Shelf `Handler`; a mounted-handler 404 falls through to later slots (cascade semantics), so mounting works alongside or instead of Tauriel's own registries. The mount API shape includes the ADR-005 `security: MountSecurity` parameter (default `MountSecurity.baseline`; v0.1 values `baseline`/`guest`) as shape-only pass-through - S06 wires enforcement.
   - **Verify**: `dart test packages/tauriel_core --plain-name "transport blind route slots"` proves direct Shelf invocation and `shelf_io.serve(handler, '127.0.0.1', port)` share the same slot order; placeholder slot handlers for commands, pages, events, framework assets, mounted external handler, app assets, and final 404 run in precedence order with mounted-handler 404 falling through; `rg "TaurielTransport|remoteAddress|connectionInfo|0\\.0\\.0\\.0" packages/tauriel_core/lib` finds no transport abstraction, socket-security dependency, or widened bind.
 
-- [ ] **TI05** Fake shell startup waits for the server handshake and monitors server-isolate failure
+- [x] **TI05** Fake shell startup waits for the server handshake and monitors server-isolate failure
   - Provide test-only or injectable fake shell/navigation hooks that consume the lifecycle protocol. Do not bind to the webview C library here; S07 owns the real `FfiShell`.
   - **Verify**: `dart test packages/tauriel_ffi --plain-name "shell protocol waits for server handshake"` proves fake navigation receives `http://127.0.0.1:PORT/` only after the port handshake, setup/startup failure opens no fake window, and production server-isolate crash triggers the protocol's terminate-app signal.
 
-- [ ] **TI06** Runtime shutdown releases the webview, server, event resources, and isolates
+- [x] **TI06** Runtime shutdown releases the webview, server, event resources, and isolates
   - Ensure protocol-driven shutdown closes the `HttpServer`, `EventBus`, and spawned isolate resources; keep cleanup idempotent for repeated signals. S07 wires real webview window close and Ctrl+C into this protocol.
   - **Verify**: `dart test packages/tauriel_core --plain-name "runtime clean shutdown" && dart test packages/tauriel_ffi --plain-name "runtime protocol clean shutdown"` proves fake window close and Ctrl+C paths release the bound port for immediate rebinding and leave no live server isolate.
 
@@ -307,9 +307,9 @@ file   | packages/tauriel_ffi/lib/tauriel_ffi.dart           | Native-capable pu
 
 ## Final Validation Checklist
 
-- [ ] `dart analyze` passes from the workspace root.
-- [ ] `dart test packages/tauriel_core` passes.
-- [ ] `dart test packages/tauriel_ffi` passes.
+- [x] `dart analyze` passes from the workspace root.
+- [x] `dart test packages/tauriel_core` passes.
+- [x] `dart test packages/tauriel_ffi` passes.
 
 ## Implementation Observations
 

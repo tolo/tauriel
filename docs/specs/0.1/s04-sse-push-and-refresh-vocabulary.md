@@ -106,50 +106,50 @@ connected UI without a custom native bridge or per-feature DOM-id bookkeeping.
 
 ## Acceptance Scenarios
 
-- [ ] **S01 [OC01,OC02] [TI01,TI02,TI04] Named events broadcast to every active SSE client**
+- [x] **S01 [OC01,OC02] [TI01,TI02,TI04] Named events broadcast to every active SSE client**
   - **Given** two clients are connected to `GET /events`
   - **When** app code calls `app.emit('todo-count', {'count': 2})`
   - **Then** both streams receive an SSE frame with `event: todo-count` and JSON `data: {"count":2}`
 
-- [ ] **S02 [OC01,OC03] [TI03,TI05] Refresh carries the originating request id when present**
+- [x] **S02 [OC01,OC03] [TI03,TI05] Refresh carries the originating request id when present**
   - **Given** a mutating request includes `X-Tauriel-Request-ID: req-123`
   - **When** the handler triggers a refresh signal for that mutation
   - **Then** the emitted refresh frame includes `req-123` so the S05 browser runtime can suppress self-refresh
 
-- [ ] **S03 [OC01,OC04] [TI03,TI06] Capped stream actions target element ids**
+- [x] **S03 [OC01,OC04] [TI03,TI06] Capped stream actions target element ids**
   - **Given** a handler requests a targeted append for element id `todos`
   - **When** the stream-action helper emits the update
   - **Then** the SSE frame uses the capped action `append`, target id `todos`, and the supplied HTML payload
 
-- [ ] **S04 [OC04] [TI07] Multi-region partial payloads resolve targets deterministically**
+- [x] **S04 [OC04] [TI07] Multi-region partial payloads resolve targets deterministically**
   - **Given** a payload contains `<hx-partial id="todos">A</hx-partial><hx-partial hx-target=".count" hx-swap="outerHTML">B</hx-partial>`
   - **When** the partial payload contract is parsed or serialized for the browser runtime
   - **Then** the regions resolve in document order as `#todos` with `innerHTML`, then `.count` with `outerHTML`, with wrapper elements discarded by the client contract
 
-- [ ] **S05 [OC02,OC03] [TI02,TI08] Disconnect and reconnect are replay-free**
+- [x] **S05 [OC02,OC03] [TI02,TI08] Disconnect and reconnect are replay-free**
   - **Given** a client disconnects mid-stream and another client stays connected
   - **When** an event is emitted while the first client is disconnected and the first client later reconnects
   - **Then** the connected client receives the event, the disconnected client is cleaned up without error, and the reconnected stream receives only future events
 
-- [ ] **S06 [OC02] [TI04,TI08] `/events` is a streamed read-only Shelf route**
+- [x] **S06 [OC02] [TI04,TI08] `/events` is a streamed read-only Shelf route**
   - **Given** the app handler receives `GET /events`
   - **When** the response starts
   - **Then** it has `Content-Type: text/event-stream`, streams event frames, and does not require a CSRF token because it is a safe read route
 
-- [ ] **S07 [OC01] [TI01,TI06] Invalid push inputs are rejected before frames are emitted**
+- [x] **S07 [OC01] [TI01,TI06] Invalid push inputs are rejected before frames are emitted**
   - **Given** app code tries to emit unsupported JSON data or a stream action outside `append`, `prepend`, `before`, `after`, `replace`, `update`, `remove`, `morph`, `refresh`
   - **When** the push API validates the request
   - **Then** no SSE frame is emitted and the caller receives a deterministic argument error
 
 ## Structural Criteria
 
-- [ ] `tauriel_core` still produces one Shelf `Handler` and introduces no custom transport abstraction.
-- [ ] `/events` is server-side and read-only; mutating CSRF enforcement remains owned by S06.
-- [ ] New public push types and helpers are exported through `package:tauriel_core/tauriel_core.dart`.
-- [ ] S04 changes do not create or modify browser runtime assets; `tauriel.js` implementation remains S05.
-- [ ] Core tests cover broadcast, disconnect cleanup, refresh request-id serialization, stream-action caps, partial semantics, and `/events` response headers.
-- [ ] The refresh contract explicitly hands off scroll position, focused control, and `data-permanent` preservation to S05; server proof alone is not sufficient for FR3 refresh behavior.
-- [ ] SSE delivery evidence covers the PRD `< 100 ms` `emit()`/`refresh()` to observable frame threshold for the server-side stream path.
+- [x] `tauriel_core` still produces one Shelf `Handler` and introduces no custom transport abstraction.
+- [x] `/events` is server-side and read-only; mutating CSRF enforcement remains owned by S06.
+- [x] New public push types and helpers are exported through `package:tauriel_core/tauriel_core.dart`.
+- [x] S04 changes do not create or modify browser runtime assets; `tauriel.js` implementation remains S05.
+- [x] Core tests cover broadcast, disconnect cleanup, refresh request-id serialization, stream-action caps, partial semantics, and `/events` response headers.
+- [x] The refresh contract explicitly hands off scroll position, focused control, and `data-permanent` preservation to S05; server proof alone is not sufficient for FR3 refresh behavior.
+- [x] SSE delivery evidence covers the PRD `< 100 ms` `emit()`/`refresh()` to observable frame threshold for the server-side stream path.
 
 ## Scope & Boundaries
 
@@ -202,39 +202,39 @@ file   | docs/guidelines/KEY_DEVELOPMENT_COMMANDS.md#testing   | Validation comm
 
 ### Implementation Tasks
 
-- [ ] **TI01** Push message model accepts only supported JSON-compatible payloads
+- [x] **TI01** Push message model accepts only supported JSON-compatible payloads
   - Extend `packages/tauriel_core/lib/src/event_bus.dart#AppEvent` or sibling types to support named events, refresh signals, stream actions, and validation for Map, List, String, num, and bool payloads.
   - **Verify**: `dart test packages/tauriel_core` includes assertions that `event: todo-count` serializes with `data: {"count":2}` and unsupported object payloads emit no frame and throw a deterministic argument error.
 
-- [ ] **TI02** Event Bus broadcasts to active clients and detaches canceled listeners
+- [x] **TI02** Event Bus broadcasts to active clients and detaches canceled listeners
   - Build on `packages/tauriel_core/lib/src/event_bus.dart#EventBus`; keep broadcast semantics and expose per-client stream subscription without leaking canceled clients.
   - **Verify**: `dart test packages/tauriel_core` proves two active listeners receive the same event, a canceled listener receives no later events, emitting after cancellation does not throw, and a local timing assertion or recorded evidence shows `emit()` to observed stream frame under `100 ms` for a simple payload.
 
-- [ ] **TI03** TaurielApp exposes the public push API and capped helper vocabulary
+- [x] **TI03** TaurielApp exposes the public push API and capped helper vocabulary
   - Use `packages/tauriel_core/lib/src/app.dart#TaurielApp`; public helpers must cover `emit`, `refresh`, `append`, `prepend`, `before`, `after`, `replace`, `update`, `remove`, and `morph`, with `refresh` using the same refresh signal contract as `app.refresh()`.
   - **Verify**: `dart test packages/tauriel_core` compiles through `package:tauriel_core/tauriel_core.dart` and verifies only `append`, `prepend`, `before`, `after`, `replace`, `update`, `remove`, `morph`, `refresh` are accepted as stream actions.
 
-- [ ] **TI04** `/events` returns a transport-blind streamed Shelf response
+- [x] **TI04** `/events` returns a transport-blind streamed Shelf response
   - Register `GET /events` into S01's `/events` route slot before static fallback and return `text/event-stream` from a Shelf `Response` body stream.
   - **Verify**: `dart test packages/tauriel_core` requests `GET /events` from the built handler and observes status 200, `Content-Type` containing `text/event-stream`, and an SSE frame after `app.emit('todo-count', {'count': 2})`; `/events` is not claimed by command, page, or asset slots.
 
-- [ ] **TI05** Refresh signals carry the originating request id when available
+- [x] **TI05** Refresh signals carry the originating request id when available
   - The server contract uses optional `X-Tauriel-Request-ID` and serializes `requestId` in refresh event data; refresh without a request id remains valid and refreshes all clients.
   - **Verify**: `dart test packages/tauriel_core` proves a refresh triggered with `X-Tauriel-Request-ID: req-123` emits a refresh frame containing `requestId":"req-123"`, and refresh without that header emits a valid refresh frame with no `requestId`.
 
-- [ ] **TI06** Stream-action frames are capped and target element ids
+- [x] **TI06** Stream-action frames are capped and target element ids
   - Stream actions serialize action name, target id, and HTML payload for the capped Turbo-inspired vocabulary; arbitrary action names fail before any event is added to the bus.
   - **Verify**: `dart test packages/tauriel_core` proves `append` targeting `todos` emits action `append`, target `todos`, and the supplied HTML, while `slide` throws a deterministic argument error and emits no frame.
 
-- [ ] **TI07** Multi-region partial contract is deterministic and test-covered
+- [x] **TI07** Multi-region partial contract is deterministic and test-covered
   - Define server-side contract helpers or response utilities for `<hx-partial>` payloads: `hx-target` wins over `id`, `id` maps to `#id`, omitted `hx-swap` means `innerHTML`, wrappers are discarded by the S05 client contract, and partials apply in document order.
   - **Verify**: `dart test packages/tauriel_core` proves `<hx-partial id="todos">A</hx-partial><hx-partial hx-target=".count" hx-swap="outerHTML">B</hx-partial>` resolves to `#todos` with `innerHTML`, then `.count` with `outerHTML`.
 
-- [ ] **TI08** Reconnect behavior is replay-free and safe after disconnect
+- [x] **TI08** Reconnect behavior is replay-free and safe after disconnect
   - New `/events` connections get future events only; cleanup on disconnect is silent; S05 owns the client reconnect re-fetch/morph hook.
   - **Verify**: `dart test packages/tauriel_core` disconnects a stream, emits while disconnected, reconnects, and proves the new stream receives only a subsequent event while the still-connected stream receives both.
 
-- [ ] **TI09** Public exports and server-only scope are preserved
+- [x] **TI09** Public exports and server-only scope are preserved
   - Export any public push types/helpers through `packages/tauriel_core/lib/tauriel_core.dart`; keep S04 changes out of `packages/tauriel_components/` and `templates/default/`.
   - **Verify**: `dart analyze && dart test packages/tauriel_core` passes, a test imports only `package:tauriel_core/tauriel_core.dart`, and `git diff --name-only -- packages/tauriel_components templates/default` prints no paths.
 

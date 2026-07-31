@@ -207,15 +207,15 @@ doc    | docs/research/05-pure-ffi-deep-dive.md#the-webview-c-library-githubcomw
 
 ### Implementation Tasks
 
-- [ ] **TI01** Package contains generated webview bindings and signed per-arch dylibs
+- [x] **TI01** Package contains generated webview bindings and signed per-arch dylibs
   - Generate `packages/tauriel_ffi/lib/src/webview.g.dart` from `webview.h`, include `native/macos-arm64/libwebview.dylib` and `native/macos-x64/libwebview.dylib`, and keep app developers free of native build hooks.
   - **Verify**: `test -f packages/tauriel_ffi/native/macos-arm64/libwebview.dylib && test -f packages/tauriel_ffi/native/macos-x64/libwebview.dylib && rg "webview_create|webview_run|webview_set_title|webview_set_size|webview_navigate|webview_destroy" packages/tauriel_ffi/lib/src/webview.g.dart && ! rg "native_toolchain_c|build_hooks" packages/tauriel_ffi/pubspec.yaml`
 
-- [ ] **TI02** Native resolver selects the host dylib and classifies load failures
+- [x] **TI02** Native resolver selects the host dylib and classifies load failures
   - Add a resolver under `packages/tauriel_ffi/lib/src/` that maps `arm64` and `x86_64` to ADR-002 paths, opens with `DynamicLibrary.open()`, and wraps missing-file, wrong-architecture, Gatekeeper/signature, and unsupported-host-architecture cases.
   - **Verify**: `dart test packages/tauriel_ffi --name "native resolver maps arm64/x86_64 paths and reports missing-file, wrong-architecture, Gatekeeper/signature, and unsupported-host-architecture errors"`
 
-- [ ] **TI03** Webview wrapper configures title, size, debug flag, navigation, run, and destroy
+- [x] **TI03** Webview wrapper configures title, size, debug flag, navigation, run, and destroy
   - Wrap generated bindings with UTF-8 allocation cleanup and webview error-code mapping; expose only the operations needed by S07 instead of binding-based IPC.
   - **Verify**: `dart test packages/tauriel_ffi --name "webview wrapper creates, configures title/size/debug, navigates to http://127.0.0.1:PORT/, runs, destroys, and maps native error codes"`
 
@@ -227,7 +227,7 @@ doc    | docs/research/05-pure-ffi-deep-dive.md#the-webview-c-library-githubcomw
   - Window close, `webview_run()` return, and Ctrl+C should converge on one shutdown path that destroys or terminates the Webview, stops the server isolate, and exits the process cleanly.
   - **Verify**: `dart test packages/tauriel_ffi --name "window close and Ctrl+C destroy webview, stop server isolate, exit process, and allow port rebinding"`
 
-- [ ] **TI06** macOS smoke checks prove signed dylib loading on real host architecture
+- [x] **TI06** macOS smoke checks prove signed dylib loading on real host architecture
   - Provide an executable smoke path for maintainers that opens the package/pub-cache dylib on a clean Mac and verifies signatures/architecture without requiring Xcode CLI tools on app developer machines.
   - **Verify**: `file packages/tauriel_ffi/native/macos-arm64/libwebview.dylib | rg "arm64" && file packages/tauriel_ffi/native/macos-x64/libwebview.dylib | rg "x86_64" && codesign --verify --strict packages/tauriel_ffi/native/macos-arm64/libwebview.dylib && codesign --verify --strict packages/tauriel_ffi/native/macos-x64/libwebview.dylib && dart test packages/tauriel_ffi --name "clean Mac dlopen smoke test opens host libwebview dylib"`
 
@@ -253,3 +253,11 @@ doc    | docs/research/05-pure-ffi-deep-dive.md#the-webview-c-library-githubcomw
 > _Managed by exec-spec post-implementation - append-only. Tag semantics: see [`data-contract.md`](data-contract.md) (FIS Mutability Contract, tag definitions). AUTO_MODE assumption-recording: see [`automation-mode.md`](automation-mode.md). Spec authors: leave this section empty._
 
 _No observations recorded yet._
+
+### Run: 2026-07-10 – blocked execution
+
+#### BLOCKER EVIDENCE
+
+- The real macOS probe traps in AppKit during `webview_create`: standalone Dart executes on a `DartWorker`, not the process main thread, even before the first `await` and in AOT.
+- A native dispatch-to-main-queue probe times out because Dart's process main thread does not pump that queue. Direct FFI and a dylib-only trampoline cannot satisfy the selected mechanism.
+- Full evidence and architecture impact: `docs/research/s07-macos-main-thread-blocker.md`. ADR-001, ADR-002, PRD FR1/FR6, and S07 require a launcher/helper/defer decision before execution can resume.

@@ -1,6 +1,6 @@
 # ADR-005: Security Composition Around a Mounted External Handler
 
-**Status**: Proposed (2026-07-08)
+**Status**: Accepted (2026-07-09)
 **Brief**: [005-brief-security-composition-mounted-handler.md](005-brief-security-composition-mounted-handler.md) (2026-07-05, from DartClaw R6) — joint decision with DartClaw as first mount-slot consumer.
 
 ## Context
@@ -23,11 +23,12 @@ Per concern (CSRF, headers/CSP, error surface): which side is authoritative for 
 - Mixed per-concern values (e.g. Tauriel headers + guest CSRF) are **not** shipped in v0.1; the per-concern type shape means they can be added later without breaking the public API (Option B is the documented evolution path).
 - Binding is never part of `MountSecurity` — loopback is Tauriel's, always.
 - Composition mechanics: the FR7 middleware wraps per-slot, not whole-pipeline — `trellis_shelf` middleware is plain scoped-composable Shelf `Middleware`, so under `guest` the mount slot simply sits outside the `trellisCsrf`/`trellisSecurityHeaders` wrap while every Tauriel-owned slot stays inside. No exemption predicates inside a shared middleware instance.
+- A custom pre-mount route slot used with `guest` declares a side-effect-free `ownsUnsafeRequest` matcher. Tauriel fails handler construction if the matcher is missing because it cannot safely discover ownership by invoking a mutating handler before CSRF validation.
 
 ## Consequences
 
 **Positive**: fail-safe default (an unprotected mutating surface requires an explicit, logged declaration); no silent double-application — exactly one side's CSRF and headers run per mount (research confirmed nested `trellisCsrf` requires satisfying both token schemes and nested header middleware silently overwrites per-key, so "both sides run" is a real failure, not a theoretical one); DartClaw mounts with `guest` and zero UI-layer rewrites (R6); two-path S06 test matrix; decision holds unchanged under the iOS scheme-handler transport (pure Handler-level composition).
-**Negative**: "guest provides equivalent protection" is a trust statement Tauriel cannot verify (mitigated: loud startup log + docs); a guest wanting only one concern from Tauriel cannot express it until the granular values land (accepted — no such consumer exists today); one new public parameter + enum-like type in v0.1.
+**Negative**: "guest provides equivalent protection" is a trust statement Tauriel cannot verify (mitigated: loud startup log + docs); a guest wanting only one concern from Tauriel cannot express it until the granular values land (accepted — no such consumer exists today); custom pre-mount slots must declare unsafe-route ownership; one new public parameter + enum-like type in v0.1.
 
 ## Alternatives Considered
 

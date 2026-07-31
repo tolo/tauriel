@@ -31,6 +31,9 @@ dart test packages/tauriel_core
 # Specific package
 dart test packages/tauriel_ffi
 
+# Components: VM contracts plus the load-bearing Chrome runtime proof (Chrome required)
+./tool/verify_tauriel_components.sh
+
 # Single test file
 dart test packages/tauriel_core/test/some_test.dart
 ```

@@ -106,37 +106,37 @@
 
 ## Acceptance Scenarios
 
-- [ ] **S01 [OC01] [TI01,TI02] Dart AOT feasibility is proven or refuted on device**
+- [x] **S01 [OC01] [TI01,TI02] Dart AOT feasibility is proven or refuted on device**
   - **Given** an arm64 iOS device or an explicitly documented lack of required device/toolchain access
   - **When** the spike attempts to build `gen_snapshot` plus `dart_precompiled_runtime`, link an AOT snapshot into a minimal Swift host, and run it
   - **Then** the spike report records either device evidence that Dart code executed in the host or the exact blocker that prevents concluding AOT feasibility
 
-- [ ] **S02 [OC02] [TI03] Scheme handler serves the shared Shelf handler**
+- [x] **S02 [OC02] [TI03] Scheme handler serves the shared Shelf handler**
   - **Given** the S01 `TaurielApp.buildHandler` contract produces a Shelf `Handler`
   - **When** the Swift host routes `WKURLSchemeTask` requests through an in-process Shelf `Request` adapter
   - **Then** `tauriel://localhost/` renders content from the same handler path without adding a named `TaurielTransport` interface, trusting loopback, or using socket identity
 
-- [ ] **S03 [OC03] [TI04] htmx 4 fetch SSE works through incremental delivery**
+- [x] **S03 [OC03] [TI04] htmx 4 fetch SSE works through incremental delivery**
   - **Given** a page loaded through `WKURLSchemeHandler` includes the vendored htmx 4 htmax bundle and subscribes to the Tauriel SSE stream
   - **When** the Dart side emits a named event, the stream is interrupted, and the page reconnects
   - **Then** the device evidence shows connect, named-event dispatch, and reconnect behavior through `WKURLSchemeTask.didReceive` chunks, or records the precise WebKit/htmx/runtime failure
 
-- [ ] **S04 [OC04] [TI05] Inconclusive or failed spike defers iOS explicitly**
+- [x] **S04 [OC04] [TI05] Inconclusive or failed spike defers iOS explicitly**
   - **Given** any required AOT, Swift host, scheme handler, or SSE validation step cannot be completed inside the spike boundary
   - **When** the spike result is recorded
   - **Then** the report classifies the outcome as `no-go` or `defer`, `docs/ROADMAP.md` states that iOS is deferred until the spike is re-run, and v0.1 macOS success criteria remain unblocked except for recording the decision
 
-- [ ] **S05 [OC04] [TI05] Successful spike gates v0.2 iOS shell work**
+- [x] **S05 [OC04] [TI05] Successful spike gates v0.2 iOS shell work**
   - **Given** Dart AOT, scheme-handler rendering, and SSE reconnect evidence all pass on device
   - **When** the spike result is recorded
   - **Then** the report classifies the outcome as `go`, `docs/ROADMAP.md` keeps iOS shell work in v0.2 behind the recorded evidence, and no v0.1 iOS shell deliverable is added
 
 ## Structural Criteria
 
-- [ ] S12 does not ship an iOS shell, Xcode template, CLI iOS workflow, or App Store packaging as v0.1 product code.
-- [ ] All experimental source, build products, and third-party checkouts used only for the spike live outside tracked product surfaces; durable conclusions live in a dated report under `docs/research/`.
-- [ ] The spike report includes enough commands, toolchain versions, device/runtime targets, logs, and failure artifacts for another maintainer to reproduce or challenge the conclusion.
-- [ ] The core transport contract remains a single Shelf `Handler`; any prototype adapter is clearly labeled spike-only and does not introduce a production `TaurielTransport` abstraction.
+- [x] S12 does not ship an iOS shell, Xcode template, CLI iOS workflow, or App Store packaging as v0.1 product code.
+- [x] All experimental source, build products, and third-party checkouts used only for the spike live outside tracked product surfaces; durable conclusions live in a dated report under `docs/research/`.
+- [x] The spike report includes enough commands, toolchain versions, device/runtime targets, logs, and failure artifacts for another maintainer to reproduce or challenge the conclusion.
+- [x] The core transport contract remains a single Shelf `Handler`; any prototype adapter is clearly labeled spike-only and does not introduce a production `TaurielTransport` abstraction.
 
 ## Scope & Boundaries
 
@@ -191,23 +191,23 @@ doc    | docs/ROADMAP.md#phase-1-v01--macos-mvp                          | Roadm
 
 ### Implementation Tasks
 
-- [ ] **TI01** Spike inputs and stop condition are reproducible before experiment work starts
+- [x] **TI01** Spike inputs and stop condition are reproducible before experiment work starts
   - Create an untracked scratch workspace for generated Swift/Xcode/Dart SDK artifacts and a dated `docs/research/ios-feasibility-spike-*.md` report skeleton with environment, commands, evidence, verdict, and outcome sections (verdict is the mandatory `VALIDATED`/`REFUTED`/`INCONCLUSIVE` stop condition).
   - **Verify**: `rg -n "Environment|Commands|Evidence|Verdict|Outcome" docs/research/ios-feasibility-spike-*.md`
 
-- [ ] **TI02** Dart AOT execution in a thin Swift host is proven or blocked with evidence
+- [x] **TI02** Dart AOT execution in a thin Swift host is proven or blocked with evidence
   - Follow `docs/research/07-mvp-reboot-research.md#5-macos--ios-runtime-architecture`; use arm64-ios `gen_snapshot` plus `dart_precompiled_runtime` if available, and mark simulator-only evidence as supporting rather than conclusive.
   - **Verify**: `rg -n "dart_precompiled_runtime|gen_snapshot|arm64-ios|TAURIEL_DART_AOT_OK|AOT blocker" docs/research/ios-feasibility-spike-*.md`
 
-- [ ] **TI03** Scheme-handler prototype routes webview requests through the shared Shelf handler
+- [x] **TI03** Scheme-handler prototype routes webview requests through the shared Shelf handler
   - Consume `packages/tauriel_core/lib/src/app.dart#TaurielApp.buildHandler`; prototype `WKURLSchemeTask` to Shelf `Request` mapping as spike code only, with no production `TaurielTransport` abstraction.
   - **Verify**: `rg -n "WKURLSchemeTask.*Shelf Request|TaurielApp.buildHandler|tauriel://localhost|no production TaurielTransport" docs/research/ios-feasibility-spike-*.md`
 
-- [ ] **TI04** htmx 4 fetch SSE delivery and reconnect are validated or refuted
+- [x] **TI04** htmx 4 fetch SSE delivery and reconnect are validated or refuted
   - Use vendored htmx 4 htmax assets from S05 when available; verify connect, named-event dispatch, forced interruption, and reconnect through incremental `didReceive` chunks. While the device rig is in hand, also background/foreground the host app and record the observed effects on the server isolate and on in-flight SSE responses (evidence-only; no lifecycle mitigation is designed in this spike).
   - **Verify**: `rg -n "htmax|fetch-based SSE|didReceive|named event|reconnect|pauseOnBackground: false" docs/research/ios-feasibility-spike-*.md && rg -n "background|foreground" docs/research/ios-feasibility-spike-*.md`
 
-- [ ] **TI05** Roadmap decision is recorded from the evidence
+- [x] **TI05** Roadmap decision is recorded from the evidence
   - Classify the result as `go`, `no-go`, or `defer`; update `docs/ROADMAP.md` so Phase 1 records the spike conclusion and Phase 2 either keeps iOS shell work gated by `go` evidence or defers it until the spike is re-run.
   - **Verify**: `rg -n "iOS feasibility spike.*(go|no-go|defer|deferred)|Outcome: (go|no-go|defer)" docs/ROADMAP.md docs/research/ios-feasibility-spike-*.md`
 
@@ -225,9 +225,9 @@ doc    | docs/ROADMAP.md#phase-1-v01--macos-mvp                          | Roadm
 
 ## Final Validation Checklist
 
-- [ ] `docs/research/ios-feasibility-spike-*.md` contains explicit AOT, scheme-handler, SSE reconnect, and roadmap outcome sections.
-- [ ] `docs/ROADMAP.md` reflects exactly one outcome: `go`, `no-go`, or `defer`.
-- [ ] No tracked v0.1 product code adds an iOS shell, generated Xcode template, or production transport abstraction.
+- [x] `docs/research/ios-feasibility-spike-*.md` contains explicit AOT, scheme-handler, SSE reconnect, and roadmap outcome sections.
+- [x] `docs/ROADMAP.md` reflects exactly one outcome: `go`, `no-go`, or `defer`.
+- [x] No tracked v0.1 product code adds an iOS shell, generated Xcode template, or production transport abstraction.
 
 ## Implementation Observations
 

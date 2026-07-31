@@ -11,7 +11,7 @@
 - [ ] Todo-list demo exercises commands, SSE push (incl. `app.refresh()`), Trellis templates, HTMX 4, pinned component library
 - [ ] Dev-mode hot reload works (template/CSS instant; Dart reload or isolate-restart fallback)
 - [ ] Core behaviors test-covered; `dart analyze` clean
-- [ ] Dev-loop spike concluded; iOS feasibility spike concluded or deferred with a recorded roadmap decision
+- [ ] Dev-loop spike concluded; iOS feasibility spike concluded `INCONCLUSIVE` on 2026-07-10 and iOS deferred until re-run ([evidence](research/ios-feasibility-spike-2026-07-10.md))
 - [ ] README quick-start sufficient for independent setup
 - [ ] ≥1 non-author early adopter creates and builds an app from the README
 
@@ -23,15 +23,14 @@
 | `tauriel_components` (vendored HTMX 4 + component library + tauriel.js) | v0.1 | In Progress |
 | `tauriel_cli` (create/run/build, dev hot reload) | v0.1 | In Progress |
 | Default todo-list template | v0.1 | In Progress |
-| Spikes (dev-loop reload; iOS feasibility) | v0.1 | Not Started |
+| Spikes (dev-loop reload; iOS feasibility) | v0.1 | iOS concluded `INCONCLUSIVE`/deferred; dev-loop pending |
 
 ## Phase 2: v0.2 — Native polish + cross-platform
-<!-- Goal: iOS shell (spike-gated), menu bar/tray, and the first non-macOS desktop shells.
+<!-- Goal: menu bar/tray and the first non-macOS desktop shells. The iOS shell is deferred outside committed phase success criteria by the S12 spike.
      DartClaw (first flagship consumer) desktop milestone gates on tray + notifications;
      see docs/specs/dartclaw-host-app-requirements.md (REQ-003..REQ-007). -->
 
 **Success Criteria:**
-- [ ] iOS shell (thin Swift host, scheme-handler transport adapter) — gated on the v0.1 iOS feasibility spike
 - [ ] macOS menu bar / system tray (ObjC shim; REQ-004 — includes app-alive-with-window-closed lifecycle change vs v0.1 FR1)
 - [ ] Native notifications (`UNUserNotificationCenter` via ObjC shim; REQ-003)
 - [ ] Deep links / custom URL scheme handler (REQ-005 — required by notification click-through)
@@ -43,6 +42,7 @@
 ## Future / Backlog
 <!-- Acknowledged, not yet scheduled (from PRD "Out of Scope"). -->
 
+- iOS shell (thin Swift host, scheme-handler transport adapter) – deferred until the physical-device feasibility spike is re-run and returns `VALIDATED`
 - Flutter shell fallback (`tauriel_flutter`), plugin system
 - Multi-window, WebSocket channel, auto-updater
 - SSE resilience hooks: wake-from-sleep / network-change shell events (REQ-007, v0.2+)

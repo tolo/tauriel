@@ -115,36 +115,36 @@
 
 ## Acceptance Scenarios
 
-- [ ] **S01 [OC01] [TI01,TI02,TI03] Valid create scaffolds a dependency-resolved project**
+- [x] **S01 [OC01] [TI01,TI02,TI03] Valid create scaffolds a dependency-resolved project**
   - **Given** a valid Dart package name `myapp` and no existing `myapp/` directory
   - **When** the developer runs `tauriel create myapp`
   - **Then** `myapp/` contains `pubspec.yaml`, `pubspec_overrides.yaml` when pre-publication mode is active, `lib/main.dart`, `templates/`, and `web/`; the package name is substituted; `dart pub get` has been run or an actionable manual-run warning is printed; and next steps include `cd myapp` plus `tauriel run`
 
-- [ ] **S02 [OC04] [TI01] Invalid or existing target fails without partial output**
+- [x] **S02 [OC04] [TI01] Invalid or existing target fails without partial output**
   - **Given** an invalid project name or an already existing target directory
   - **When** the developer runs `tauriel create <name>`
   - **Then** the CLI exits non-zero with a specific message for the invalid name or existing directory and does not leave a newly-created partial target directory behind
 
-- [ ] **S03 [OC02] [TI04] Todo CRUD flows through Command handlers and Trellis fragments**
+- [x] **S03 [OC02] [TI04] Todo CRUD flows through Command handlers and Trellis fragments**
   - **Given** the generated todo app is running against the S02-S06 runtime contracts
   - **When** the developer adds, toggles, and deletes todos through HTMX controls using `hx-post`
   - **Then** in-memory todo state changes and the visible list updates through Trellis-rendered fragments without a database or page-specific JavaScript command bridge
 
-- [ ] **S04 [OC02,OC03] [TI05,TI06] SSE refresh, named events, and permanent UI state are visible in the template**
+- [x] **S04 [OC02,OC03] [TI05,TI06] SSE refresh, named events, and permanent UI state are visible in the template**
   - **Given** the generated todo app contains enough todos to scroll, focus is inside the filter input, and that filter input is marked with `data-permanent`
   - **When** a todo command triggers list refresh behavior and a named-event badge counter update
   - **Then** the list refreshes via Tauriel's SSE/htmx runtime contract, the badge changes through a named stream action, and the filter input value, focus, and scroll position survive the morph
 
-- [ ] **S05 [OC01,OC03] [TI02,TI03,TI06] Scaffolded project is offline-runtime clean**
+- [x] **S05 [OC01,OC03] [TI02,TI03,TI06] Scaffolded project is offline-runtime clean**
   - **Given** the developer is using the scaffold before Tauriel packages are published
   - **When** the generated project is inspected and dependencies are resolved
   - **Then** local Tauriel package path overrides are available, frontend references target vendored Tauriel assets, no CDN or npm runtime dependency is required, and stale HTMX 2 or Shoelace-as-current references are absent
 
 ## Structural Criteria
 
-- [ ] `tauriel create` remains a CLI-only story: no `tauriel run` orchestration, native shell startup, or build packaging behavior is implemented here.
-- [ ] The default template remains an in-memory demo fixture: no database, persistence layer, or app-specific storage abstraction is introduced.
-- [ ] Automated tests cover create success, create rejection, template substitution, pre-publication path overrides, and template pattern presence.
+- [x] `tauriel create` remains a CLI-only story: no `tauriel run` orchestration, native shell startup, or build packaging behavior is implemented here.
+- [x] The default template remains an in-memory demo fixture: no database, persistence layer, or app-specific storage abstraction is introduced.
+- [x] Automated tests cover create success, create rejection, template substitution, pre-publication path overrides, and template pattern presence.
 
 ## Scope & Boundaries
 
@@ -200,31 +200,31 @@ file   | packages/tauriel_components/assets/VENDORS.md | vendored asset pin regi
 
 ### Implementation Tasks
 
-- [ ] **TI01** Create command accepts only safe project names and protects existing paths
+- [x] **TI01** Create command accepts only safe project names and protects existing paths
   - Validate Dart package names before filesystem writes; reject existing target directories before creating any files; keep messages actionable through `Command.usageException` or the existing CLI error path.
   - **Verify**: `dart test apps/tauriel_cli --name "create rejects invalid package names and existing directories without partial output"` asserts invalid names, existing directories, non-zero exit behavior, and no partial target directory.
 
-- [ ] **TI02** Scaffold output is generated from the default template with package-name substitution
+- [x] **TI02** Scaffold output is generated from the default template with package-name substitution
   - Copy `templates/default/` into the target, substitute package/display placeholders in `pubspec.yaml`, `lib/main.dart`, template files, and web metadata, then run `dart pub get` from the generated project.
   - **Verify**: `dart test apps/tauriel_cli --name "create copies default template substitutes package name and runs dart pub get"` asserts generated `pubspec.yaml`, `lib/main.dart`, `templates/`, `web/`, substituted `myapp`, pub-get invocation, and next-step output containing `cd myapp` and `tauriel run`.
 
-- [ ] **TI03** Pre-publication scaffolds resolve local Tauriel packages
+- [x] **TI03** Pre-publication scaffolds resolve local Tauriel packages
   - Support the PRD-required pre-publish/CI path by emitting `pubspec_overrides.yaml` with local `tauriel_core`, `tauriel_ffi`, and `tauriel_components` path dependencies when the workspace packages are not expected to resolve from pub.dev.
   - **Verify**: `dart test apps/tauriel_cli --name "create emits local Tauriel path overrides before publication"` asserts `pubspec_overrides.yaml` names `tauriel_core`, `tauriel_ffi`, and `tauriel_components` with local `path:` entries.
 
-- [ ] **TI04** Default template exposes todo CRUD through Command handlers and Trellis fragments
+- [x] **TI04** Default template exposes todo CRUD through Command handlers and Trellis fragments
   - Shape `templates/default/lib/main.dart` and `templates/default/templates/` around in-memory todos, `hx-post` controls, Command handlers, and shared Trellis rendering for full Page and fragment responses.
   - **Verify**: `dart test apps/tauriel_cli --name "default template demonstrates todo crud commands and Trellis fragments"` asserts add, toggle, and delete command flows update in-memory state and return HTML fragments containing the expected todo item/list state.
 
-- [ ] **TI05** Default template demonstrates refresh and named SSE updates with permanent UI state
+- [x] **TI05** Default template demonstrates refresh and named SSE updates with permanent UI state
   - Use the S04/S05 runtime contract to show `app.refresh()` list updates, a named-event badge counter, and a filter/control marked `data-permanent` whose value, focus, and scroll context survive morph refresh.
   - **Verify**: `dart test apps/tauriel_cli --name "default template includes refresh named sse badge focus scroll and data-permanent filter"` asserts template/runtime fixture output contains `data-permanent`, named SSE badge wiring, enough list content to exercise scroll preservation, focusable filter markup, and a command path that emits refresh plus badge update behavior.
 
-- [ ] **TI06** Template frontend uses vendored Tauriel assets without stale runtime references
+- [x] **TI06** Template frontend uses vendored Tauriel assets without stale runtime references
   - Align `templates/default/web/` with `tauriel.js`, base CSS, the HTMX 4 htmax bundle, and the selected component assets or base-CSS fallback; remove CDN, npm, HTMX 2, and Shoelace-as-current references.
   - **Verify**: `rg -n "https?://|unpkg|cdn|npm|htmx.min.js|shoelace|HTMX 2|Shoelace" templates/default` returns no stale runtime references.
 
-- [ ] **TI07** Create/template workflow is covered by CLI and fixture validation tests
+- [x] **TI07** Create/template workflow is covered by CLI and fixture validation tests
   - Add focused tests under `apps/tauriel_cli/test/` that exercise successful create, rejection paths, package substitution, local overrides, template pattern presence, and generated-project dependency resolution boundaries.
   - **Verify**: `dart test apps/tauriel_cli && dart analyze apps/tauriel_cli templates/default` passes and the test names cover create success, create rejection, template substitution, local overrides, and todo-template patterns.
 
@@ -256,4 +256,8 @@ Discovered Requirements entries use this shape:
 - **Traced from**: task ID where the discovery occurred
 - **Date**: YYYY-MM-DD
 
-_No observations recorded yet._
+- **Title**: Prime SSE connections before broadcast events
+  - **Description**: Subscribe to the Event Bus, emit an immediate valid SSE comment, and disable Shelf output buffering before forwarding named frames.
+  - **Rationale**: Live browser validation exposed that headers alone did not activate the HTMX 4 reader before the first broadcast, so the starter's refresh and badge events were lost even though direct Event Bus tests passed.
+  - **Traced from**: TI05
+  - **Date**: 2026-07-10

@@ -355,7 +355,7 @@
       ],
       "parallel": true,
       "risk": "high",
-      "status": "pending",
+      "status": "spec-ready",
       "fis": "docs/specs/0.1/s07-macos-webview-shell-and-dylibs.md",
       "owner": null,
       "scope": "Implement the macOS native shell per ADR-006: a signed native tauriel_shell helper process owns OS thread 0 and the window over the webview C library, with the Dart process as parent and supervisor. Covers per-architecture signed artifact resolution (dylib + shell), window title/size/navigation, debug inspector behavior, load/launch diagnostics, focus activation, parent-death and window-close termination in both directions. Excludes CLI build bundling and app template concerns.",
@@ -372,7 +372,7 @@
         "docs/adrs/001-isolate-boundary-design.md",
         "docs/research/adr-006-shell-process-composition/recommendation.md"
       ],
-      "notes": "Blocked 2026-07-10 on the standalone-Dart thread-0 root cause; resolved by ADR-006 (2026-07-31). FIS carries a superseding banner and must be re-specced against ADR-006 before execution. TI02/TI06 carry over; TI01 partially; TI03/TI04 void."
+      "notes": "Blocked 2026-07-10 on the standalone-Dart thread-0 root cause; resolved by ADR-006 and re-specced against it 2026-07-31. Doc self-review raised three blocking notes, all settled in the FIS: --serve-cmd is built (ADR-006's own O2-flip mitigation), and both the ADR-006 bundle-identity release gate and CI wiring are explicit non-goals - this repo has no CI, and the identity gate needs an .app that S11 (skipped) would build."
     },
     {
       "id": "S08",

@@ -1,0 +1,61 @@
+:root {
+  color-scheme: light dark;
+  --tauriel-space-1: 0.5rem;
+  --tauriel-space-2: 1rem;
+  --tauriel-space-3: 1.5rem;
+  --tauriel-font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --tauriel-font-size: 1rem;
+  --tauriel-line-height: 1.5;
+  --tauriel-color-background: #ffffff;
+  --tauriel-color-surface: #f4f6f8;
+  --tauriel-color-text: #172033;
+  --tauriel-color-muted: #526078;
+  --tauriel-color-border: #c6ceda;
+  --tauriel-color-accent: #155eef;
+  --tauriel-focus-ring: #155eef;
+  --tauriel-radius: 0.5rem;
+  --tauriel-transition: 180ms ease-out;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --tauriel-color-background: #101522;
+    --tauriel-color-surface: #1a2233;
+    --tauriel-color-text: #f4f7fb;
+    --tauriel-color-muted: #b4bfd0;
+    --tauriel-color-border: #46536a;
+    --tauriel-color-accent: #7aa7ff;
+    --tauriel-focus-ring: #9bbcff;
+  }
+}
+
+html {
+  background: var(--tauriel-color-background);
+  color: var(--tauriel-color-text);
+  font-family: var(--tauriel-font-family);
+  font-size: var(--tauriel-font-size);
+  line-height: var(--tauriel-line-height);
+}
+
+body {
+  color: var(--tauriel-color-text);
+}
+
+label,
+input,
+textarea,
+select,
+button {
+  color: var(--tauriel-color-text);
+}
+
+:focus-visible {
+  outline: 2px solid var(--tauriel-focus-ring);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --tauriel-transition: 0ms;
+  }
+}

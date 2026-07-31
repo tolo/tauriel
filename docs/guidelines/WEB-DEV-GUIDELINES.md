@@ -39,5 +39,5 @@ These guidelines apply to Tauriel's web layer (HTML templates, CSS, JS served vi
 ## Performance
 
 - **Vendor assets locally** — no CDN dependencies
-- **Minimize JS payload** — HTMX + Shoelace are the baseline
+- **Minimize JS payload** — HTMX 4 + Web Awesome Core are the baseline
 - SSE is sufficient for 95% of desktop app use cases

@@ -3,6 +3,35 @@
 **Plan**: docs/specs/0.1/plan.json
 **Story-ID**: S07
 
+> ## ⚠️ MECHANISM SUPERSEDED — DO NOT EXECUTE AS WRITTEN (2026-07-31)
+>
+> [ADR-006](../../adrs/006-shell-process-composition.md) replaced this story's core mechanism. Execution of this
+> FIS was blocked on 2026-07-10 (see Implementation Observations) and the blocker is
+> now resolved by an architecture change, not a bug fix.
+>
+> **What changed**: standalone Dart never executes on macOS OS thread 0, so the
+> in-process design below — Dart-side FFI bindings driving `webview_create` and
+> `webview_run()` on "the main thread" — cannot work at all. A signed native
+> `tauriel_shell` child process now owns thread 0 and the window; the Dart process is
+> its parent and supervises it.
+>
+> **Carries over unchanged**: the resolver and its load-failure diagnostics taxonomy
+> (TI02), the clean-Mac smoke gate (TI06, extended to launching the signed shell),
+> `AppConfig`-driven title/size/debug behavior as *observable outcomes*, the shutdown
+> and termination *design* (TI05), and every acceptance scenario's intent.
+>
+> **Void as written**: TI01's "generated webview bindings" (`webview.g.dart` retires;
+> a per-arch `tauriel_shell` binary is added), TI03's Dart-side Webview wrapper, and
+> TI04's "enters `webview_run()` on the main thread" — which becomes `Process.start`
+> plus an exit await. The Technical Overview, Constraints & Gotchas, and the
+> `05-pure-ffi-deep-dive.md` quote in Required Context all describe the void model.
+>
+> **Required next step**: re-spec this story against ADR-006 before execution resumes
+> (`andthen:spec`). The implementation path in
+> `docs/research/adr-006-shell-process-composition/recommendation.md` §"Implementation
+> path (S07 resume)" is the input. Text below this banner is retained as the record of
+> what was specced and partially built, not as instructions.
+
 ## Feature Overview and Goal
 
 **Intent**: Let Tauriel run a served app in a native macOS window without developer-side native build tools, while preserving the S01 main-thread and server-isolate contract.

@@ -3,13 +3,19 @@
 **Plan**: docs/specs/0.1/plan.json
 **Story-ID**: S09
 
+> **Premise corrected by [ADR-006](../../adrs/006-shell-process-composition.md) (2026-07-31).** This story is `skipped`, but if it is
+> revived, note that its central risk no longer exists: the main isolate is not blocked
+> inside `webview_run()` — it awaits a child-process exit, an ordinary Dart await. The
+> quoted PRD/ADR extracts below are dated snapshots of superseded text; `prd.md` FR13 is
+> the corrected source of truth. Re-spec before executing.
+
 ## Feature Overview and Goal
 
 **Intent**: Give S10 evidence-based reload behavior so Tauriel can promise a fast dev loop without relying on unverified VM-service assumptions.
 
 **Expected Outcomes**:
 
-- [OC01] The team has reproducible evidence proving, refuting, or marking inconclusive VM-service `reloadSources` while the main isolate is blocked in `webview_run()`.
+- [OC01] The team has reproducible evidence proving, refuting, or marking inconclusive VM-service `reloadSources` against a running app (originally: "while the main isolate is blocked in `webview_run()`" — see the ADR-006 note above).
 - [OC02] The restart fallback actor is selected and demonstrated against the FR9 invariants that do not depend on productionizing `tauriel run`.
 - [OC03] Reload/restart latency, constraints, and downgrade conditions are recorded in a form S10 can consume directly.
 - [OC04] ADR-001 and the FR9 acceptance path reflect the spike outcome, including the restart-only downgrade when the fast path is not proven.

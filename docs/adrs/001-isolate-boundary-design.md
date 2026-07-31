@@ -2,10 +2,11 @@
 
 **Status**: Proposed (2026-06-12)
 **Supersedes brief**: `001-brief-isolate-boundary-design.md` (Pending analysis → resolved)
+**Amended by**: [ADR-006](006-shell-process-composition.md) (2026-07-31) — the main isolate supervises a native shell *process* instead of blocking in `webview_run()`. The decision below (the whole app is constructed inside the server isolate) is unchanged; only the main-isolate mechanism is. Mechanism statements in this file are marked inline.
 
 ## Context
 
-`webview_run()` owns the main OS thread (Cocoa event loop), so the Shelf server runs in a background isolate. Developer-registered command handlers are closures that capture app state (Trellis engine, EventBus, DB handles) which is **not reliably sendable** across isolates (closures with fully-sendable captures can cross since Dart 2.15, but arbitrary app state cannot be guaranteed sendable). The developer API must stay simple: `app.command('name', handler)`.
+The Cocoa event loop owns the main OS thread, so the Shelf server runs in a background isolate. *(ADR-006: standalone Dart never reaches OS thread 0 at all, so the Dart process cannot host that loop; a native shell child process owns it. The server stays in a background isolate — now for supervision and lifecycle reasons rather than because the main isolate is blocked.)* Developer-registered command handlers are closures that capture app state (Trellis engine, EventBus, DB handles) which is **not reliably sendable** across isolates (closures with fully-sendable captures can cross since Dart 2.15, but arbitrary app state cannot be guaranteed sendable). The developer API must stay simple: `app.command('name', handler)`.
 
 Weighted criteria (user-confirmed): iOS-readiness 25%, DX 25%, reliability 20%, time-to-MVP 15%, maintainability 15%. New MVP requirement surfaced during analysis: **dev-mode hot reload**.
 
@@ -13,7 +14,7 @@ Weighted criteria (user-confirmed): iOS-readiness 25%, DX 25%, reliability 20%, 
 
 **Option D — top-level entrypoint; the entire app lives in the server isolate.**
 
-`main()` spawns the background isolate, passing one top-level (or static) setup function plus a sendable `AppConfig`. Routes, handlers, Trellis engine, and EventBus are all constructed *inside* the server isolate. The main isolate performs the port handshake, then surrenders the main thread to `webview_run()`.
+`main()` spawns the background isolate, passing one top-level (or static) setup function plus a sendable `AppConfig`. Routes, handlers, Trellis engine, and EventBus are all constructed *inside* the server isolate. The main isolate performs the port handshake, then — per ADR-006 — spawns the native shell process with the bound URL and awaits its exit. *(Originally: "surrenders the main thread to `webview_run()`".)*
 
 ```dart
 void main() async {
@@ -35,13 +36,13 @@ void appSetup(TaurielApp app) {
 - iOS-symmetric: an embedded Dart runtime invokes the same entrypoint (see ADR-004).
 - **Enables hot reload** (MVP requirement): the app is reconstructable by design —
   1. Templates/CSS: instant via Trellis `FileSystemLoader(devMode: true)` + `trellis_dev` SSE browser reload.
-  2. Dart fast path: dev mode runs from source under JIT; CLI triggers VM-service `reloadSources` (an isolate blocked in an FFI call sits in native thread state ≈ at-safepoint; new requests hit reloaded code). *Validate in the dev-loop spike.*
+  2. Dart fast path: dev mode runs from source under JIT; CLI triggers VM-service `reloadSources` (new requests hit reloaded code). *Validate in the dev-loop spike.* *(ADR-006 removes the original caveat here — the main isolate now awaits a child-process exit, an ordinary Dart await, rather than sitting blocked inside an FFI call.)*
   3. Dart guaranteed fallback: kill + respawn the server isolate with the same entrypoint behind the same port — webview unaffected, htmx 4 SSE auto-reconnects.
 
 **Negative**
 - `setup` must be a top-level or static function (cannot capture `main()` locals).
 - No runtime command registration after startup (accepted for v0.1).
-- All startup logic must complete before `webview_run()` is called.
+- All startup logic must complete before the window is shown (ADR-006: before the shell process is spawned; originally, before `webview_run()` was called).
 
 ## Alternatives Considered
 
@@ -55,11 +56,11 @@ void appSetup(TaurielApp app) {
 
 - Spawn protocol: `Isolate.spawn(_serverMain, _Bootstrap(setup, config, replyPort))`; server isolate replies with bound port; main isolate then navigates webview.
 - Dev mode (`tauriel run`): run from source (JIT) with VM service enabled; file watcher → `reloadSources` → SSE browser refresh; isolate hot restart as fallback. Production (`tauriel build`): AOT — hot reload is dev-only by nature.
-- Risk: VM-service reload behavior with a blocked main isolate is *probable but unverified* → covered by the dev-loop spike; the isolate-restart fallback removes schedule risk.
+- Risk: VM-service reload behavior was *probable but unverified* while the main isolate was expected to block in FFI → covered by the dev-loop spike; the isolate-restart fallback removes schedule risk. ADR-006 lowers this risk: no isolate is blocked in a native call.
 
 ## Project Compliance
 
-Aligns with the Never-rules: server in background isolate; main thread owned by `webview_run()`.
+Aligns with the Never-rules: server in background isolate; the Cocoa event loop is owned outside the Dart process (ADR-006: by the native shell child; originally, by `webview_run()` on the Dart main thread).
 
 ## References
 

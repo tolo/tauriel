@@ -12,9 +12,9 @@ Architecture: Dart Shelf HTTP server (commands, SSE events, static assets) + nat
 
 - **Pure Dart** — No Flutter runtime, no Node.js/npm. AOT-compiled native binary + OS webview
 - **HTMX-native IPC** — Shelf serves HTML fragments via HTTP; SSE handles server→client push. No custom JS bridge
-- **Opinionated stack** — Dart Shelf + HTMX 4 + Trellis templating (`trellis` + `trellis_shelf`) + component library (pin pending – Web Awesome 3.x candidate)
+- **Opinionated stack** — Dart Shelf + HTMX 4 + Trellis templating (`trellis` + `trellis_shelf`) + Web Awesome Core, pinned exactly at 3.10.0
 - **Minimal** — Small API surface, few dependencies, auditable codebase
-- **macOS-first, iOS-proofed** — v0.1 ships macOS via webview C lib FFI; the Shelf Handler is the transport seam (ADR-004) so an iOS scheme-handler shell (v0.2, spike-gated) needs no core changes. Windows/Linux follow via same C lib
+- **macOS-first, iOS-proofed** — v0.1 ships macOS via a native `tauriel_shell` helper process over the webview C lib (ADR-006); the Shelf Handler is the transport seam (ADR-004) so an iOS scheme-handler shell (v0.2) needs no core changes. Windows/Linux follow via the same C lib
 
 ## Package Structure (Dart pub workspace)
 
@@ -22,10 +22,11 @@ Architecture: Dart Shelf HTTP server (commands, SSE events, static assets) + nat
 packages/
   tauriel_core/        # Core framework: Shelf backend, command registry, SSE event bus,
                        # response types, static asset serving. No native deps.
-  tauriel_ffi/         # Pure Dart FFI shell: webview C lib bindings.
-                       # macOS v0.1 (window only), menu bar + cross-platform v0.2+
-  tauriel_components/  # Vendored frontend assets: HTMX 4 (htmax bundle), component library
-                       # (pin pending), base CSS, tauriel.js
+  tauriel_ffi/         # Native shell layer: resolves and supervises the signed tauriel_shell
+                       # helper process (ADR-006). macOS v0.1 (window only),
+                       # menu bar + cross-platform v0.2+
+  tauriel_components/  # Vendored frontend assets: HTMX 4 (htmax bundle),
+                       # Web Awesome Core 3.10.0, base CSS, tauriel.js
 apps/
   tauriel_cli/         # CLI tool: `tauriel create`, `tauriel run`, `tauriel build`
 templates/
@@ -34,7 +35,7 @@ templates/
 
 ## Key Architecture Patterns
 
-- **Main thread surrender**: `webview_run()` blocks main thread (Cocoa event loop). Shelf server runs in background isolate. WebView loads `localhost:PORT`
+- **Shell process composition (ADR-006)**: standalone Dart never runs on macOS OS thread 0, so it cannot host the Cocoa event loop. The Dart process is the parent; it spawns a signed native `tauriel_shell` child that owns thread 0 and shows the window. Shelf server runs in a background isolate; the main isolate spawns the shell and awaits its exit. WebView loads `localhost:PORT`
 - **Command system**: Named Dart functions auto-routed as `POST /command/<name>`, invoked from HTMX via `hx-post`
 - **SSE push**: morph-based `app.refresh()` is the default primitive; capped stream-action vocabulary + raw `app.emit('event', data)` via the `GET /events` streamed response. Consumed by htmx 4's fetch-based SSE extension
 - **Trellis rendering**: `app.page()` and command handlers render Trellis templates as full pages or HTMX fragments via `trellis_shelf`
@@ -112,7 +113,7 @@ Always fully read relevant guidelines below as needed, based on the type of work
 - Never add a custom JS↔native bridge – HTMX + SSE over localhost HTTP **is** the IPC; a bridge breaks the core architecture.
 - Never load HTMX, the component library, or any frontend asset from a CDN – assets are vendored in `tauriel_components` for offline, auditable, internet-free runtime.
 - Never introduce Flutter, Node.js, or npm dependencies – pure Dart (AOT binary + OS webview) is the defining product constraint.
-- Never run the Shelf server on the main thread – `webview_run()` owns the main thread (Cocoa event loop); the server runs in a background isolate.
+- Never call the webview C API from Dart, and never expect Dart to own the macOS main thread – standalone Dart never runs on OS thread 0, so AppKit/WKWebView calls SIGTRAP. The native `tauriel_shell` child process owns thread 0 and the window (ADR-006); Dart supervises it. The Shelf server stays in a background isolate.
 - Never bind the Shelf server to a non-loopback interface – bind `127.0.0.1` and validate the CSRF token on all mutating requests (never trust loopback alone – ADR-004); a wider bind exposes the app to local cross-app attacks.
 
 
@@ -130,7 +131,7 @@ The default app renders HTMX + web components in the OS webview. To validate UI,
 - **Dart Objective-C interop** — https://dart.dev/interop/objective-c-interop — macOS native bindings
 - **HTMX 4** — https://four.htmx.org/ — Web UI attribute reference (v0.1 pins 4.0.0-beta4)
 - **Trellis** — https://pub.dev/packages/trellis — Template engine (local repos: `~/Repos/Libs/trellis/`)
-- **Web Awesome** — https://webawesome.com/ — Component library candidate (pin pending; Shoelace 2.x superseded)
+- **Web Awesome** — https://webawesome.com/ — Component library, pinned exactly at Core 3.10.0 (Shoelace 2.x superseded)
 - **webview C lib** — https://github.com/webview/webview — Native webview C API
 - **shelf** — https://pub.dev/packages/shelf — Dart HTTP server
 

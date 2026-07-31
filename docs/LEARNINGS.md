@@ -8,18 +8,22 @@
 ## FFI & Native Interop
 <!-- webview C lib bindings, ffigen quirks, dylib loading, memory ownership. -->
 
-- **Standalone Dart cannot own AppKit's main thread** – JIT and AOT run Dart on worker threads; pure FFI cannot call Webview or dispatch onto Dart's blocked process main thread.
+- **Standalone Dart cannot own AppKit's main thread** – JIT and AOT run Dart on worker threads; pure FFI cannot call Webview or dispatch onto Dart's blocked process main thread. Thread 0 sits in `Dart_RunLoop → pthread_cond_wait` for the process lifetime and pumps no CFRunLoop or GCD main queue, so `pthread_main_np()` returns 0 in every isolate. No FFI call scheduling fixes this; a separate native process must own thread 0 (ADR-006). Ruled out of scope for the VM (dart-lang/sdk#52106); #38315 open since 2019.
+- **Dart 3.13's thread-ownership APIs do not help standalone** – `Isolate.pinToCurrentThread`/`Dart_SetCurrentThreadOwnsIsolate` are scoped to custom embedders; standalone `main_impl.cc` still parks thread 0, and pinning the main isolate aborts the VM. Verified against beta 3.13.0-282.1 – don't re-litigate this on the next SDK bump without re-probing.
+- **A spawned macOS GUI child does not inherit launch activation** – it opens behind other windows until it calls `activateIgnoringOtherApps:` after its event loop starts.
 - **iOS AOT objects are not device proof** – Flutter artifacts can emit arm64 iOS objects; standalone feasibility still needs a pinned runtime build, signing, and device execution.
 
 ## Isolates & Concurrency
-<!-- Main-thread surrender (webview_run blocks the Cocoa loop), Shelf-in-isolate, shutdown ordering. -->
+<!-- Shelf-in-isolate, shell-process supervision, shutdown ordering. -->
 
 - **Nested cleanup preserves server shutdown** – Put shell close and server-isolate shutdown in nested finally blocks; shell teardown errors must not leak the port or isolate.
+- **Kill safety needs both directions** – A parent SIGKILL leaves no chance to signal the child, so the shell self-terminates on stdin EOF; the parent separately watches the child's exit. Testing only the graceful path hides orphan processes.
 
 ## macOS Packaging
 <!-- .app/.dmg layout, native lib placement, code signing (manual in v0.1). -->
 
-- _No learnings recorded yet._
+- **Bundle identity inheritance was only verified in `Contents/MacOS/`** – a helper binary placed beside the Dart executable there is registered by LaunchServices under the bundle's name and identifier; `Contents/Helpers/` was not validated. The contract is undocumented by Apple with no shipping precedent for a headless parent plus GUI child, so CI must smoke Dock/Cmd+Tab/menu name, focus, and quit cascade on every supported macOS including betas (ADR-006).
+- **Notarization needs the hardened runtime on every Mach-O in the bundle** – the shell helper and each dylib, not just the main executable.
 
 ## Assets & AOT Builds
 

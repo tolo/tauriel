@@ -19,6 +19,7 @@
 | [ADR-003](adrs/003-asset-resolution-strategy.md) | Asset & template resolution — composite resolver + Trellis loaders | Proposed | `tauriel_core` assets, `tauriel build`, Trellis templates |
 | [ADR-004](adrs/004-transport-seam.md) | Transport seam — the Shelf Handler is the abstraction | Proposed | `tauriel_core` HTTP/SSE surface, future iOS shell |
 | [ADR-005](adrs/005-security-composition-mounted-handler.md) | Mount-slot security — per-concern-typed `MountSecurity`, coarse-valued in v0.1 (`baseline` default / `guest` opt-out) | Accepted | S01 mount slot + S06 FR7 composition, DartClaw R6 |
+| [ADR-006](adrs/006-shell-process-composition.md) | Shell process composition — Dart process is parent, spawns a signed native `tauriel_shell` child that owns OS thread 0 | Accepted | S07 macOS shell, `tauriel_ffi`, `tauriel build`; amends ADR-001/ADR-002 |
 
 ## Superseded
 
@@ -35,7 +36,8 @@
 
 - **HTTP-as-IPC**: HTMX + SSE over localhost Shelf is the IPC; no custom JS↔native bridge. Dart has Shelf, so unlike Rust/Tauri no bridge is needed.
 - **Pure Dart**: no Flutter, Node.js, or npm — AOT binary + OS webview. Defining product constraint.
-- **Vendored frontend assets**: HTMX + Shoelace bundled in `tauriel_components`; no CDN, no runtime internet.
+- **Vendored frontend assets**: htmax (HTMX 4) + Web Awesome Core bundled in `tauriel_components`; no CDN, no runtime internet. (Corrected 2026-07-31: this row said "Shoelace", superseded by the FR11 pin below.)
+- **Vendored assets are committed to git, not fetched at build time**: the runtime subtree lives in the repo under version control. Reconsidered 2026-07-31 and kept. Rationale: (1) the assets must reach every end user's `.app`, so build-time fetch would put a permanent network dependency on every Tauriel app developer and every downstream CI run, not just on this repo; (2) the upstream source is registry.npmjs.org, so fetching it at build time is an npm-registry dependency even with no npm CLI — the constraint this project is built around; (3) `tauriel_components` publishes to pub.dev, where assets ship inside the package tarball regardless, so removing them from git would not stop distribution, only make the published bytes untraceable to a commit — a strict loss of the auditability the Never-rule names. Cost is small and was measured: the runtime subtree is 2.9 MB raw but ~0.35 MB compressed, against a 1.6 MiB full-history pack. Diff noise is handled by `.gitattributes` (`linguist-vendored -diff`), not by untracking. Reversing this is an ADR, not a `.gitignore` edit — it touches ADR-003, FR11, and both frontend Never-rules.
 - **macOS-first**: v0.1 ships macOS only via the webview C lib; Windows/Linux follow via the same lib.
 - **CSRF + loopback binding**: trellis_shelf CSRF token validated on every mutating (non-GET/HEAD/OPTIONS) request regardless of transport — never POST-only, never loopback-trust-alone (ADR-004 discipline rule 1); server bound to 127.0.0.1 only. Reconciles the row with the rebooted PRD FR7 and ADR-004 (drift noticed by S06 preflight detection).
 - **Webview pinned to the local origin**: the webview always loads the local seam origin, never a remote URL (ADR-004 discipline rule 4). Remote-rendered UI and remote/CDN assets reach the webview only through a Dart-side handler that fetches upstream (proxy), keeping one origin for CSRF/CSP/cookies. Widening CSP to load an external origin directly is an explicit, allowlisted per-app opt-out (ADR-005), not the default.

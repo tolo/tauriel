@@ -2,6 +2,7 @@
 
 **Status**: Proposed (2026-06-12)
 **Supersedes brief**: `002-brief-native-library-distribution.md` (Pending analysis → resolved)
+**Amended by**: [ADR-006](006-shell-process-composition.md) (2026-07-31) — the artifact set gains a signed `tauriel_shell` helper binary and the Dart-side webview FFI bindings retire. The distribution strategy decided here (pre-built, codesigned artifacts built in Tauriel CI, zero build tools for end users) is unchanged and now covers the shell binary too.
 
 ## Context
 
@@ -15,13 +16,18 @@ The macOS shell needs a native webview layer available at dev time (`tauriel run
 tauriel_ffi/
   native/macos-arm64/libwebview.dylib   # pre-built, signed
   native/macos-x64/libwebview.dylib
-  lib/src/native_resolver.dart          # arch detection → correct dylib
-  lib/src/webview.g.dart                # ffigen bindings (generated from webview.h, checked in)
+  native/macos-arm64/tauriel_shell      # pre-built, signed helper (ADR-006)
+  native/macos-x64/tauriel_shell
+  lib/src/native_resolver.dart          # arch detection → correct artifacts
+  lib/src/webview.g.dart                # ffigen bindings — retired by ADR-006
 ```
 
-- `tauriel run`: resolver loads the dylib from the pub cache — no Xcode CLI tools required.
-- `tauriel build`: copies the dylib into `Contents/Frameworks/` (or `Resources/`) and re-signs it with the app identity.
-- Dylib builds happen in Tauriel's CI (clang++, `-framework WebKit -framework Cocoa`), not on developer machines.
+- `tauriel run`: resolver loads the artifacts from the pub cache — no Xcode CLI tools required.
+- `tauriel build`: re-signs both artifacts with the app identity. The dylib goes in `Contents/Frameworks/` (or `Resources/`); per ADR-006 the shell binary goes in `Contents/MacOS/`, beside the Dart executable — bundle identity inheritance was verified only at that path.
+- Native builds happen in Tauriel's CI (clang++, `-framework WebKit -framework Cocoa`), not on developer machines.
+- Notarization: every Mach-O in the bundle needs the hardened runtime, the shell binary included.
+
+*(ADR-006 amendment: the shell binary and the `Contents/MacOS/` placement rule are new; `webview.g.dart` retires because the Dart process no longer calls the webview C API — the shell does, via `dlopen`.)*
 
 ## Consequences
 

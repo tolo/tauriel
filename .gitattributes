@@ -1,0 +1,13 @@
+# Vendored third-party runtime assets (see packages/tauriel_components/assets/VENDORS.md).
+# linguist-vendored keeps them out of GitHub's language stats; -diff collapses them in
+# diffs and review so they don't bury real changes. They are still tracked normally —
+# the no-CDN/no-npm constraint requires them in the repo.
+packages/tauriel_components/assets/webawesome/** linguist-vendored -diff
+packages/tauriel_components/assets/htmax.min.js  linguist-vendored -diff
+packages/tauriel_components/assets/licenses/**   linguist-vendored
+
+# Generated: ffigen bindings from webview.h (checked in per ADR-002).
+packages/tauriel_ffi/lib/src/webview.g.dart linguist-generated -diff
+
+# Prebuilt native artifacts (ADR-002).
+*.dylib binary

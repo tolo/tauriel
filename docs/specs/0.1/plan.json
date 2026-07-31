@@ -355,10 +355,10 @@
       ],
       "parallel": true,
       "risk": "high",
-      "status": "spec-ready",
+      "status": "pending",
       "fis": "docs/specs/0.1/s07-macos-webview-shell-and-dylibs.md",
       "owner": null,
-      "scope": "Implement the macOS native shell through pure Dart FFI to the webview C library, including generated bindings, per-architecture signed dylib resolution, window title/size/navigation, main-thread `webview_run`, debug inspector behavior, load-error diagnostics, and window-close process termination. Excludes CLI build bundling and app template concerns.",
+      "scope": "Implement the macOS native shell per ADR-006: a signed native tauriel_shell helper process owns OS thread 0 and the window over the webview C library, with the Dart process as parent and supervisor. Covers per-architecture signed artifact resolution (dylib + shell), window title/size/navigation, debug inspector behavior, load/launch diagnostics, focus activation, parent-death and window-close termination in both directions. Excludes CLI build bundling and app template concerns.",
       "sourceRefs": [
         "FR6",
         "US06",
@@ -367,11 +367,12 @@
       ],
       "provenance": null,
       "assetRefs": [
+        "docs/adrs/006-shell-process-composition.md",
         "docs/adrs/002-native-library-distribution.md",
         "docs/adrs/001-isolate-boundary-design.md",
-        "docs/research/05-pure-ffi-deep-dive.md"
+        "docs/research/adr-006-shell-process-composition/recommendation.md"
       ],
-      "notes": null
+      "notes": "Blocked 2026-07-10 on the standalone-Dart thread-0 root cause; resolved by ADR-006 (2026-07-31). FIS carries a superseding banner and must be re-specced against ADR-006 before execution. TI02/TI06 carry over; TI01 partially; TI03/TI04 void."
     },
     {
       "id": "S08",

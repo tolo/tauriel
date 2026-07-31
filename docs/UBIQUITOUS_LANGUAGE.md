@@ -16,7 +16,7 @@
 | IPC | The HTMX + SSE over localhost HTTP that replaces a JS↔native bridge. | bridge, RPC | core ↔ shell |
 | Shell | The native FFI layer that opens/owns the OS webview window. | window manager, host | tauriel_ffi |
 | Webview | The OS-native web renderer (WKWebView on macOS) loading `localhost:PORT`. | browser, chromium | tauriel_ffi |
-| Vendored assets | HTMX/Shoelace/CSS bundled locally in `tauriel_components` (no CDN). | CDN assets, bundled libs | tauriel_components |
+| Vendored assets | HTMX 4 / Web Awesome Core / CSS bundled locally in `tauriel_components` (no CDN). | CDN assets, bundled libs | tauriel_components |
 | App Config | `AppConfig(title, width, height, port, debug)` applied to window + server. | settings, options | tauriel_core |
 
 ## Overloaded Terms

@@ -26,12 +26,12 @@ Tauriel is a Dart Shelf HTTP server fronted by an OS-native webview. The webview
 
 | Service | Purpose | Config Location |
 |---------|---------|-----------------|
-| webview C lib | Native window + system webview via FFI | `packages/tauriel_ffi/` |
+| `tauriel_shell` helper process | Owns OS thread 0; native window + system webview over the webview C lib | `packages/tauriel_ffi/native/` |
 | OS webview (WKWebView on macOS) | Renders the HTMX frontend | provided by OS |
 
 ## Key Constraints
 
-- **Main-thread surrender**: `webview_run()` blocks the main thread (Cocoa event loop), so the Shelf server must run in a background isolate. See ADR Brief 001 (isolate boundary design).
+- **Dart cannot own the macOS main thread**: standalone Dart never executes on OS thread 0, so it cannot host the Cocoa event loop and AppKit/WKWebView calls from Dart SIGTRAP. A signed native `tauriel_shell` child process owns thread 0 and the window; the Dart process is its parent and supervisor, and the Shelf server runs in a background isolate. See ADR-006 (shell process composition) and ADR-001 (isolate boundary design).
 - **HTTP-as-IPC**: all webview↔backend communication goes through localhost Shelf — no custom JS channels.
 - **Pure Dart**: no Flutter, Node.js, or npm; AOT-compiled binary + OS webview.
 - **macOS-first**: v0.1 targets macOS (Apple Silicon + Intel); Windows/Linux follow via the same C lib.

@@ -9,7 +9,7 @@
 
 1. **S12 was INCONCLUSIVE, not REFUTED** – it never ran the riskiest legs (embedded runtime on iOS, SSE through `WKURLSchemeHandler`, lifecycle). Its blockers were logistics: zero simulator runtimes installed, no device, no signing identity, no standalone runtime build.
 2. **iOS is now a hard v0.2 commitment** (user decision 2026-07-10), so the spike's role changes: it no longer gates whether iOS is on the roadmap; it gates *which architecture* the v0.2 iOS stories are planned against.
-3. **The S07 macOS main-thread blocker sharpened the problem**: standalone Dart never runs on OS thread 0 (dart-lang/sdk#38315, confirmed by VM lead in #61121). macOS resolves this with a native shell helper *process* (ADR-006 pending); iOS forbids child processes, so iOS requires the embedded-runtime shape – the one leg S12 could not test.
+3. **The S07 macOS main-thread blocker sharpened the problem**: standalone Dart never runs on OS thread 0 (dart-lang/sdk#38315, confirmed by VM lead in #61121). macOS resolves this with a native shell helper *process* (ADR-006, accepted 2026-07-31); iOS forbids child processes, so iOS requires the embedded-runtime shape – the one leg S12 could not test.
 4. **New Dart facts to evaluate** (researched 2026-07-10):
    - `Isolate.pinToCurrentThread` / `Dart_SetCurrentThreadOwnsIsolate` landed on `main` 2026-05-27, commit `488ba69e`, targeting unreleased Dart 3.13.
    - A WIP low-level embedding API exists at `runtime/engine/include/dart_engine.h` (source-build only, explicitly suggested by the Dart team for custom embedders).

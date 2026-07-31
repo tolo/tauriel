@@ -20,19 +20,19 @@
 
 ### Capabilities at a Glance
 
-- **FR1: App Lifecycle & Isolate Boundary** _(Must / P0)_ – `Tauriel.run(config, setup)` constructs the app in the server isolate, surrenders the main thread to the webview, and shuts down cleanly.
+- **FR1: App Lifecycle & Isolate Boundary** _(Must / P0)_ – `Tauriel.run(config, setup)` constructs the app in the server isolate, spawns and supervises the native shell process, and shuts down cleanly.
 - **FR2: Command System** _(Must / P0)_ – named Dart handlers auto-routed as `POST /command/<name>`, invoked from HTMX, returning HTML fragments, JSON, or redirects.
 - **FR3: SSE Event Bus & Push Vocabulary** _(Must / P0)_ – `app.emit()` plus morph-based `app.refresh()` as the default push primitive and a small capped stream-action vocabulary.
 - **FR4: Trellis Template Rendering** _(Must / P0)_ – pages and HTMX-aware fragments rendered via `trellis` + `trellis_shelf`.
 - **FR5: Asset Serving & Resolution** _(Must / P0)_ – composite `AssetResolver` chain serving app and framework assets identically in dev and in the built .app.
-- **FR6: macOS Webview Shell** _(Must / P0)_ – pure Dart FFI to the webview C lib, shipped as pre-built signed per-architecture dylibs.
+- **FR6: macOS Webview Shell** _(Must / P0)_ – a signed native `tauriel_shell` helper process owns thread 0 and the window over the webview C lib; both artifacts ship pre-built and signed per architecture.
 - **FR7: Security Baseline** _(Must / P0)_ – transport-independent CSRF on all mutating requests via `trellis_shelf`, security headers, loopback-only binding.
 - **FR8: CLI – `tauriel create`** _(Must / P0)_ – scaffold a runnable project from the default template.
 - **FR9: CLI – `tauriel run` with Hot Reload** _(Must / P0)_ – dev mode with instant template/CSS reload and Dart code reload (VM-service fast path, isolate-restart fallback).
 - **FR10: CLI – `tauriel build`** _(Must / P0)_ – AOT compile and package a distributable .app + .dmg.
 - **FR11: Vendored Frontend Bundle** _(Must / P0)_ – HTMX 4 (htmax bundle), selected component library when pinned or base-CSS fallback, base CSS and `tauriel.js`/`tauriel.css` – no CDN.
 - **FR12: Default Todo Template** _(Must / P0)_ – starter app demonstrating all core patterns out of the box.
-- **FR13: SPIKE – Dev-Loop Reload Validation** _(Must / P0)_ – validate VM-service hot reload with the main isolate blocked in `webview_run()`.
+- **FR13: SPIKE – Dev-Loop Reload Validation** _(Must / P0)_ – validate VM-service hot reload against a running app.
 - **FR14: SPIKE – iOS Feasibility** _(Should / P1)_ – Dart AOT runtime in a thin Swift host serving via `WKURLSchemeHandler` with streaming SSE; outcome gates iOS on the roadmap.
 
 ### Scope Highlights
@@ -44,7 +44,7 @@
 ### Key Constraints, Assumptions & Dependencies
 
 - *Constraint*: no experimental Dart toolchain dependencies (excludes `native_toolchain_c`/build hooks) – native dylibs are pre-built and signed in Tauriel CI (ADR-002).
-- *Constraint*: `webview_run()` owns the main thread; the entire app is constructed and run in the server isolate via a top-level `setup` entrypoint (ADR-001).
+- *Constraint*: the Cocoa event loop is owned by the native shell child process, not by Dart (ADR-006); the entire app is constructed and run in the server isolate via a top-level `setup` entrypoint (ADR-001).
 - *Dependency*: `trellis` v0.8.0 (pub.dev, mature) plus unpublished v0.8.0 companion packages `trellis_shelf`/`trellis_dev` – Tauriel reuses their CSRF, security headers, fragment rendering, and dev reload instead of building in-house.
 - *Decided 2026-07-08*: component library is Web Awesome Core, pinned exactly at 3.10.0 (MIT) – Shoelace 2.x (prior plan) is superseded (see Decisions Log).
 
@@ -124,21 +124,21 @@ The minimum viable release: a Dart developer can `tauriel create myapp`, write c
 | US12 | As a developer, I want to return different response types from commands | `HtmlResponse`, `JsonResponse`, `RedirectResponse`, and rendered Trellis fragments all work as command returns | Must / P0 |
 | US13 | As a developer, I want my app to shut down cleanly on window close or Ctrl+C | Webview, Shelf server, and all isolates terminate without orphan processes or port leaks | Must / P0 |
 | US14 | As a developer, I want to add custom Shelf middleware so I can extend the request pipeline | `app.use(middleware)` inserts into the Shelf pipeline before command routes | Could / P2 |
-| US15 | As the Tauriel team, I want the dev-loop reload mechanism validated early so FR9 is built on verified behavior | SPIKE: VM-service `reloadSources` demonstrated (or refuted) with the main isolate blocked in `webview_run()`; outcome recorded with the fallback decision | Must / P0 |
+| US15 | As the Tauriel team, I want the dev-loop reload mechanism validated early so FR9 is built on verified behavior | SPIKE: VM-service `reloadSources` demonstrated (or refuted) against a running app; outcome recorded with the fallback decision | Must / P0 |
 | US16 | As the Tauriel team, I want iOS feasibility proven or refuted so the roadmap commitment is evidence-based | SPIKE: Dart AOT runtime embedded in a thin Swift host renders a page via `WKURLSchemeHandler` and streams an htmx 4 SSE event through it; go/no-go recorded | Should / P1 |
 
 ### Feature Specifications
 
 #### FR1: App Lifecycle & Isolate Boundary
 
-**Description**: Central app class and run protocol per ADR-001. `main()` calls `Tauriel.run(config: AppConfig(...), setup: appSetup)`; the framework spawns the server isolate, constructs the entire app (routes, handlers, Trellis engine, EventBus) inside it via the top-level `setup` function, performs the port handshake, then surrenders the main thread to `webview_run()`.
+**Description**: Central app class and run protocol per ADR-001. `main()` calls `Tauriel.run(config: AppConfig(...), setup: appSetup)`; the framework spawns the server isolate, constructs the entire app (routes, handlers, Trellis engine, EventBus) inside it via the top-level `setup` function, performs the port handshake, then spawns the native shell process with the bound URL and awaits its exit (ADR-006).
 
 **Acceptance Criteria**:
 - [ ] `Tauriel.run()` accepts a sendable `AppConfig` and a top-level (or static) `setup` function; nothing else crosses the isolate boundary except the port handshake.
 - [ ] Inside `setup`, `app.command()`, `app.page()`, and `app.emit()` work with ordinary closures capturing app state (`app.use()` middleware is US14, Could/P2 – not part of this AC).
 - [ ] The webview navigates to the server URL only after the server isolate reports its bound port.
-- [ ] Window close and Ctrl+C terminate the webview, server, and all isolates cleanly (no orphan processes, no port leaks).
-- [ ] In production builds, server-isolate death (crash or unhandled exit) terminates the app process – the main isolate monitors the isolate's exit/error ports before blocking in `webview_run()`; there is no isolate supervision/respawn in v0.1 production (dev-mode restart is FR9).
+- [ ] Window close and Ctrl+C terminate the shell process, server, and all isolates cleanly (no orphan processes, no port leaks). Kill safety holds in both directions: killing the Dart parent self-terminates the shell via stdin EOF; killing the shell is observed by the parent, which exits.
+- [ ] In production builds, server-isolate death (crash or unhandled exit) terminates the app process – the main isolate monitors the isolate's exit/error ports alongside the shell process exit; there is no isolate supervision/respawn in v0.1 production (dev-mode restart is FR9).
 - [ ] An unsendable `setup` function fails fast with an actionable error message explaining the top-level/static requirement (runtime detection of "top-level" itself is not possible in Dart; unsendability is the enforceable contract).
 
 **Inputs / Outputs**:
@@ -244,24 +244,27 @@ The minimum viable release: a Dart developer can `tauriel create myapp`, write c
 
 #### FR6: macOS Webview Shell
 
-**Description**: Pure Dart FFI binding to the webview C lib per ADR-002, shipped as pre-built, codesigned, per-architecture dylibs inside `tauriel_ffi` – no build tools required on developer machines.
+**Description**: A signed native `tauriel_shell` helper process owns macOS OS thread 0 and the window, over the webview C lib per ADR-002 and ADR-006. The Dart process is the parent and supervises it. Both artifacts ship pre-built and codesigned inside `tauriel_ffi` – no build tools required on developer machines.
+
+*Reworded 2026-07-31 by ADR-006. The original "pure Dart FFI binding … main thread surrendered to Cocoa via `webview_run()`" is not implementable: standalone Dart never executes on OS thread 0, so AppKit/WKWebView calls SIGTRAP. The pure-Dart product constraint is unaffected — the shell is a vendored native artifact alongside the dylib, on the same footing ADR-002 already established.*
 
 **Acceptance Criteria**:
-- [ ] ffigen bindings (generated from `webview.h`, checked in) drive window creation, navigation, title/size, and `webview_run()`.
-- [ ] `tauriel_ffi` ships `native/macos-arm64/libwebview.dylib` and `native/macos-x64/libwebview.dylib`, pre-built and signed in Tauriel CI; a native resolver detects the host architecture and loads the correct dylib from the pub cache.
-- [ ] Dev-mode dlopen smoke test passes: `DynamicLibrary.open()` of the pub-cache dylib succeeds on a clean Mac with default Gatekeeper settings (ADR-002 validation gate – blocks ADR acceptance).
-- [ ] Main thread surrendered to Cocoa via `webview_run()`; the webview navigates to `http://127.0.0.1:PORT/` on startup.
-- [ ] Window title and size come from `AppConfig`; window close terminates the app process.
+- [ ] The `tauriel_shell` helper creates the window, applies title/size, navigates, and runs the Cocoa event loop on its own thread 0; it `dlopen`s `libwebview.dylib` exe-relative and takes its configuration over an argv/env contract.
+- [ ] `tauriel_ffi` ships `libwebview.dylib` and `tauriel_shell` for `macos-arm64` and `macos-x64`, pre-built and signed in Tauriel CI; a native resolver detects the host architecture and resolves both from the pub cache.
+- [ ] Dev-mode smoke test passes on a clean Mac with default Gatekeeper settings: `DynamicLibrary.open()` of the pub-cache dylib, and launching the signed shell binary (ADR-002 validation gate).
+- [ ] The shell calls `activateIgnoringOtherApps:` after the loop starts, so a spawned window takes focus; the webview navigates to `http://127.0.0.1:PORT/` on startup.
+- [ ] Window title and size come from `AppConfig`; window close terminates the app process, and the shell self-terminates if the parent dies (stdin EOF plus kqueue `NOTE_EXIT`).
 - [ ] Builds and runs on the host architecture (arm64 or x64); universal binary is P2.
 - [ ] Webview inspector available in debug mode, disabled in production builds.
+- [ ] Bundle identity smoke passes on every supported macOS including betas: Dock/Cmd+Tab/menu name, focus, and quit cascade (ADR-006 standing gate – the identity contract is undocumented).
 
 **Inputs / Outputs**:
 - **Inputs**: `AppConfig`; server URL from the port handshake.
 - **Outputs**: native macOS window rendering the app.
 
-**Validation**: dylib load failure distinguishes missing-file, wrong-arch, and Gatekeeper/signature causes in its error message.
+**Validation**: artifact load/launch failure distinguishes missing-file, wrong-arch, and Gatekeeper/signature causes in its error message.
 
-**Error Handling**: dylib load failure → actionable error naming the cause; never a bare `DynamicLibrary` exception.
+**Error Handling**: dylib load or shell launch failure → actionable error naming the cause; never a bare `DynamicLibrary` or `ProcessException`.
 
 **Priority**: Must / P0
 
@@ -406,11 +409,13 @@ The minimum viable release: a Dart developer can `tauriel create myapp`, write c
 
 #### FR13: SPIKE – Dev-Loop Reload Validation
 
-**Description**: Agent-executed spike validating ADR-001's hot-reload fast path: VM-service `reloadSources` against a process whose main isolate is blocked in `webview_run()` (native thread state ≈ at-safepoint – probable but unverified). The spike runs to evidence-completion and records an explicit VALIDATED/REFUTED/INCONCLUSIVE verdict – no wall-clock timebox (stop conditions ratified 2026-07-08, superseding the earlier planning-time timebox; see DECISIONS.md).
+**Description**: Agent-executed spike validating ADR-001's hot-reload fast path: VM-service `reloadSources` against a running app, confirming subsequent requests to the server isolate hit reloaded code. The spike runs to evidence-completion and records an explicit VALIDATED/REFUTED/INCONCLUSIVE verdict – no wall-clock timebox (stop conditions ratified 2026-07-08, superseding the earlier planning-time timebox; see DECISIONS.md).
+
+*Premise corrected 2026-07-31 by ADR-006. This spike was scoped around a main isolate blocked inside `webview_run()` (native thread state ≈ at-safepoint – "probable but unverified"), which was the principal risk. Under ADR-006 the main isolate instead awaits a child-process exit, an ordinary Dart await, so no isolate is blocked in a native call and that risk largely disappears. The spike is retained to confirm the fast path empirically rather than by inference, and the restart fallback stays specified regardless.*
 
 **Acceptance Criteria**:
-- [ ] Demonstrates (or refutes) that `reloadSources` succeeds with the main isolate blocked in an FFI call, and that subsequent requests to the server isolate hit reloaded code.
-- [ ] Validates the restart-fallback mechanism and its actor (CLI-driven vs in-process supervisor isolate – the main isolate is blocked in `webview_run()` and cannot respawn isolates itself; the VM service has no spawn RPC). The selected mechanism must satisfy FR9's contract: webview window stays open, same port, CSRF key stable across the restart.
+- [ ] Demonstrates (or refutes) that `reloadSources` succeeds while the app is running and the shell process holds the window, and that subsequent requests to the server isolate hit reloaded code.
+- [ ] Validates the restart-fallback mechanism and its actor (CLI-driven vs in-process supervisor isolate; the VM service has no spawn RPC). The selected mechanism must satisfy FR9's contract: webview window stays open, same port, CSRF key stable across the restart.
 - [ ] Measures reload latency and documents observed constraints (what reloads, what requires restart).
 - [ ] Outcome recorded in the ADR-001 implementation notes; FR9's fast-path acceptance is confirmed or formally downgraded to restart-only.
 - [ ] Default on a recorded INCONCLUSIVE verdict, or on a spike run ending without a verdict: FR9 formally downgrades to restart-only.
@@ -524,7 +529,7 @@ The minimum viable release: a Dart developer can `tauriel create myapp`, write c
 - **macOS 12+ only** for the v0.1 deliverable – webview C lib requires WKWebView/Cocoa; architecture must remain iOS-proofed per ADR-004 (no socket-semantics assumptions in core).
 - **Dart SDK ^3.10** (matches Trellis's floor; verify exact minimum at implementation time).
 - **No experimental Dart toolchain dependencies** – excludes `native_toolchain_c`/build hooks; dylibs are pre-built and signed in Tauriel CI (ADR-002, user-confirmed).
-- **Main thread surrender** – `webview_run()` blocks the main thread; the entire app runs in the server isolate, constructed via a top-level `setup` entrypoint (ADR-001). `setup` cannot capture `main()` locals; no runtime command registration after startup.
+- **Dart cannot own the macOS main thread** – standalone Dart never executes on OS thread 0, so a native shell child process owns the Cocoa event loop and the window (ADR-006). The entire app runs in the server isolate, constructed via a top-level `setup` entrypoint (ADR-001). `setup` cannot capture `main()` locals; no runtime command registration after startup.
 - **Shelf is a load-bearing public dependency** – the Shelf `Handler` is the transport seam (ADR-004); no additional transport interface until the iOS spike passes.
 - **Hot reload is dev-only by nature** – production builds are AOT.
 - **App developers need no build tools** – no Xcode CLI tools requirement for `tauriel create`/`run`; `tauriel build` requires standard macOS `codesign` tooling only.
@@ -567,11 +572,12 @@ The minimum viable release: a Dart developer can `tauriel create myapp`, write c
 | Dev-mode hot reload is an MVP requirement | Surfaced during ADR-001 review; the edit-restart loop undermines the DX pitch. Layered: Trellis devMode (instant), VM-service reload (fast, spike-gated), isolate restart (guaranteed) | Manual restart only (old plan – rejected) |
 | ADR-001 Option D – app constructed in the server isolate via top-level entrypoint | Preserves closure DX; nothing crosses the isolate boundary but `AppConfig` + port handshake; iOS-symmetric; enables hot reload | Message-passing proxies; single isolate + native event-loop thread (AppKit crashes) |
 | ADR-002 Option A – webview C lib + pre-built signed per-arch dylibs in `tauriel_ffi` | Zero build tools for app devs; no experimental toolchain deps; deterministic | CLI-managed compile; `package:objective_c` bindings now; unified Swift host (kills hot reload, gates macOS on unproven runtime path) |
+| ADR-006 Option 1 – Dart process is the parent and spawns a signed native `tauriel_shell` child that owns OS thread 0 – decided 2026-07-31 | Forced by root cause: standalone Dart never executes on macOS thread 0 (`Dart_RunLoop` parks it), so AppKit/WKWebView SIGTRAPs and no FFI scheduling can fix it. Option 1 keeps `dart run` opening the window, IDE F5 debugging, and ADR-001/hot-reload untouched; its identity risk was empirically cleared on macOS 26.5 and is cheaply reversible via the dual-capable shell | Launcher-parent (O2 – conventional and reliability-5, but costs the DX and a bigger ADR-001/FR1 rewrite; retained as the flip target); single-process embedder now (O3 – `dart_engine` unpackaged); defer for Dart 3.13 (O4 – empirically refuted; standalone topology unchanged) |
 | ADR-003 Option D – composite `AssetResolver` + Trellis `FileSystemLoader` (devMode/bundle) | Forced: Trellis `AssetLoader` is JIT-only, so runtime package-URI resolution cannot serve AOT production; same chain enumerates assets for `tauriel build` | Filesystem-only with context detection; embed-as-Dart-constants |
 | ADR-004 Option B – the Shelf `Handler` is the transport seam | Loopback HTTP is adapter #1; iOS scheme handler is adapter #2 later; SSE = streamed response body; full `trellis_shelf` middleware reuse; zero v0.1 cost | Reified transport interface now (one-implementation layer); defer entirely (invites socket coupling) |
 | CSRF transport-independent (never trust loopback alone) | ADR-004 discipline rule; prevents the classic loopback-trust regression and keeps iOS viable | Loopback-bind-only; Origin-header check (spoofable) |
 | Component library: **Web Awesome Core pinned exactly at 3.10.0 (MIT)** – decided 2026-07-08 (see DECISIONS.md), resolving the earlier "decide and pin before vendoring" decision point | Old plan's Shoelace 2.x is superseded by Web Awesome Core 3.x; research confirmed Core 3.x GA, MIT explicitly permits offline vendoring, clean Core/Pro license boundary, npm-free asset acquisition. Vendor the built Core dist assets with provenance/license/upgrade metadata in VENDORS.md; Pro components/themes/patterns/assets are never vendored. Fallback only if the pin fails in practice: Shoelace 2.x accepted-as-frozen → plain Trellis + base CSS only | Shoelace 2.x (sunset upstream; superseded); Fluent UI; Material Web |
-| Two spikes (dev-loop FR13, iOS FR14) – agent-executed, run to evidence-completion with a recorded VALIDATED/REFUTED/INCONCLUSIVE verdict (stop conditions ratified 2026-07-08, superseding the original planning-time timebox – see DECISIONS.md) | Convert the two "probable but unverified" claims (VM reload with blocked main isolate; SSE through `WKURLSchemeHandler`) into recorded evidence; iOS spike gates the roadmap, not the release | Assume and discover during implementation (schedule risk); wall-clock timebox (original wording – superseded) |
+| Two spikes (dev-loop FR13, iOS FR14) – agent-executed, run to evidence-completion with a recorded VALIDATED/REFUTED/INCONCLUSIVE verdict (stop conditions ratified 2026-07-08, superseding the original planning-time timebox – see DECISIONS.md) | Convert the two "probable but unverified" claims (VM reload against a running app; SSE through `WKURLSchemeHandler`) into recorded evidence; iOS spike gates the roadmap, not the release. ADR-006 removed the original blocked-main-isolate premise behind the first claim | Assume and discover during implementation (schedule risk); wall-clock timebox (original wording – superseded) |
 | macOS-only delivery, iOS-proofed architecture | iOS has no supported standalone Dart (AOT-embed path is DIY); shipping macOS now with the transport seam keeps iOS to "write one adapter" | Delay v0.1 for dual-platform (no evidence base yet); drop iOS entirely (forfeits the open niche) |
 | .app + .dmg as build output; todo list as default template; in-memory data only | Carried over from the prior PRD – still correct: .dmg is the standard share format; todo demonstrates CRUD + lists + forms + SSE; no database keeps scope lean | AOT binary only; counter template; bundled persistence |
 

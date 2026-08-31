@@ -1,4 +1,5 @@
-import 'dart:ffi';
+import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
 
@@ -11,66 +12,73 @@ void _servedSetup(TaurielApp app) {
   app.setRouteHandler(TaurielRouteSlot.pages, (request) => Response.ok('ready'));
 }
 
-final class _FakeWindow implements WebviewWindow {
-  _FakeWindow(this.calls);
-
-  final List<Object> calls;
-
-  @override
-  int get handleAddress => 0x1234;
-
-  @override
-  void create({required bool debug}) => calls.add(('create', debug));
-
-  @override
-  void destroy() => calls.add('destroy');
-
-  @override
-  void navigate(Uri url) => calls.add(('navigate', url.toString()));
-
-  @override
-  void run() => calls.add('run');
-
-  @override
-  void setSize({required int width, required int height}) => calls.add(('size', width, height));
-
-  @override
-  void setTitle(String title) => calls.add(('title', title));
-
-  @override
-  void terminate() => calls.add('terminate');
+void _failingSetup(TaurielApp app) {
+  throw StateError('startup failed');
 }
 
-final class _FakeTerminationMonitor implements WebviewTerminationMonitor {
-  _FakeTerminationMonitor(this.calls, {this.reason, this.onReason});
+final class _FakeProcess implements Process {
+  _FakeProcess({int? exitCode, String stderrText = ''})
+    : _stderr = stderrText.isEmpty ? const Stream.empty() : Stream.value(utf8.encode(stderrText)),
+      stdin = IOSink(StreamController<List<int>>.broadcast().sink) {
+    if (exitCode != null) {
+      _exitCode.complete(exitCode);
+    }
+  }
 
-  final List<Object> calls;
-  final WebviewTerminationReason? reason;
-  final void Function()? onReason;
-  final ReceivePort _port = ReceivePort();
+  final Completer<int> _exitCode = Completer<int>();
+  final Stream<List<int>> _stderr;
+  final List<ProcessSignal> killedWith = [];
 
   @override
-  Future<SendPort> start() async {
-    calls.add('monitor-start');
-    _port.listen((_) {});
-    return _port.sendPort;
+  final IOSink stdin;
+
+  @override
+  Future<int> get exitCode => _exitCode.future;
+
+  @override
+  int get pid => 4242;
+
+  @override
+  Stream<List<int>> get stderr => _stderr;
+
+  @override
+  Stream<List<int>> get stdout => const Stream.empty();
+
+  @override
+  bool kill([ProcessSignal signal = ProcessSignal.sigterm]) {
+    killedWith.add(signal);
+    if (!_exitCode.isCompleted) {
+      _exitCode.complete(signal == ProcessSignal.sigint ? -2 : -15);
+    }
+    return true;
+  }
+}
+
+final class _FakeTerminationMonitor implements ShellTerminationMonitor {
+  final ReceivePort _events = ReceivePort();
+  Process? process;
+  ShellTerminationReason? reason;
+
+  @override
+  Future<void> attach(Process process) async {
+    this.process = process;
   }
 
   @override
-  Future<void> attach({required String libraryPath, required int handleAddress}) async {
-    calls.add(('monitor-attach', libraryPath, handleAddress));
-  }
+  Future<ShellTerminationReason?> reasonAfterExit() async => reason;
 
   @override
-  Future<WebviewTerminationReason?> reasonAfterRun() async {
-    onReason?.call();
-    return reason;
-  }
+  Future<SendPort> start() async => _events.sendPort;
 
   @override
   Future<void> stop() async {
-    calls.add('monitor-stop');
-    _port.close();
+    _events.close();
+  }
+
+  @override
+  Future<void> terminate(ShellTerminationReason reason) async {
+    this.reason ??= reason;
+    process?.kill(reason == ShellTerminationReason.interrupt ? ProcessSignal.sigint : ProcessSignal.sigterm);
   }
 }
 
@@ -79,106 +87,162 @@ NativeLibraryResolver _resolver() {
     packageRoot: '/pub-cache/tauriel_ffi',
     hostArchitecture: 'arm64',
     fileExists: (_) => true,
-    openLibrary: (_) => DynamicLibrary.process(),
   );
 }
 
-Future<int> _unusedPort() async {
-  final socket = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
-  final port = socket.port;
-  await socket.close();
-  return port;
-}
-
 void main() {
-  test('termination actor reports a direct server-exit notification without a main-isolate timing race', () async {
-    final monitor = ProcessSignalWebviewTerminationMonitor();
-    final failurePort = await monitor.start();
-    failurePort.send('synthetic-server-exit');
-
-    expect(await monitor.reasonAfterRun(), WebviewTerminationReason.serverFailure);
-    await monitor.stop();
-  });
-
-  test('FfiShell waits for server port, opens native webview, disables stdout fallback, calls webview_run only '
-      'after navigation, and records cold startup under 2s or blocker evidence', () async {
-    final calls = <Object>[];
-    final window = _FakeWindow(calls);
+  test('S01/S07 shell protocol passes URL, AppConfig, and debug argv then maps a clean child exit', () async {
+    final process = _FakeProcess(
+      exitCode: 0,
+      stderrText: 'TAURIEL_SHELL_WINDOW_OPEN pid=4242 parent=1 url=http://127.0.0.1:43210/\n',
+    );
+    String? executable;
+    List<String>? arguments;
     final lifecycle = NativeWebviewShellLifecycle(
       resolverFactory: () async => _resolver(),
-      windowFactory: (_) => window,
-      terminationMonitorFactory: () => _FakeTerminationMonitor(calls),
+      processStarter: (path, args) async {
+        executable = path;
+        arguments = args;
+        return process;
+      },
+      terminationMonitorFactory: _FakeTerminationMonitor.new,
     );
 
     await lifecycle.startFailureSupervisor();
     final exit = await lifecycle.open(
-      config: const AppConfig(title: 'Native Tauriel', width: 900, height: 600),
+      config: const AppConfig(title: 'Native Tauriel', width: 900, height: 600, debug: true),
       initialUrl: Uri.parse('http://127.0.0.1:43210/'),
       startupElapsed: const Duration(milliseconds: 25),
     );
 
     expect(exit, ShellExit.windowClosed);
-    expect(calls.take(5), [
-      'monitor-start',
-      ('create', false),
-      ('title', 'Native Tauriel'),
-      ('size', 900, 600),
-      ('navigate', 'http://127.0.0.1:43210/'),
+    expect(executable, endsWith('native/macos-arm64/tauriel_shell'));
+    expect(arguments, [
+      '--url',
+      'http://127.0.0.1:43210/',
+      '--title',
+      'Native Tauriel',
+      '--width',
+      '900',
+      '--height',
+      '600',
+      '--debug',
     ]);
-    final attach = calls[5] as (String, String, int);
-    expect(attach.$1, 'monitor-attach');
-    expect(attach.$2, endsWith('native/macos-arm64/libwebview.dylib'));
-    expect(attach.$3, 0x1234);
-    expect(calls[6], 'run');
     expect(lifecycle.lastStartupDuration, isNotNull);
     expect(lifecycle.lastStartupDuration!, lessThan(const Duration(seconds: 2)));
-    expect(File('packages/tauriel_ffi/lib/src/ffi_shell.dart').readAsStringSync(), isNot(contains('Open this URL')));
-
     await lifecycle.close();
-    expect(calls, containsAllInOrder(['monitor-stop', 'destroy']));
-
-    final debugCalls = <Object>[];
-    final debugLifecycle = NativeWebviewShellLifecycle(
-      resolverFactory: () async => _resolver(),
-      windowFactory: (_) => _FakeWindow(debugCalls),
-      terminationMonitorFactory: () => _FakeTerminationMonitor(debugCalls),
-    );
-    await debugLifecycle.startFailureSupervisor();
-    await debugLifecycle.open(
-      config: const AppConfig(debug: true),
-      initialUrl: Uri.parse('http://127.0.0.1:43210/'),
-      startupElapsed: Duration.zero,
-    );
-    await debugLifecycle.close();
-    expect(debugCalls, contains(('create', true)));
   });
 
-  // The FIS Verify command uses an unescaped `+` as a regex quantifier, so
-  // `CtrlC` is the spelling that expression selects.
-  test('window close and CtrlC destroy webview, stop server isolate, exit process, and allow port rebinding', () async {
-    for (final reason in [null, WebviewTerminationReason.interrupt]) {
-      final port = await _unusedPort();
-      final calls = <Object>[];
-      final window = _FakeWindow(calls);
-      final lifecycle = NativeWebviewShellLifecycle(
-        resolverFactory: () async => _resolver(),
-        windowFactory: (_) => window,
-        terminationMonitorFactory: () => _FakeTerminationMonitor(
-          calls,
-          reason: reason,
-          onReason: reason == WebviewTerminationReason.interrupt ? window.terminate : null,
-        ),
-      );
+  test('S07 shell protocol omits debug argv when the inspector is disabled', () async {
+    final process = _FakeProcess(
+      exitCode: 0,
+      stderrText: 'TAURIEL_SHELL_WINDOW_OPEN pid=4242 parent=1 url=http://127.0.0.1:43210/\n',
+    );
+    List<String>? arguments;
+    final lifecycle = NativeWebviewShellLifecycle(
+      resolverFactory: () async => _resolver(),
+      processStarter: (_, args) async {
+        arguments = args;
+        return process;
+      },
+      terminationMonitorFactory: _FakeTerminationMonitor.new,
+    );
 
-      await FfiShell(shell: lifecycle).run(
-        config: AppConfig(port: port),
-        setup: _servedSetup,
-      );
+    await lifecycle.startFailureSupervisor();
+    expect(
+      await lifecycle.open(
+        config: const AppConfig(debug: false),
+        initialUrl: Uri.parse('http://127.0.0.1:43210/'),
+        startupElapsed: Duration.zero,
+      ),
+      ShellExit.windowClosed,
+    );
 
-      if (reason == WebviewTerminationReason.interrupt) expect(calls, contains('terminate'));
-      expect(calls, containsAllInOrder(['run', 'monitor-stop', 'destroy']));
-      final rebound = await ServerSocket.bind(InternetAddress.loopbackIPv4, port);
-      await rebound.close();
-    }
+    expect(arguments, isNot(contains('--debug')));
+    await lifecycle.close();
+  });
+
+  test('S02 shell protocol does not start a child when server setup fails', () async {
+    var starts = 0;
+    final lifecycle = NativeWebviewShellLifecycle(
+      resolverFactory: () async => _resolver(),
+      processStarter: (_, _) async {
+        starts++;
+        return _FakeProcess(exitCode: 0);
+      },
+      terminationMonitorFactory: _FakeTerminationMonitor.new,
+    );
+
+    await expectLater(
+      FfiShell(shell: lifecycle).run(config: const AppConfig(), setup: _failingSetup),
+      throwsA(
+        isA<TaurielStartupException>().having((error) => error.toString(), 'message', contains('startup failed')),
+      ),
+    );
+    expect(starts, 0);
+  });
+
+  test('S04 clean shutdown Ctrl+C kills the child and records interrupt', () async {
+    final signals = StreamController<ProcessSignal>();
+    final monitor = ProcessSignalShellTerminationMonitor(interruptSignals: signals.stream);
+    final process = _FakeProcess();
+    await monitor.start();
+    await monitor.attach(process);
+
+    signals.add(ProcessSignal.sigint);
+    await process.exitCode;
+
+    expect(process.killedWith, [ProcessSignal.sigint]);
+    expect(await monitor.reasonAfterExit(), ShellTerminationReason.interrupt);
+    await monitor.stop();
+    await signals.close();
+  });
+
+  test('S06 clean shutdown server failure kills the child and records serverFailure', () async {
+    final monitor = ProcessSignalShellTerminationMonitor(interruptSignals: const Stream.empty());
+    final process = _FakeProcess();
+    final failurePort = await monitor.start();
+    await monitor.attach(process);
+
+    failurePort.send('synthetic-server-exit');
+    await process.exitCode;
+
+    expect(process.killedWith, [ProcessSignal.sigterm]);
+    expect(await monitor.reasonAfterExit(), ShellTerminationReason.serverFailure);
+    await monitor.stop();
+  });
+
+  test('S05 shell protocol reports a non-zero child exit and does not treat it as window close', () async {
+    final lifecycle = NativeWebviewShellLifecycle(
+      resolverFactory: () async => _resolver(),
+      processStarter: (_, _) async => _FakeProcess(exitCode: -9, stderrText: 'killed'),
+      terminationMonitorFactory: _FakeTerminationMonitor.new,
+    );
+
+    await lifecycle.startFailureSupervisor();
+    await expectLater(
+      lifecycle.open(
+        config: const AppConfig(),
+        initialUrl: Uri.parse('http://127.0.0.1:43210/'),
+        startupElapsed: Duration.zero,
+      ),
+      throwsA(
+        isA<NativeShellProcessException>()
+            .having((error) => error.exitCode, 'exitCode', -9)
+            .having((error) => error.toString(), 'message', contains('tauriel_shell')),
+      ),
+    );
+    await lifecycle.close();
+  });
+
+  test('Structural Criterion: Tauriel.run public setup contract remains callable', () async {
+    final lifecycle = NativeWebviewShellLifecycle(
+      resolverFactory: () async => _resolver(),
+      processStarter: (_, _) async =>
+          _FakeProcess(exitCode: 0, stderrText: 'TAURIEL_SHELL_WINDOW_OPEN pid=4242 parent=1 url=http://127.0.0.1/\n'),
+      terminationMonitorFactory: _FakeTerminationMonitor.new,
+    );
+
+    await Tauriel.run(config: const AppConfig(), setup: _servedSetup, shell: lifecycle);
   });
 }

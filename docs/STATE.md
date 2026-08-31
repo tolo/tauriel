@@ -5,7 +5,7 @@ Last Updated: 2026-07-31
 ## Current Phase
 
 Phase: Phase 4: Feasibility and release readiness
-Status: On Track
+Status: At Risk
 
 ## Active Stories
 
@@ -14,20 +14,16 @@ Status: On Track
 
 | Story | Owner | Status | FIS | Notes |
 |-------|-------|--------|-----|-------|
-| S07 – macOS webview shell and dylibs | – | spec-ready | `docs/specs/0.1/s07-macos-webview-shell-and-dylibs.md` | Sole remaining v0.1 story. Re-specced against ADR-006 on 2026-07-31 (7 scenarios, 7 tasks); ready to execute in a fresh session. |
 
 ## Recently Completed
 
-- **ADR-006 – Shell process composition** (2026-07-31): Ratified Option 1 – the Dart process stays parent and spawns a signed native `tauriel_shell` child owning OS thread 0. Reconciled ADR-001, ADR-002, PRD FR1/FR6/FR13, CLAUDE.md, LEARNINGS, and the S07 FIS.
-- **iOS deep spike** (2026-07-11): Full verdict `VALIDATED` on a physical device – Stage A (A1–A6) plus Stage B (B1–B4: release AOT on device, real Tauriel `Handler` streaming SSE through `WKURLSchemeHandler`, lifecycle/suspension, 565 ms median cold start in a 7.1 MB signed bundle) and a follow-on entropy-API hardening pass (C1–C5). Supersedes S12's `INCONCLUSIVE`.
-- **S12 – iOS feasibility spike** (2026-07-10): Recorded `INCONCLUSIVE` device feasibility, retained supporting arm64 AOT and Shelf/SSE evidence. Superseded by the deep spike above.
-- **S08 – Create command and todo template** (2026-07-10): Added deterministic safe scaffolding, local dependency overrides with real resolution smoke coverage, and a browser-validated todo starter demonstrating Commands, Trellis fragments, SSE refresh/named updates, permanent filter state, and offline vendored assets.
-- **S06 – Security baseline** (2026-07-09): Added transport-blind `trellis_shelf` CSRF and headers, verified WKWebView cookie delivery, protected every unsafe method, and composed baseline/guest mounts per ADR-005.
-- Previous: S05 – Asset resolver and frontend bundle.
+- **S07 – macOS webview shell and dylibs** (2026-07-31): Added signed per-architecture native shell artifacts, process supervision, real window/kill smokes, and retired Dart-side webview FFI.
+- **ADR-006 – Shell process composition** (2026-07-31): Ratified Option 1 – the Dart process stays parent and spawns a signed native `tauriel_shell` child owning OS thread 0.
+- Previous: iOS deep spike, S12, S08, S06, S05.
 
 ## Blockers
 
-- _None._ The S07 main-thread blocker is resolved by ADR-006; what remains is spec work, not an unknown.
+- _None._
 
 ## Recent Decisions
 
@@ -39,6 +35,6 @@ Status: On Track
 
 ## Next Steps
 
-1. Execute S07 in a fresh session (`andthen:exec-spec`): build the `tauriel_shell` helper, retarget `tauriel_ffi` from FFI window calls to process spawn/supervision.
-2. Decide an owner for the release gates S07 explicitly defers. ADR-006's bundle-identity smoke and the notarized probe both need an assembled `.app`, which FR10/S11 builds — and **S11 is `skipped`**, so nothing currently schedules either. This repo also has no CI (`.github/` does not exist); the vendored native artifacts are hand-built per `packages/tauriel_ffi/native/README.md`, so "wired into CI" has no pipeline to wire into yet.
+1. Decide an owner for ADR-006's bundle-identity, notarization, and TCC release gates; S11 is skipped and no CI exists.
+2. Reconcile S11's bundle spec with `Contents/MacOS/tauriel_shell` before resuming it.
 3. Plan v0.2 iOS stories against the now-VALIDATED deep-spike evidence.

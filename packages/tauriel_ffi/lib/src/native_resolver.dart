@@ -15,24 +15,26 @@ enum NativeLibraryFailureClass {
   final String label;
 }
 
-/// A classified failure to resolve or load the macOS Webview library.
+/// A classified failure to resolve or load a macOS native artifact.
 final class NativeLibraryLoadException implements Exception {
   const NativeLibraryLoadException({
     required this.failureClass,
     required this.path,
     required this.hostArchitecture,
+    this.artifact = 'Webview library',
     this.cause,
   });
 
   final NativeLibraryFailureClass failureClass;
   final String path;
   final String hostArchitecture;
+  final String artifact;
   final Object? cause;
 
   @override
   String toString() {
     final detail = cause == null ? '' : ' Loader detail: $cause';
-    return 'Unable to load native Webview library (${failureClass.label}). '
+    return 'Unable to load native $artifact (${failureClass.label}). '
         'Path: $path. Host architecture: $hostArchitecture.$detail';
   }
 }
@@ -57,16 +59,26 @@ final class NativeLibraryResolver {
   final NativeLibraryOpener _openLibrary;
 
   String libraryPathFor(String architecture) {
-    final directory = switch (architecture) {
-      'arm64' => 'macos-arm64',
-      'x86_64' => 'macos-x64',
-      _ => throw NativeLibraryLoadException(
-        failureClass: NativeLibraryFailureClass.unsupportedHostArchitecture,
-        path: packageRoot,
-        hostArchitecture: architecture,
-      ),
-    };
+    final directory = _directoryFor(architecture, artifact: 'Webview library');
     return File.fromUri(Directory(packageRoot).uri.resolve('native/$directory/libwebview.dylib')).path;
+  }
+
+  String shellPathFor(String architecture) {
+    final directory = _directoryFor(architecture, artifact: 'tauriel_shell executable');
+    return File.fromUri(Directory(packageRoot).uri.resolve('native/$directory/tauriel_shell')).path;
+  }
+
+  String resolveShell() {
+    final path = shellPathFor(hostArchitecture);
+    if (!_fileExists(path)) {
+      throw NativeLibraryLoadException(
+        failureClass: NativeLibraryFailureClass.missingFile,
+        path: path,
+        hostArchitecture: hostArchitecture,
+        artifact: 'tauriel_shell executable',
+      );
+    }
+    return path;
   }
 
   DynamicLibrary open() {
@@ -88,6 +100,29 @@ final class NativeLibraryResolver {
         cause: error,
       );
     }
+  }
+
+  NativeLibraryLoadException classifyShellLaunchFailure({required String path, required Object cause}) {
+    return NativeLibraryLoadException(
+      failureClass: _classifyLoaderFailure(cause),
+      path: path,
+      hostArchitecture: hostArchitecture,
+      artifact: 'tauriel_shell executable',
+      cause: cause,
+    );
+  }
+
+  String _directoryFor(String architecture, {required String artifact}) {
+    return switch (architecture) {
+      'arm64' => 'macos-arm64',
+      'x86_64' => 'macos-x64',
+      _ => throw NativeLibraryLoadException(
+        failureClass: NativeLibraryFailureClass.unsupportedHostArchitecture,
+        path: packageRoot,
+        hostArchitecture: architecture,
+        artifact: artifact,
+      ),
+    };
   }
 }
 
@@ -118,14 +153,17 @@ NativeLibraryFailureClass _classifyLoaderFailure(Object error) {
   final detail = error.toString().toLowerCase();
   if (detail.contains('incompatible architecture') ||
       detail.contains('wrong architecture') ||
-      detail.contains('no suitable image found')) {
+      detail.contains('no suitable image found') ||
+      detail.contains('bad cpu type in executable') ||
+      detail.contains('exec format error')) {
     return NativeLibraryFailureClass.wrongArchitecture;
   }
   if (detail.contains('code signature') ||
       detail.contains('library load disallowed') ||
       detail.contains('not valid for use in process') ||
       detail.contains('different team ids') ||
-      detail.contains('system policy')) {
+      detail.contains('system policy') ||
+      detail.contains('operation not permitted')) {
     return NativeLibraryFailureClass.gatekeeperSignature;
   }
   return NativeLibraryFailureClass.loadFailure;

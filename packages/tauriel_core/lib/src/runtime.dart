@@ -63,7 +63,12 @@ class TaurielServerProcess {
     try {
       isolate = await Isolate.spawn<_ServerBootstrap>(
         _serverIsolateMain,
-        _ServerBootstrap(config: config, setup: setup, statusPort: monitor.statusPort.sendPort),
+        _ServerBootstrap(
+          config: config,
+          setup: setup,
+          statusPort: monitor.statusPort.sendPort,
+          unexpectedExitPort: unexpectedExitPort,
+        ),
         onError: monitor.errorPort.sendPort,
         onExit: monitor.exitPort.sendPort,
         errorsAreFatal: true,
@@ -124,11 +129,17 @@ class TaurielServerProcess {
 const _shutdownMessage = 'shutdown';
 
 class _ServerBootstrap {
-  const _ServerBootstrap({required this.config, required this.setup, required this.statusPort});
+  const _ServerBootstrap({
+    required this.config,
+    required this.setup,
+    required this.statusPort,
+    required this.unexpectedExitPort,
+  });
 
   final AppConfig config;
   final AppSetup setup;
   final SendPort statusPort;
+  final SendPort? unexpectedExitPort;
 }
 
 class _ServerStarted {
@@ -146,14 +157,39 @@ class _ServerStartFailed {
   final SendPort acknowledgementPort;
 }
 
+class _ServerRuntimeFailed {
+  const _ServerRuntimeFailed({required this.error, required this.stackTrace, required this.acknowledgementPort});
+
+  final String error;
+  final String stackTrace;
+  final SendPort acknowledgementPort;
+}
+
+class _AsyncServerFailure {
+  const _AsyncServerFailure(this.error, this.stackTrace);
+
+  final Object error;
+  final StackTrace stackTrace;
+}
+
 const _startupAcknowledgementTimeout = Duration(seconds: 1);
 const _startupFailureExitTimeout = Duration(seconds: 1);
 const _startupFallbackDelay = Duration(milliseconds: 100);
 
-void _serverIsolateMain(_ServerBootstrap bootstrap) async {
+void _serverIsolateMain(_ServerBootstrap bootstrap) {
+  final asynchronousFailure = Completer<_AsyncServerFailure>();
+  runZonedGuarded(() => _runServerIsolate(bootstrap, asynchronousFailure.future), (error, stackTrace) {
+    if (!asynchronousFailure.isCompleted) {
+      asynchronousFailure.complete(_AsyncServerFailure(error, stackTrace));
+    }
+  });
+}
+
+Future<void> _runServerIsolate(_ServerBootstrap bootstrap, Future<_AsyncServerFailure> asynchronousFailure) async {
   final controlPort = ReceivePort();
   TaurielApp? app;
   var started = false;
+  _AsyncServerFailure? runtimeFailure;
   try {
     app = TaurielApp(config: bootstrap.config);
     await Future<void>.sync(() => bootstrap.setup(app!));
@@ -170,10 +206,12 @@ void _serverIsolateMain(_ServerBootstrap bootstrap) async {
     started = true;
     bootstrap.statusPort.send(_ServerStarted(port: port, controlPort: controlPort.sendPort));
 
-    await for (final message in controlPort) {
-      if (message == _shutdownMessage) {
-        break;
-      }
+    final event = await Future.any<Object?>([
+      controlPort.firstWhere((message) => message == _shutdownMessage),
+      asynchronousFailure,
+    ]);
+    if (event case _AsyncServerFailure()) {
+      runtimeFailure = event;
     }
   } catch (error, stackTrace) {
     if (!started) {
@@ -198,6 +236,24 @@ void _serverIsolateMain(_ServerBootstrap bootstrap) async {
   } finally {
     controlPort.close();
     await app?.close();
+  }
+  if (runtimeFailure case _AsyncServerFailure(:final error, :final stackTrace)) {
+    final acknowledgementPort = ReceivePort();
+    bootstrap.unexpectedExitPort?.send(<Object>[error.toString(), stackTrace.toString()]);
+    bootstrap.statusPort.send(
+      _ServerRuntimeFailed(
+        error: error.toString(),
+        stackTrace: stackTrace.toString(),
+        acknowledgementPort: acknowledgementPort.sendPort,
+      ),
+    );
+    try {
+      await acknowledgementPort.first.timeout(_startupAcknowledgementTimeout);
+    } on TimeoutException {
+      // The parent monitor may already be gone; allow the isolate to exit.
+    } finally {
+      acknowledgementPort.close();
+    }
   }
 }
 
@@ -262,6 +318,11 @@ class _ServerMonitor {
         _startupFallbackTimer?.cancel();
         if (!_started.isCompleted) {
           _started.completeError(TaurielStartupException(message.error), StackTrace.fromString(message.stackTrace));
+        }
+      case _ServerRuntimeFailed():
+        message.acknowledgementPort.send(null);
+        if (!_intentionalShutdown && !_unexpectedFailure.isCompleted) {
+          _unexpectedFailure.complete(ServerIsolateFailure(message.error, stackTrace: message.stackTrace));
         }
     }
   }

@@ -17,6 +17,7 @@
 <!-- Shelf-in-isolate, shell-process supervision, shutdown ordering. -->
 
 - **Nested cleanup preserves server shutdown** – Put shell close and server-isolate shutdown in nested finally blocks; shell teardown errors must not leak the port or isolate.
+- **Fatal async isolate errors can bypass cleanup** – Route them through a guarded supervisor path that closes server resources before acknowledging failure.
 - **Kill safety needs both directions** – A parent SIGKILL leaves no chance to signal the child, so the shell self-terminates on stdin EOF; the parent separately watches the child's exit. Testing only the graceful path hides orphan processes.
 
 ## macOS Packaging

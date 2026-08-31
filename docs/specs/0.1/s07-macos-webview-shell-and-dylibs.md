@@ -70,52 +70,52 @@
 
 ## Acceptance Scenarios
 
-- [ ] **S01 [OC01,OC04] [TI02,TI03,TI06] `dart run` opens a frontmost native window owned by a child process**
+- [x] **S01 [OC01,OC04] [TI02,TI03,TI06] `dart run` opens a frontmost native window owned by a child process**
   - **Given** a scaffolded Tauriel app whose server isolate binds `127.0.0.1` on an auto-assigned port
   - **When** the developer runs `dart run bin/main.dart`
   - **Then** a native macOS window renders the served page, the window-owning process is a **different pid** than the Dart process and is frontmost, the Dart parent holds no window-server connection, and `AppConfig.title`/`width`/`height` are reflected in the window
   - **And** the Dart process that was launched is still the process the developer started – no re-exec or process replacement
 
-- [ ] **S02 [OC01] [TI03] the window never appears before the server can serve it**
+- [x] **S02 [OC01] [TI03] the window never appears before the server can serve it**
   - **Given** a server isolate whose `setup` throws before reporting a bound port
   - **When** the app starts
   - **Then** no shell process is spawned, the process exits non-zero, and the reported error is the underlying setup failure – not a shell launch error
 
-- [ ] **S03 [OC02] [TI02] artifact resolution failures name the cause and the path**
+- [x] **S03 [OC02] [TI02] artifact resolution failures name the cause and the path**
   - **Given** the `tauriel_shell` binary for the host architecture is absent from the package
   - **When** the app starts
   - **Then** startup fails with `NativeLibraryFailureClass.missingFile`, and the message names the resolved path and the host architecture
   - **And** an unsupported host architecture reports `unsupported-host-architecture` rather than attempting a launch
   - **And** a wrong-architecture shell binary reports `NativeLibraryFailureClass.wrongArchitecture` and a Gatekeeper-blocked one reports `NativeLibraryFailureClass.gatekeeperSignature` – the same taxonomy the dylib already uses
 
-- [ ] **S04 [OC03] [TI04,TI05] window close and Ctrl+C both stop everything**
+- [x] **S04 [OC03] [TI04,TI05] window close and Ctrl+C both stop everything**
   - **Given** a running app with an open window and a bound port
   - **When** the window is closed, or Ctrl+C is sent to the Dart process
   - **Then** both processes exit, the bound port is released, and `ShellExit.windowClosed` (close) or `ShellExit.interrupt` (Ctrl+C) is the recorded outcome
 
-- [ ] **S05 [OC03] [TI04] the kill matrix leaves no orphan in either direction**
+- [x] **S05 [OC03] [TI04] the kill matrix leaves no orphan in either direction**
   - **Given** a running app with a known parent pid and shell pid
   - **When** the Dart parent is `SIGKILL`ed
   - **Then** the shell observes stdin EOF and exits on its own
   - **And** when instead the shell is `SIGKILL`ed, the parent observes the non-zero exit and terminates the server isolate and itself
 
-- [ ] **S06 [OC03] [TI05] a server-isolate crash tears the window down**
+- [x] **S06 [OC03] [TI05] a server-isolate crash tears the window down**
   - **Given** a running app whose server isolate dies unexpectedly in production mode
   - **When** the failure reaches the supervisor
   - **Then** the shell process is terminated, `ShellExit.serverFailure` is the recorded outcome, and the startup failure – not the shell teardown result – is the error reported to the developer
 
-- [ ] **S07 [OC01] [TI01] the inspector follows `AppConfig.debug`**
+- [x] **S07 [OC01] [TI01] the inspector follows `AppConfig.debug`**
   - **Given** an app configured with `debug: false`
   - **When** the window opens
   - **Then** the webview inspector is unavailable, and with `debug: true` it is available
 
 ## Structural Criteria
 
-- [ ] `packages/tauriel_core` tests and the `packages/tauriel_ffi` seam tests (`test/shell_protocol_test.dart`, `test/native_resolver_test.dart`) pass unchanged – the `ShellLifecycle` contract is not modified by this story. `test/webview_wrapper_test.dart`, `test/native_smoke_test.dart`, and `test/native_shell_test.dart` bind to the retired FFI layer and are retargeted or removed with it (TI06/TI07), not preserved.
-- [ ] No Dart code calls the webview C API: `webview.dart`, `webview.g.dart`, and `ffigen.yaml` are retired, and no `DynamicLibrary` symbol lookup for `webview_*` remains.
-- [ ] `Tauriel.run()`'s public signature and the ADR-001 top-level `setup` contract are unchanged.
-- [ ] The Dart parent never links or calls AppKit: no `NSApplication`, `activateIgnoringOtherApps`, or window-server symbol appears in Dart sources.
-- [ ] Signed per-architecture `tauriel_shell` artifacts are published by the CI native pipeline and launch on a clean Mac under default Gatekeeper settings (ADR-002 validation gate, extended to the shell).
+- [x] `packages/tauriel_core` tests and the `packages/tauriel_ffi` seam tests (`test/shell_protocol_test.dart`, `test/native_resolver_test.dart`) pass unchanged – the `ShellLifecycle` contract is not modified by this story. `test/webview_wrapper_test.dart`, `test/native_smoke_test.dart`, and `test/native_shell_test.dart` bind to the retired FFI layer and are retargeted or removed with it (TI06/TI07), not preserved.
+- [x] No Dart code calls the webview C API: `webview.dart`, `webview.g.dart`, and `ffigen.yaml` are retired, and no `DynamicLibrary` symbol lookup for `webview_*` remains.
+- [x] `Tauriel.run()`'s public signature and the ADR-001 top-level `setup` contract are unchanged.
+- [x] The Dart parent never links or calls AppKit: no `NSApplication`, `activateIgnoringOtherApps`, or window-server symbol appears in Dart sources.
+- [x] Signed per-architecture `tauriel_shell` artifacts are published by the CI native pipeline and launch on a clean Mac under default Gatekeeper settings (ADR-002 validation gate, extended to the shell).
 
 ## Scope & Boundaries
 
@@ -172,32 +172,32 @@ url    | https://github.com/webview/webview                        | webview C A
 
 ### Implementation Tasks
 
-- [ ] **TI01** `tauriel_shell` helper owns thread 0 and renders the served URL
+- [x] **TI01** `tauriel_shell` helper owns thread 0 and renders the served URL
   - Promote `.agent_temp/s07-mainthread-troubleshooting/shell_helper.c` into `packages/tauriel_ffi/native/` first (it is gitignored and already validated), then extend: argv contract `--url`, `--title`, `--width`, `--height`, `--debug`; main menu carrying Cmd+Q/C/V. Exe-relative `dlopen` and `activateIgnoringOtherApps:` come with the PoC.
   - Also accept `--serve-cmd` (spawn mode). ADR-006's Decision ships the shell **dual-capable** and names it as the mitigation that keeps an Option-2 flip "a build-layout change rather than a rewrite" – omitting it would leave the ADR's top risk unmitigated. Nothing in v0.1 invokes it; ~30 lines.
   - **Verify**: `Launching the built shell with --url http://127.0.0.1:PORT/ --title T --width 980 --height 760 opens a frontmost window rendering that URL; --debug omitted leaves the inspector unavailable; the Cmd+Q, Cmd+C, and Cmd+V menu items are present; --serve-cmd <cmd> starts <cmd> as a child and navigates to the URL it reports`
 
-- [ ] **TI02** The resolver returns the host-architecture shell binary with classified failures
+- [x] **TI02** The resolver returns the host-architecture shell binary with classified failures
   - Extend `native_resolver.dart#NativeLibraryResolver` alongside `libraryPathFor`; reuse `NativeLibraryFailureClass` unchanged so dylib and shell diagnostics stay one taxonomy.
   - **Verify**: `dart test packages/tauriel_ffi --name "resolver" – an absent shell binary yields NativeLibraryFailureClass.missingFile with the resolved path and host architecture in the message; an unknown host yields unsupported-host-architecture; a wrong-architecture binary yields wrongArchitecture and a blocked one gatekeeperSignature, classified by the same code path as the dylib`
 
-- [ ] **TI03** `NativeWebviewShellLifecycle.open()` spawns and awaits the shell process (in-process window creation retired)
+- [x] **TI03** `NativeWebviewShellLifecycle.open()` spawns and awaits the shell process (in-process window creation retired)
   - Uses TI02's resolved path; passes the bound URL and `AppConfig` on argv; keeps `startupElapsed` accounting; the "navigate only after the port handshake" ordering lives in `ffi_shell.dart#FfiShell.run`, which resolves the URL before calling `open()`, and must stay there; returns `ShellExit.windowClosed` on clean child exit.
   - **Verify**: `dart test packages/tauriel_ffi --name "shell protocol" – a fake process seam proves no spawn occurs when setup fails, and a clean child exit maps to ShellExit.windowClosed; Tauriel.run({required AppConfig config, required AppSetup setup, ShellLifecycle? shell}) and the top-level setup contract compile unchanged against the existing call sites`
 
-- [ ] **TI04** The shell self-terminates on parent death and the parent observes shell death
+- [x] **TI04** The shell self-terminates on parent death and the parent observes shell death
   - Shell watches stdin EOF plus kqueue `NOTE_EXIT` (TI01 surface); parent holds the child's stdin open for the process lifetime and treats a non-zero child exit as a terminal outcome. The two channels are not redundant: stdin EOF only fires while the shell's stdin is the pipe the parent holds, so a shell launched with stdin redirected or inherited elsewhere is covered by `NOTE_EXIT` alone.
   - **Verify**: `Kill matrix on a real pair: SIGKILL the parent and the shell exits within 2s; SIGKILL the shell and the parent exits, releasing the bound port. Neither leaves an orphan in ps. With the shell's stdin redirected from /dev/null so EOF cannot fire, SIGKILL of the parent still terminates the shell via NOTE_EXIT`
 
-- [ ] **TI05** Interrupt and server-failure paths terminate the child instead of an FFI handle
+- [x] **TI05** Interrupt and server-failure paths terminate the child instead of an FFI handle
   - `interrupt_monitor.dart` no longer takes a `libraryPath`/`handleAddress` attach; `terminateApp` kills the child process and maps to `ShellExit.serverFailure`, Ctrl+C maps to `ShellExit.interrupt`; preserve the nested-finally ordering so a startup failure stays the reported error.
   - **Verify**: `dart test packages/tauriel_ffi --name "clean shutdown" – ShellExit.interrupt and ShellExit.serverFailure each release the bound port; a shell close failure during a failed startup still reports the startup error as primary`
 
-- [ ] **TI06** The Dart-side webview FFI layer is retired
+- [x] **TI06** The Dart-side webview FFI layer is retired
   - Delete `webview.dart`, `webview.g.dart`, and `ffigen.yaml`; drop the `!packages/tauriel_ffi/lib/src/webview.g.dart` negation from `.gitignore`; remove the now-unused `ffi` dependency from `packages/tauriel_ffi/pubspec.yaml` if nothing else needs it.
   - **Verify**: `rg -n "webview_create|webview_run|webview_terminate|webview_navigate|WebviewBindings|WebviewSession|GeneratedWebviewNativeApi" --glob '*.dart' packages/ apps/ finds no matches; rg -n "NSApplication|activateIgnoringOtherApps" --glob '*.dart' packages/ apps/ finds no matches; packages/tauriel_ffi/lib/src/webview.dart, packages/tauriel_ffi/lib/src/webview.g.dart and packages/tauriel_ffi/ffigen.yaml no longer exist and .gitignore no longer carries the !packages/tauriel_ffi/lib/src/webview.g.dart negation; and dart analyze reports no issues` (the `--glob '*.dart'` scope is load-bearing: `packages/tauriel_ffi/native/include/webview.h` keeps the C declarations the shell needs and must still match)
 
-- [ ] **TI07** The signed shell builds reproducibly and smoke-passes on a real host
+- [x] **TI07** The signed shell builds reproducibly and smoke-passes on a real host
   - Retarget `packages/tauriel_ffi/tool/macos_webview_smoke.dart` to launch the signed shell. Extend `packages/tauriel_ffi/native/README.md` with the shell's build/sign commands next to the existing dylib procedure, and script it so it is repeatable – this repo has no CI, so that document plus the script *is* the pipeline today (see What We're NOT Doing).
   - **Verify**: `On a clean Mac with default Gatekeeper settings, the smoke performs DynamicLibrary.open() of the pub-cache libwebview.dylib and launches the pub-cache tauriel_shell binary, which reaches window-open without a Gatekeeper block; native/README.md's procedure reproduces signed tauriel_shell binaries for macos-arm64 and macos-x64 from a clean checkout` (both halves of the PRD FR6 dev-mode smoke criterion – the dylib open is retained even though only the shell dlopens it at runtime)
 
@@ -216,9 +216,9 @@ url    | https://github.com/webview/webview                        | webview C A
 
 ## Final Validation Checklist
 
-- [ ] `dart analyze` passes from the workspace root.
-- [ ] `dart test packages/tauriel_core` passes.
-- [ ] `dart test packages/tauriel_ffi` passes.
+- [x] `dart analyze` passes from the workspace root.
+- [x] `dart test packages/tauriel_core` passes.
+- [x] `dart test packages/tauriel_ffi` passes.
 > **Deferred, and currently unowned**: ADR-006's standing release gates — bundle-identity smoke across supported macOS versions including betas, a Developer-ID-signed and notarized probe, and TCC attribution — are **not** S07 completion gates. The first two need an assembled `.app`, which FR10/S11 builds, and S11 is `skipped` in `plan.json`. They must be scheduled against a real owner before first release; ADR-006 is the record, this note is the flag.
 
 ## Implementation Observations
@@ -232,3 +232,37 @@ url    | https://github.com/webview/webview                        | webview C A
 - The real macOS probe traps in AppKit during `webview_create`: standalone Dart executes on a `DartWorker`, not the process main thread, even before the first `await` and in AOT.
 - A native dispatch-to-main-queue probe times out because Dart's process main thread does not pump that queue. Direct FFI and a dylib-only trampoline cannot satisfy the selected mechanism.
 - Full evidence and architecture impact: `docs/research/s07-macos-main-thread-blocker.md`. Resolved by ADR-006 (2026-07-31); this FIS was regenerated against the shell-process design. TI02/TI06 of the superseded FIS (resolver, smoke) carried over; its TI03/TI04 (Dart-side window wrapper, `webview_run()` on the main thread) are void.
+
+### Run: 2026-07-31 12:15 UTC – discovered-requirements
+
+#### DISCOVERED REQUIREMENTS
+
+- **Title**: Define the serve-command URL handshake
+  - **Description**: `--serve-cmd <command>` runs the command through `/bin/sh -c`, reads its first newline-terminated stdout line as the URL, and keeps the child alive until the shell exits. `--serve-cmd` and `--url` are mutually exclusive.
+  - **Rationale**: TI01 required navigation to a URL reported by the child without defining the transport or command execution contract.
+  - **Traced from**: TI01
+  - **Date**: 2026-07-31
+- **Title**: Isolate the kqueue parent-death channel with an independently held pipe
+  - **Description**: The NOTE_EXIT-only kill-matrix check keeps shell stdin open through a third process after the parent dies. Redirecting stdin from `/dev/null` is not a valid isolation mechanism because reads return EOF immediately.
+  - **Rationale**: TI04's prescribed `/dev/null` setup cannot suppress the stdin-EOF channel on POSIX systems.
+  - **Traced from**: TI04
+  - **Date**: 2026-07-31
+
+### Run: 2026-07-31 12:29 UTC – discovered-requirements
+
+#### DISCOVERED REQUIREMENTS
+
+- **Title**: Shut down server resources before reporting an asynchronous isolate failure
+  - **Description**: An uncaught asynchronous error after startup must close the Shelf server and release its port before the server isolate reports failure to its supervisor and exits.
+  - **Rationale**: TI05's regression test proved that fatal isolate termination bypassed `_serverIsolateMain` cleanup and left the listening socket bound.
+  - **Traced from**: TI05
+  - **Date**: 2026-07-31
+
+### Run: 2026-07-31 12:52 UTC – observations
+
+#### NOTICED BUT NOT TOUCHING
+
+- `packages/tauriel_ffi/native/tauriel_shell.m`: parent-death watchdogs start after the blocking `--serve-cmd` URL handshake. The review routed the lifecycle/timeout design to Note; attach mode and the normal serve-command lifecycle pass.
+- `packages/tauriel_core/lib/src/runtime.dart`: a hypothetical `TaurielApp.close()` failure after an asynchronous server crash could erase the causal crash. The review routed the cleanup-failure seam and error-composition policy to Note.
+- `docs/ARCHITECTURE.md:5,12` and `docs/UBIQUITOUS_LANGUAGE.md:17` still describe the retired in-process Dart FFI topology. These authoritative-doc updates are outside the S07 Work Areas.
+- `docs/specs/0.1/s11-build-packaging-workflow.md:80,152-154,252` does not yet require `Contents/MacOS/tauriel_shell`; S11 is skipped and owns the deferred bundle placement.

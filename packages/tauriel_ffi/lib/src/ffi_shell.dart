@@ -32,6 +32,8 @@ class FfiShell {
       }
       Error.throwWithStackTrace(error, stackTrace);
     }
+    Object? primaryError;
+    StackTrace? primaryStackTrace;
     try {
       final initialUrl = Uri.parse('http://${AppConfig.loopbackHost}:${server.port}/');
       final outcome = await Future.any<_RuntimeOutcome>([
@@ -50,12 +52,32 @@ class FfiShell {
         await _shell.terminateApp(failure);
         throw failure;
       }
-    } finally {
-      try {
-        await _shell.close();
-      } finally {
-        await server.shutdown();
+    } catch (error, stackTrace) {
+      primaryError = error;
+      primaryStackTrace = stackTrace;
+    }
+    try {
+      await _shell.close();
+    } catch (error, stackTrace) {
+      if (primaryError == null) {
+        primaryError = error;
+        primaryStackTrace = stackTrace;
+      } else {
+        _log.warning('Native shell cleanup failed after runtime failed', error, stackTrace);
       }
+    }
+    try {
+      await server.shutdown();
+    } catch (error, stackTrace) {
+      if (primaryError == null) {
+        primaryError = error;
+        primaryStackTrace = stackTrace;
+      } else {
+        _log.warning('Server cleanup failed after runtime failed', error, stackTrace);
+      }
+    }
+    if (primaryError != null) {
+      Error.throwWithStackTrace(primaryError, primaryStackTrace!);
     }
   }
 }

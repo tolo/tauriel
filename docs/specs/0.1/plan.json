@@ -355,7 +355,7 @@
       ],
       "parallel": true,
       "risk": "high",
-      "status": "spec-ready",
+      "status": "done",
       "fis": "docs/specs/0.1/s07-macos-webview-shell-and-dylibs.md",
       "owner": null,
       "scope": "Implement the macOS native shell per ADR-006: a signed native tauriel_shell helper process owns OS thread 0 and the window over the webview C library, with the Dart process as parent and supervisor. Covers per-architecture signed artifact resolution (dylib + shell), window title/size/navigation, debug inspector behavior, load/launch diagnostics, focus activation, parent-death and window-close termination in both directions. Excludes CLI build bundling and app template concerns.",

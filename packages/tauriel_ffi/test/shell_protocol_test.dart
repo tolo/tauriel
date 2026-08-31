@@ -84,6 +84,20 @@ Future<int> _unusedPort() async {
   return port;
 }
 
+Future<void> _expectPortReleased(int port) async {
+  final deadline = DateTime.now().add(const Duration(seconds: 2));
+  while (true) {
+    try {
+      final rebound = await ServerSocket.bind(InternetAddress.loopbackIPv4, port);
+      await rebound.close();
+      return;
+    } on SocketException {
+      if (DateTime.now().isAfter(deadline)) rethrow;
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+    }
+  }
+}
+
 void main() {
   group('shell protocol waits for server handshake', () {
     test('navigates only after the loopback handler is serving', () async {
@@ -128,28 +142,67 @@ void main() {
       expect(shell.navigatedTo, isNull);
     });
 
-    test('turns an unexpected server-isolate crash into terminate-app', () async {
-      final shell = _FakeShell(holdOpen: true);
+    test(
+      'S06 clean shutdown turns an unexpected server-isolate crash into terminate-app and releases the port',
+      () async {
+        final port = await _unusedPort();
+        final shell = _FakeShell(holdOpen: true);
 
-      await expectLater(
-        Tauriel.run(config: const AppConfig(), setup: _crashingSetup, shell: shell).timeout(const Duration(seconds: 5)),
-        throwsA(isA<ServerIsolateFailure>()),
-      );
+        await expectLater(
+          Tauriel.run(
+            config: AppConfig(port: port),
+            setup: _crashingSetup,
+            shell: shell,
+          ).timeout(const Duration(seconds: 5)),
+          throwsA(isA<ServerIsolateFailure>()),
+        );
 
-      expect(shell.terminationFailure.toString(), contains('server crashed'));
+        expect(shell.terminationFailure.toString(), contains('server crashed'));
+        expect(shell.closed, isTrue);
+        await _expectPortReleased(port);
+      },
+    );
+
+    test('S06 runtime failure remains primary when shell cleanup also fails', () async {
+      final port = await _unusedPort();
+      final shell = _FakeShell(holdOpen: true, closeError: StateError('shell close failed'));
+
+      try {
+        await Tauriel.run(
+          config: AppConfig(port: port),
+          setup: _crashingSetup,
+          shell: shell,
+        ).timeout(const Duration(seconds: 5));
+        fail('Expected the server isolate to fail');
+      } catch (error) {
+        expect(error, isA<ServerIsolateFailure>());
+        expect(error.toString(), contains('server crashed'));
+        expect(error.toString(), isNot(contains('shell close failed')));
+      }
+
       expect(shell.closed, isTrue);
+      await _expectPortReleased(port);
     });
 
-    test('preserves a server failure reported by a blocking native shell', () async {
-      final shell = _FakeShell(exitReason: ShellExit.serverFailure);
+    test(
+      'S06 clean shutdown preserves a server failure reported by a blocking native shell and releases the port',
+      () async {
+        final port = await _unusedPort();
+        final shell = _FakeShell(exitReason: ShellExit.serverFailure);
 
-      await expectLater(
-        Tauriel.run(config: const AppConfig(), setup: _crashingSetup, shell: shell).timeout(const Duration(seconds: 5)),
-        throwsA(isA<ServerIsolateFailure>()),
-      );
+        await expectLater(
+          Tauriel.run(
+            config: AppConfig(port: port),
+            setup: _crashingSetup,
+            shell: shell,
+          ).timeout(const Duration(seconds: 5)),
+          throwsA(isA<ServerIsolateFailure>()),
+        );
 
-      expect(shell.terminationFailure.toString(), contains('server crashed'));
-    });
+        expect(shell.terminationFailure.toString(), contains('server crashed'));
+        await _expectPortReleased(port);
+      },
+    );
   });
 
   group('runtime protocol clean shutdown', () {

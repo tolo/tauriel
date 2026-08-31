@@ -1,11 +1,11 @@
 import 'dart:ffi';
+import 'dart:io';
 
 import 'package:tauriel_ffi/tauriel_ffi.dart';
 import 'package:test/test.dart';
 
 void main() {
-  test('native resolver maps arm64/x86_64 paths and reports missing-file, wrong-architecture, '
-      'Gatekeeper/signature, and unsupported-host-architecture errors', () {
+  test('S03 resolver maps dylib and shell paths for arm64 and x86_64', () {
     final openedPaths = <String>[];
     final resolver = NativeLibraryResolver(
       packageRoot: '/pub-cache/tauriel_ffi',
@@ -19,58 +19,54 @@ void main() {
 
     expect(resolver.libraryPathFor('arm64'), endsWith('native/macos-arm64/libwebview.dylib'));
     expect(resolver.libraryPathFor('x86_64'), endsWith('native/macos-x64/libwebview.dylib'));
+    expect(resolver.shellPathFor('arm64'), endsWith('native/macos-arm64/tauriel_shell'));
+    expect(resolver.shellPathFor('x86_64'), endsWith('native/macos-x64/tauriel_shell'));
+    expect(resolver.resolveShell(), resolver.shellPathFor('arm64'));
     resolver.open();
     expect(openedPaths.single, resolver.libraryPathFor('arm64'));
+  });
 
-    NativeLibraryLoadException loadFailure(
-      String architecture, {
-      bool exists = true,
-      Object error = const FormatException('load failed'),
-    }) {
-      final failing = NativeLibraryResolver(
-        packageRoot: '/pub-cache/tauriel_ffi',
-        hostArchitecture: architecture,
-        fileExists: (_) => exists,
-        openLibrary: (_) => throw error,
-      );
-      try {
-        failing.open();
-        throw StateError('expected NativeLibraryLoadException');
-      } on NativeLibraryLoadException catch (caught) {
-        return caught;
-      }
-    }
+  test('S03 resolver classifies missing, wrong-architecture, Gatekeeper, and unsupported shell failures', () {
+    final missingResolver = NativeLibraryResolver(
+      packageRoot: '/pub-cache/tauriel_ffi',
+      hostArchitecture: 'arm64',
+      fileExists: (_) => false,
+    );
+    expect(
+      missingResolver.resolveShell,
+      throwsA(
+        isA<NativeLibraryLoadException>()
+            .having((error) => error.failureClass, 'failureClass', NativeLibraryFailureClass.missingFile)
+            .having((error) => error.toString(), 'message', allOf(contains('arm64'), contains('tauriel_shell'))),
+      ),
+    );
 
-    final missing = loadFailure('arm64', exists: false);
-    expect(missing.failureClass, NativeLibraryFailureClass.missingFile);
-    expect(missing.toString(), allOf(contains('missing-file'), contains('arm64'), contains('libwebview.dylib')));
-
-    final wrongArchitecture = loadFailure(
-      'arm64',
-      error: ArgumentError('mach-o file, but is an incompatible architecture'),
+    final resolver = NativeLibraryResolver(
+      packageRoot: '/pub-cache/tauriel_ffi',
+      hostArchitecture: 'arm64',
+      fileExists: (_) => true,
+    );
+    final wrongArchitecture = resolver.classifyShellLaunchFailure(
+      path: resolver.shellPathFor('arm64'),
+      cause: ProcessException('tauriel_shell', const [], 'Bad CPU type in executable'),
     );
     expect(wrongArchitecture.failureClass, NativeLibraryFailureClass.wrongArchitecture);
-    expect(wrongArchitecture.toString(), contains('wrong-architecture'));
+    expect(wrongArchitecture.toString(), allOf(contains('wrong-architecture'), contains('tauriel_shell')));
 
-    final rejected = loadFailure(
-      'arm64',
-      error: ArgumentError('code signature invalid; library load disallowed by system policy'),
+    final rejected = resolver.classifyShellLaunchFailure(
+      path: resolver.shellPathFor('arm64'),
+      cause: ProcessException('tauriel_shell', const [], 'Operation not permitted by system policy'),
     );
     expect(rejected.failureClass, NativeLibraryFailureClass.gatekeeperSignature);
-    expect(rejected.toString(), contains('Gatekeeper/signature'));
+    expect(rejected.toString(), allOf(contains('Gatekeeper/signature'), contains('tauriel_shell')));
 
-    var unsupportedOpened = false;
     final unsupported = NativeLibraryResolver(
       packageRoot: '/pub-cache/tauriel_ffi',
       hostArchitecture: 'riscv64',
       fileExists: (_) => true,
-      openLibrary: (_) {
-        unsupportedOpened = true;
-        return DynamicLibrary.process();
-      },
     );
     expect(
-      unsupported.open,
+      unsupported.resolveShell,
       throwsA(
         isA<NativeLibraryLoadException>()
             .having(
@@ -81,6 +77,5 @@ void main() {
             .having((error) => error.toString(), 'message', contains('unsupported-host-architecture')),
       ),
     );
-    expect(unsupportedOpened, isFalse);
   });
 }

@@ -1,0 +1,55 @@
+00:00 +0: loading packages/tauriel_core/test/sse_push_test.dart
+00:00 +0: packages/tauriel_core/test/sse_push_test.dart: S01 named event broadcast every active listener receives the same SSE frame under 100 ms
+00:00 +1: packages/tauriel_core/test/route_slots_test.dart: transport blind route slots uses one ordered cascade with mounted-handler fall-through
+00:00 +2: packages/tauriel_core/test/route_slots_test.dart: transport blind route slots uses one ordered cascade with mounted-handler fall-through
+00:00 +3: packages/tauriel_core/test/route_slots_test.dart: transport blind route slots uses one ordered cascade with mounted-handler fall-through
+00:00 +4: packages/tauriel_core/test/route_slots_test.dart: transport blind route slots uses one ordered cascade with mounted-handler fall-through
+00:00 +5: packages/tauriel_core/test/route_slots_test.dart: transport blind route slots uses one ordered cascade with mounted-handler fall-through
+00:00 +6: packages/tauriel_core/test/route_slots_test.dart: transport blind route slots uses one ordered cascade with mounted-handler fall-through
+00:00 +7: packages/tauriel_core/test/route_slots_test.dart: transport blind route slots uses one ordered cascade with mounted-handler fall-through
+00:00 +8: packages/tauriel_core/test/route_slots_test.dart: transport blind route slots uses one ordered cascade with mounted-handler fall-through
+00:00 +9: packages/tauriel_core/test/route_slots_test.dart: transport blind route slots uses one ordered cascade with mounted-handler fall-through
+00:00 +10: packages/tauriel_core/test/route_slots_test.dart: transport blind route slots uses one ordered cascade with mounted-handler fall-through
+00:00 +11: packages/tauriel_core/test/command_contract_test.dart: command registration S05 accepts valid names and rejects invalid, duplicate, and late registration
+00:00 +12: packages/tauriel_core/test/sse_push_test.dart: S06 streamed events route GET /events streams frames through the event route slot
+00:00 +13: packages/tauriel_core/test/sse_push_test.dart: S06 streamed events route GET /events streams frames through the event route slot
+00:00 +14: packages/tauriel_core/test/security_baseline_test.dart: csrf token mode cookie mode is documented, sets and reuses __csrf, and renders csrfToken
+00:00 +15: packages/tauriel_core/test/security_baseline_test.dart: csrf token mode cookie mode is documented, sets and reuses __csrf, and renders csrfToken
+00:00 +16: packages/tauriel_core/test/security_baseline_test.dart: csrf token mode cookie mode is documented, sets and reuses __csrf, and renders csrfToken
+00:00 +17: packages/tauriel_core/test/security_baseline_test.dart: csrf token mode cookie mode is documented, sets and reuses __csrf, and renders csrfToken
+00:00 +18: packages/tauriel_core/test/security_baseline_test.dart: csrf token mode cookie mode is documented, sets and reuses __csrf, and renders csrfToken
+00:00 +19: packages/tauriel_core/test/security_baseline_test.dart: csrf token mode cookie mode is documented, sets and reuses __csrf, and renders csrfToken
+00:00 +20: packages/tauriel_core/test/security_baseline_test.dart: csrf token mode cookie mode is documented, sets and reuses __csrf, and renders csrfToken
+00:00 +21: packages/tauriel_core/test/security_baseline_test.dart: csrf token mode cookie mode is documented, sets and reuses __csrf, and renders csrfToken
+00:00 +22: packages/tauriel_core/test/security_baseline_test.dart: csrf token mode cookie mode is documented, sets and reuses __csrf, and renders csrfToken
+00:00 +23: packages/tauriel_core/test/security_baseline_test.dart: csrf token mode cookie mode is documented, sets and reuses __csrf, and renders csrfToken
+00:00 +24: packages/tauriel_core/test/security_baseline_test.dart: csrf token mode cookie mode is documented, sets and reuses __csrf, and renders csrfToken
+00:00 +25: packages/tauriel_core/test/security_baseline_test.dart: csrf token mode cookie mode is documented, sets and reuses __csrf, and renders csrfToken
+00:00 +26: packages/tauriel_core/test/security_baseline_test.dart: csrf token mode cookie mode is documented, sets and reuses __csrf, and renders csrfToken
+00:00 +27: packages/tauriel_core/test/security_baseline_test.dart: csrf token mode cookie mode is documented, sets and reuses __csrf, and renders csrfToken
+00:00 +28: packages/tauriel_core/test/security_baseline_test.dart: csrf token mode cookie mode is documented, sets and reuses __csrf, and renders csrfToken
+00:00 +29: packages/tauriel_core/test/security_baseline_test.dart: csrf token mode cookie mode is documented, sets and reuses __csrf, and renders csrfToken
+00:00 +30: packages/tauriel_core/test/security_baseline_test.dart: csrf token mode cookie mode is documented, sets and reuses __csrf, and renders csrfToken
+00:00 +31: packages/tauriel_core/test/security_baseline_test.dart: csrf token mode cookie mode is documented, sets and reuses __csrf, and renders csrfToken
+00:00 +32: packages/tauriel_core/test/page_rendering_test.dart: Trellis pages and fragments S01 registered page route renders full HTML
+00:00 +33: packages/tauriel_core/test/runtime_lifecycle_test.dart: AppConfig lifecycle validation successful auto-assignment serves on loopback
+00:00 +34: packages/tauriel_core/test/runtime_lifecycle_test.dart: AppConfig lifecycle validation successful auto-assignment serves on loopback
+00:00 +35: packages/tauriel_core/test/runtime_lifecycle_test.dart: AppConfig lifecycle validation successful auto-assignment serves on loopback
+00:00 +36: packages/tauriel_core/test/runtime_lifecycle_test.dart: AppConfig lifecycle validation successful auto-assignment serves on loopback
+00:00 +37: packages/tauriel_core/test/runtime_lifecycle_test.dart: AppConfig lifecycle validation successful auto-assignment serves on loopback
+00:00 +38: packages/tauriel_core/test/security_baseline_test.dart: csrf protects mutating methods before handlers and composes baseline and guest mounts
+00:00 +39: packages/tauriel_core/test/page_rendering_test.dart: Trellis pages and fragments S03 command handler can return a rendered fragment
+00:00 +40: packages/tauriel_core/test/page_rendering_test.dart: Trellis pages and fragments S03 command handler can return a rendered fragment
+00:00 +41: packages/tauriel_core/test/page_rendering_test.dart: Trellis pages and fragments S03 command handler can return a rendered fragment
+00:00 +42: packages/tauriel_core/test/runtime_lifecycle_test.dart: server isolate bootstrap installs the debug asset resolver for public server-isolate startup
+00:00 +43: packages/tauriel_core/test/runtime_lifecycle_test.dart: server isolate bootstrap installs the debug asset resolver for public server-isolate startup
+00:00 +44: packages/tauriel_core/test/page_rendering_test.dart: Trellis pages and fragments S04 runtime mode selects development and production filesystem loaders
+00:00 +45: packages/tauriel_core/test/runtime_lifecycle_test.dart: server isolate bootstrap constructs captured setup state in the named server isolate
+00:00 +46: packages/tauriel_core/test/page_rendering_test.dart: Trellis pages and fragments S05 page routing preserves sibling route namespaces
+00:00 +47: packages/tauriel_core/test/runtime_lifecycle_test.dart: server isolate bootstrap always reports the detailed setup failure before startup completes
+00:00 +48: packages/tauriel_core/test/page_rendering_test.dart: Trellis pages and fragments S05 render errors are detailed in debug and safe in production
+00:00 +49: packages/tauriel_core/test/runtime_lifecycle_test.dart: server isolate bootstrap bounds the generic fallback when an isolate exits without startup status
+00:00 +50: packages/tauriel_core/test/runtime_lifecycle_test.dart: server isolate bootstrap reports fixed-port bind failures before startup completes
+00:00 +51: packages/tauriel_core/test/runtime_lifecycle_test.dart: runtime clean shutdown closes EventBus resources idempotently
+00:00 +52: packages/tauriel_core/test/runtime_lifecycle_test.dart: runtime clean shutdown is idempotent and releases the server port
+00:00 +53: All tests passed!

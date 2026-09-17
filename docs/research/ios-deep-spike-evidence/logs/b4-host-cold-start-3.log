@@ -1,0 +1,55 @@
+Launched application with se.leafnode.tauriel.stageb bundle identifier.
+Waiting for the application to terminate…
+B4_PROCESS_START run=2F2979DC-E588-48EA-98AC-8CF19203E177 monotonic=4972.767584291667
+B4_DID_FINISH run=2F2979DC-E588-48EA-98AC-8CF19203E177 deltaMs=0
+2026-07-11 11:21:04.275 StageBProbe[829:43635] B4_PROCESS_START run=2F2979DC-E588-48EA-98AC-8CF19203E177 monotonic=4972.767584291667
+2026-07-11 11:21:04.275 StageBProbe[829:43635] B4_DID_FINISH run=2F2979DC-E588-48EA-98AC-8CF19203E177 deltaMs=0
+B_HOST_READY run=2F2979DC-E588-48EA-98AC-8CF19203E177 mode=scheme main=true
+B3_LIFECYCLE willEnterForeground run=2F2979DC-E588-48EA-98AC-8CF19203E177 mode=scheme
+2026-07-11 11:21:04.332 StageBProbe[829:43635] B_HOST_READY run=2F2979DC-E588-48EA-98AC-8CF19203E177 mode=scheme main=true
+2026-07-11 11:21:04.332 StageBProbe[829:43635] B3_LIFECYCLE willEnterForeground run=2F2979DC-E588-48EA-98AC-8CF19203E177 mode=scheme
+B1_ENGINE_READY aot=true entropyCallback=platform linkedSnapshot=true workerMain=false
+B1_ENGINE_READY aot=true entropyCallback=platform linkedSnapshot=true workerMain=false
+2026-07-11 11:21:04.342 StageBProbe[829:43658] B1_ENGINE_READY aot=true entropyCallback=platform linkedSnapshot=true workerMain=false
+B1_ENTROPY VALIDATED value=1986231991 workerMain=false
+B1_ENTROPY VALIDATED value=1986231991 workerMain=false
+2026-07-11 11:21:04.343 StageBProbe[829:43658] B1_ENTROPY VALIDATED value=1986231991 workerMain=false
+2026-07-11 11:21:04.345 StageBProbe[829:43658] B1_HANDLER_READY cached=true workerMain=false
+B1_HANDLER_READY cached=true workerMain=false
+B1_HANDLER_READY cached=true workerMain=false
+B1_THREAD_OWNERSHIP ownsIsolate=true workerMain=false
+B1_THREAD_OWNERSHIP ownsIsolate=true workerMain=false
+2026-07-11 11:21:04.345 StageBProbe[829:43658] B1_THREAD_OWNERSHIP ownsIsolate=true workerMain=false
+2026-07-11 11:21:04.345 StageBProbe[829:43658] B3_DART_LIFECYCLE state=2 seq=0 monotonicMs=0 workerMain=false
+B3_DART_LIFECYCLE state=2 seq=0 monotonicMs=0 workerMain=false
+B3_DART_LIFECYCLE state=2 seq=0 monotonicMs=0 workerMain=false
+B4_DART_READY run=2F2979DC-E588-48EA-98AC-8CF19203E177 deltaMs=76 aot=true entropy=true
+2026-07-11 11:21:04.352 StageBProbe[829:43635] B4_DART_READY run=2F2979DC-E588-48EA-98AC-8CF19203E177 deltaMs=76 aot=true entropy=true
+2026-07-11 11:21:04.410 StageBProbe[829:43635] B2_SCHEME_START id=1 method=GET path=/
+B2_SCHEME_START id=1 method=GET path=/
+2026-07-11 11:21:04.411 StageBProbe[829:43635] B2_SCHEME_RESPONSE id=1 status=200 mime=text/html; charset=utf-8
+2026-07-11 11:21:04.411 StageBProbe[829:43635] B2_SCHEME_CHUNK id=1 bytes=383 beforeDidFinish=true
+2026-07-11 11:21:04.411 StageBProbe[829:43635] B2_SCHEME_FINISH id=1
+B2_SCHEME_RESPONSE id=1 status=200 mime=text/html; charset=utf-8
+B2_SCHEME_CHUNK id=1 bytes=383 beforeDidFinish=true
+B2_SCHEME_FINISH id=1
+2026-07-11 11:21:04.413 StageBProbe[829:43635] B2_SCHEME_START id=2 method=GET path=/assets/htmax.min.js
+B2_SCHEME_START id=2 method=GET path=/assets/htmax.min.js
+B2_SCHEME_START id=3 method=GET path=/stage-b.js
+2026-07-11 11:21:04.413 StageBProbe[829:43635] B2_SCHEME_START id=3 method=GET path=/stage-b.js
+2026-07-11 11:21:04.413 StageBProbe[829:43635] B2_SCHEME_RESPONSE id=3 status=200 mime=text/javascript; charset=utf-8
+2026-07-11 11:21:04.413 StageBProbe[829:43635] B2_SCHEME_CHUNK id=3 bytes=439 beforeDidFinish=true
+2026-07-11 11:21:04.413 StageBProbe[829:43635] B2_SCHEME_FINISH id=3
+B2_SCHEME_RESPONSE id=3 status=200 mime=text/javascript; charset=utf-8
+B2_SCHEME_CHUNK id=3 bytes=439 beforeDidFinish=true
+B2_SCHEME_FINISH id=3
+B2_SCHEME_RESPONSE id=2 status=200 mime=text/javascript; charset=utf-8
+B2_SCHEME_CHUNK id=2 bytes=60174 beforeDidFinish=true
+B2_SCHEME_FINISH id=2
+2026-07-11 11:21:04.414 StageBProbe[829:43635] B2_SCHEME_RESPONSE id=2 status=200 mime=text/javascript; charset=utf-8
+2026-07-11 11:21:04.414 StageBProbe[829:43635] B2_SCHEME_CHUNK id=2 bytes=60174 beforeDidFinish=true
+2026-07-11 11:21:04.414 StageBProbe[829:43635] B2_SCHEME_FINISH id=2
+B_JS_EVENT mode=scheme event=page-rendered generation=0
+2026-07-11 11:21:04.418 StageBProbe[829:43635] B_JS_EVENT mode=scheme event=page-rendered generation=0
+2026-07-11 11:21:04.418 StageBProbe[829:43635] B4_PAGE_RENDERED run=2F2979DC-E588-48EA-98AC-8CF19203E177 deltaMs=142 mode=scheme generation=0
+B4_HOST_LAUNCH_TO_PAGE_MS=559

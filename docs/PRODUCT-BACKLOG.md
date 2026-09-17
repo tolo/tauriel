@@ -26,7 +26,7 @@
 <!-- Explicitly excluded (from PRD v0.2+). Prevents scope creep. -->
 
 - macOS menu bar / system tray (REQ-004, v0.2); Windows (WebView2) and Linux (webkit2gtk) shells
-- iOS shell delivery (v0.2, gated on the iOS feasibility spike); Android
+- iOS shell delivery (v0.2 commitment; deep spike `VALIDATED` 2026-07-11, see `docs/specs/0.2/ios-deep-spike.md`); Android
 - Flutter shell fallback, plugin system, multi-window, WebSocket channel
 - Auto-updater, custom protocol handler (REQ-005, v0.2), compile-time asset embedding
 - Path configuration + bridge components (v0.2 conventions), automated code signing / notarization

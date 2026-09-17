@@ -1,6 +1,14 @@
 # Temp files
 .agent_temp/
 
+# Review reports: process output, always date-stamped. The date anchor is what
+# separates them from canonical specs, which may also be named "*review*".
+*-review*-[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]*.md
+
+# Local-only spike evidence (raw device consoles, build consoles); digests are
+# sealed in the committed manifests beside it.
+docs/research/ios-deep-spike-evidence/local/
+
 # AndThen per-developer local state (never committed)
 docs/STATE.local.md
 

@@ -6,7 +6,7 @@
 
 ## Context
 
-The macOS shell needs a native webview layer available at dev time (`tauriel run`) and inside the built `.app`. Re-scoped for the 2026-06 reboot: (a) macOS webview layer choice (webview C lib vs `package:objective_c` WKWebView bindings vs a Swift host), (b) build/distribution strategy. Constraints: **no experimental Dart toolchain dependencies in v0.1** (user-confirmed — excludes `native_toolchain_c`/build hooks); end users need zero build tools; iOS (v0.2, spike-gated) uses a thin Swift host regardless. Weighted criteria as in ADR-001.
+The macOS shell needs a native webview layer available at dev time (`tauriel run`) and inside the built `.app`. Re-scoped for the 2026-06 reboot: (a) macOS webview layer choice (webview C lib vs `package:objective_c` WKWebView bindings vs a Swift host), (b) build/distribution strategy. Constraints: **no experimental Dart toolchain dependencies in v0.1** (user-confirmed — excludes `native_toolchain_c`/build hooks); end users need zero build tools; iOS (v0.2; deep spike `VALIDATED` 2026-07-11) uses a thin Swift host regardless. Weighted criteria as in ADR-001.
 
 ## Decision
 

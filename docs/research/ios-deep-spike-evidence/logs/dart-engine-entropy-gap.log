@@ -1,0 +1,5 @@
+A1_SWIFT_HOST thread0=true
+A1_ENGINE_RESULT route=dart_engine_static dartValue=ERROR_ENTROPY Unsupported operation: No source of cryptographically secure random numbers available. dartOnMain=false
+A1_ENGINE_VERDICT REFUTED
+dev.tauriel.spike.entropy: 7525
+simctl_exit=0

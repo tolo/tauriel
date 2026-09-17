@@ -1,0 +1,53 @@
+{
+  "info" : {
+    "arguments" : [
+      "devicectl",
+      "device",
+      "info",
+      "apps",
+      "--device",
+      "B51125EE-94FA-506B-8647-84F7F31832F3",
+      "--bundle-id",
+      "se.leafnode.lab.TaurielTest",
+      "--include-container-paths",
+      "--json-output",
+      ".agent_temp/ios-deep-spike/device-apps-probe.json"
+    ],
+    "commandType" : "devicectl.device.info.apps",
+    "environment" : {
+      "TERM" : "dumb"
+    },
+    "jsonVersion" : 5,
+    "outcome" : "success",
+    "version" : "642.0.1"
+  },
+  "result" : {
+    "apps" : [
+      {
+        "appClip" : false,
+        "builtByDeveloper" : true,
+        "bundleContainerPath" : "/private/var/containers/Bundle/Application/D5696CEB-FF56-4760-A758-055199E68287",
+        "bundleIdentifier" : "se.leafnode.lab.TaurielTest",
+        "bundleVersion" : "1",
+        "containerAccessible" : true,
+        "dataContainerPath" : "/private/var/mobile/Containers/Data/Application/294C3CA7-8E73-4F9D-8EA1-D4B14FBB9BA5",
+        "defaultApp" : false,
+        "groupContainerPaths" : {
+
+        },
+        "hidden" : false,
+        "internalApp" : false,
+        "name" : "TaurielTest",
+        "removable" : true,
+        "url" : "file:///private/var/containers/Bundle/Application/D5696CEB-FF56-4760-A758-055199E68287/TaurielTest.app/",
+        "version" : "1.0"
+      }
+    ],
+    "defaultAppsIncluded" : false,
+    "deviceIdentifier" : "B51125EE-94FA-506B-8647-84F7F31832F3",
+    "hiddenAppsIncluded" : false,
+    "internalAppsIncluded" : false,
+    "matchingBundleIdentifier" : "se.leafnode.lab.TaurielTest",
+    "removableAppsIncluded" : true
+  }
+}

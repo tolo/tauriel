@@ -1,0 +1,61 @@
+== final retained device app ==
+.agent_temp/ios-deep-spike/artifacts/entropy_api/FinalDerivedData/Build/Products/Release-iphoneos/StageBProbe.app: valid on disk
+.agent_temp/ios-deep-spike/artifacts/entropy_api/FinalDerivedData/Build/Products/Release-iphoneos/StageBProbe.app: satisfies its Designated Requirement
+Executable=/Users/tobias/Repos/Libs/tauriel/tauriel-sdk/.agent_temp/ios-deep-spike/artifacts/entropy_api/FinalDerivedData/Build/Products/Release-iphoneos/StageBProbe.app/StageBProbe
+Identifier=se.leafnode.tauriel.stageb
+Format=app bundle with Mach-O thin (arm64)
+CodeDirectory v=20400 size=56190 flags=0x0(none) hashes=1745+7 location=embedded
+VersionPlatform=2
+VersionMin=983040
+VersionSDK=1769472
+Hash type=sha256 size=32
+CandidateCDHash sha256=f16ad5784e28d87974d4f8857b51f0328c5f7813
+CandidateCDHashFull sha256=f16ad5784e28d87974d4f8857b51f0328c5f7813b485bf05673c105af52535dc
+Hash choices=sha256
+CMSDigest=f16ad5784e28d87974d4f8857b51f0328c5f7813b485bf05673c105af52535dc
+CMSDigestType=2
+Executable Segment base=0
+Executable Segment limit=4947968
+Executable Segment flags=0x11
+Page size=4096
+CDHash=f16ad5784e28d87974d4f8857b51f0328c5f7813
+Signature size=4784
+Authority=Apple Development: Tobias Lofstrand (TYCDYLTF4J)
+Authority=Apple Worldwide Developer Relations Certification Authority
+Authority=Apple Root CA
+Signed Time=11 Jul 2026 at 11:57:50
+Info.plist entries=26
+TeamIdentifier=94MKPE75NK
+Sealed Resources version=2 rules=10 files=2
+Internal requirements count=1 size=192
+Executable=/Users/tobias/Repos/Libs/tauriel/tauriel-sdk/.agent_temp/ios-deep-spike/artifacts/entropy_api/FinalDerivedData/Build/Products/Release-iphoneos/StageBProbe.app/StageBProbe
+warning: Specifying ':' in the path is deprecated and will not work in a future release
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "https://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0"><dict><key>application-identifier</key><string>94MKPE75NK.se.leafnode.tauriel.stageb</string><key>com.apple.developer.team-identifier</key><string>94MKPE75NK</string><key>get-task-allow</key><true/></dict></plist>
+.agent_temp/ios-deep-spike/artifacts/entropy_api/FinalDerivedData/Build/Products/Release-iphoneos/StageBProbe.app/StageBProbe: Mach-O 64-bit executable arm64
+segment=__PAGEZERO maxprot=0x00000000 initprot=0x00000000
+segment=__TEXT maxprot=0x00000005 initprot=0x00000005
+segment=__DATA_CONST maxprot=0x00000003 initprot=0x00000003
+segment=__DATA maxprot=0x00000003 initprot=0x00000003
+segment=__LINKEDIT maxprot=0x00000001 initprot=0x00000001
+_SecRandomCopyBytes
+0000000100004334 T _StageBReady
+000000010000415c T _StageBReport
+000000010036dcc0 S _kDartSnapshotData
+000000010000d440 T _kDartSnapshotText
+final_entropy_binary_bytes=7220080
+7140	.agent_temp/ios-deep-spike/artifacts/entropy_api/FinalDerivedData/Build/Products/Release-iphoneos/StageBProbe.app
+baseline_binary_bytes=7215888
+== clean sdk ==
+bfacaf1d6fd91fb6f395e0ddc8a8ee60dc9f3fb1
+?? third_party/binaryen/.DS_Store
+/Users/tobias/develop/dart-sdk/sdk/runtime/engine/include/dart_engine.h: OK
+/Users/tobias/develop/dart-sdk/sdk/runtime/engine/dart_engine_impl.cc: OK
+/Users/tobias/develop/dart-sdk/sdk/runtime/engine/engine.h: OK
+/Users/tobias/develop/dart-sdk/sdk/runtime/engine/engine.cc: OK
+sdk_patch_check=PASS
+== baseline seals ==
+stage_a_artifacts=PASS
+stage_b_inputs=PASS
+stage_b_evidence=PASS
+== retained consumer boundary ==
+private_api_scan=PASS

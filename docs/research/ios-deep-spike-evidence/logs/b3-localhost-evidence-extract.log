@@ -1,0 +1,35 @@
+B3_LIFECYCLE willEnterForeground run=1BDDD2AE-393F-4FD8-8F2F-0DF264A91CEE mode=localhost
+2026-07-11 11:02:37.065 StageBProbe[785:35135] B3_LIFECYCLE willEnterForeground run=1BDDD2AE-393F-4FD8-8F2F-0DF264A91CEE mode=localhost
+2026-07-11 11:02:37.079 StageBProbe[785:35188] B3_LOCALHOST_BOUND port=49357 generation=1 workerMain=false
+B3_LOCALHOST_BOUND port=49357 generation=1 workerMain=false
+B3_LOCALHOST_LOAD port=49357 generation=1
+2026-07-11 11:02:37.086 StageBProbe[785:35135] B3_LOCALHOST_LOAD port=49357 generation=1
+2026-07-11 11:02:37.243 StageBProbe[785:35135] B3_LIFECYCLE didBecomeActive run=1BDDD2AE-393F-4FD8-8F2F-0DF264A91CEE mode=localhost dartReady=true
+B3_LIFECYCLE didBecomeActive run=1BDDD2AE-393F-4FD8-8F2F-0DF264A91CEE mode=localhost dartReady=true
+2026-07-11 11:02:37.274 StageBProbe[785:35135] B4_PAGE_RENDERED run=1BDDD2AE-393F-4FD8-8F2F-0DF264A91CEE deltaMs=269 mode=localhost generation=1
+B4_PAGE_RENDERED run=1BDDD2AE-393F-4FD8-8F2F-0DF264A91CEE deltaMs=269 mode=localhost generation=1
+2026-07-11 11:02:37.275 StageBProbe[785:35135] B_JS_EVENT mode=localhost event=sse-connected-0 generation=1
+B_JS_EVENT mode=localhost event=sse-connected-0 generation=1
+B3_LIFECYCLE willResignActive run=1BDDD2AE-393F-4FD8-8F2F-0DF264A91CEE mode=localhost
+2026-07-11 11:06:17.207 StageBProbe[785:35135] B3_LIFECYCLE willResignActive run=1BDDD2AE-393F-4FD8-8F2F-0DF264A91CEE mode=localhost
+B3_LOCALHOST_CLOSED port=49357 workerMain=false
+2026-07-11 11:06:17.215 StageBProbe[785:35188] B3_LOCALHOST_CLOSED port=49357 workerMain=false
+B3_LIFECYCLE didEnterBackground run=1BDDD2AE-393F-4FD8-8F2F-0DF264A91CEE mode=localhost
+2026-07-11 11:06:17.922 StageBProbe[785:35135] B3_LIFECYCLE didEnterBackground run=1BDDD2AE-393F-4FD8-8F2F-0DF264A91CEE mode=localhost
+2026-07-11 11:06:29.488 StageBProbe[785:35135] B3_LIFECYCLE willEnterForeground run=1BDDD2AE-393F-4FD8-8F2F-0DF264A91CEE mode=localhost
+B3_LOCALHOST_BOUND port=49363 generation=2 workerMain=false
+2026-07-11 11:06:29.488 StageBProbe[785:35188] B3_LOCALHOST_BOUND port=49363 generation=2 workerMain=false
+2026-07-11 11:06:29.536 StageBProbe[785:35135] B3_LOCALHOST_LOAD port=49363 generation=2
+B3_LOCALHOST_LOAD port=49363 generation=2
+B4_PAGE_RENDERED run=1BDDD2AE-393F-4FD8-8F2F-0DF264A91CEE deltaMs=232682 mode=localhost generation=2
+2026-07-11 11:06:29.687 StageBProbe[785:35135] B4_PAGE_RENDERED run=1BDDD2AE-393F-4FD8-8F2F-0DF264A91CEE deltaMs=232682 mode=localhost generation=2
+B_JS_EVENT mode=localhost event=sse-connected-0 generation=2
+2026-07-11 11:06:29.687 StageBProbe[785:35135] B_JS_EVENT mode=localhost event=sse-connected-0 generation=2
+2026-07-11 11:06:29.717 StageBProbe[785:35135] B3_LIFECYCLE didBecomeActive run=1BDDD2AE-393F-4FD8-8F2F-0DF264A91CEE mode=localhost dartReady=true
+B3_DART_HEARTBEAT seq=900 monotonicMs=224997 workerMain=false
+2026-07-11 11:06:22.077 StageBProbe[785:35188] B3_DART_HEARTBEAT seq=900 monotonicMs=224997 workerMain=false
+B3_DART_HEARTBEAT seq=901 monotonicMs=232408 workerMain=false
+2026-07-11 11:06:29.488 StageBProbe[785:35188] B3_DART_HEARTBEAT seq=901 monotonicMs=232408 workerMain=false
+2026-07-11 11:06:29.578 StageBProbe[785:35188] B3_DART_HEARTBEAT seq=902 monotonicMs=232498 workerMain=false
+B3_DART_HEARTBEAT seq=902 monotonicMs=232498 workerMain=false
+B3_LOCALHOST_RECONNECT VALIDATED generation=2

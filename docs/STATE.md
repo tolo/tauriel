@@ -1,6 +1,6 @@
 # Project State
 
-Last Updated: 2026-07-31
+Last Updated: 2026-09-02
 
 ## Current Phase
 
@@ -17,6 +17,7 @@ Status: At Risk
 
 ## Recently Completed
 
+- **iOS deep spike planning reconciliation** (2026-09-02): spike spec, ROADMAP, ADR-004, and DECISIONS now state the `VALIDATED` result; carry-forward acceptance criteria recorded in the spike spec; evidence bundle retained at `docs/research/ios-deep-spike-evidence/`. Review: `docs/specs/0.2/ios-deep-spike-mixed-review-codex-2026-08-06.md`.
 - **S07 – macOS webview shell and dylibs** (2026-07-31): Added signed per-architecture native shell artifacts, process supervision, real window/kill smokes, and retired Dart-side webview FFI.
 - **ADR-006 – Shell process composition** (2026-07-31): Ratified Option 1 – the Dart process stays parent and spawns a signed native `tauriel_shell` child owning OS thread 0.
 - Previous: iOS deep spike, S12, S08, S06, S05.

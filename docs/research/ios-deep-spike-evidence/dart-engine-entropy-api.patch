@@ -1,0 +1,121 @@
+diff --git a/runtime/engine/dart_engine_impl.cc b/runtime/engine/dart_engine_impl.cc
+index 9b131c47864..26a1e103f6b 100644
+--- a/runtime/engine/dart_engine_impl.cc
++++ b/runtime/engine/dart_engine_impl.cc
+@@ -17,6 +17,12 @@ DART_EXPORT bool DartEngine_Init(char** error) {
+   return Engine::instance()->Initialize(error);
+ }
+ 
++DART_EXPORT bool DartEngine_InitWithEntropySource(
++    Dart_EntropySource entropy_source,
++    char** error) {
++  return Engine::instance()->Initialize(entropy_source, error);
++}
++
+ DART_EXPORT void DartEngine_Shutdown() {
+   Engine::instance()->Shutdown();
+ }
+diff --git a/runtime/engine/engine.cc b/runtime/engine/engine.cc
+index 4594b06569f..ae922752e98 100644
+--- a/runtime/engine/engine.cc
++++ b/runtime/engine/engine.cc
+@@ -88,22 +88,34 @@ DartEngine_SnapshotData Engine::AotFromFile(const char* path, char** error) {
+ }
+ 
+ namespace {
+-Dart_InitializeParams CreateInitializeParams() {
++Dart_InitializeParams CreateInitializeParams(
++    Dart_EntropySource entropy_source) {
+   Dart_InitializeParams params;
+   memset(&params, 0, sizeof(params));
+   params.version = DART_INITIALIZE_PARAMS_CURRENT_VERSION;
+   params.shutdown_isolate = nullptr;
+   params.create_group = nullptr;
++  params.entropy_source = entropy_source;
+   return params;
+ }
+ }  // namespace
+ 
+ bool Engine::Initialize(char** error) {
+-  if (initialized_) {
+-    return true;
+-  }
++  return Initialize(nullptr, error);
++}
++
++bool Engine::Initialize(Dart_EntropySource entropy_source, char** error) {
+   MutexLocker ml(&engine_lifecycle_);
+ 
++  if (first_isolate_started_ && entropy_source != nullptr &&
++      entropy_source != entropy_source_) {
++    *error = Utils::StrDup(
++        "Entropy source must be configured before the first isolate starts");
++    return false;
++  }
++  if (entropy_source != nullptr) {
++    entropy_source_ = entropy_source;
++  }
+   if (initialized_) {
+     return true;
+   }
+@@ -145,7 +157,8 @@ Dart_Isolate Engine::StartIsolate(DartEngine_SnapshotData snapshot,
+     // here.
+     MutexLocker ml(&engine_lifecycle_);
+     if (!first_isolate_started_) {
+-      Dart_InitializeParams initialize_params = CreateInitializeParams();
++      Dart_InitializeParams initialize_params =
++          CreateInitializeParams(entropy_source_);
+       *error = Dart_Initialize(&initialize_params);
+       if (*error != nullptr) {
+         return nullptr;
+diff --git a/runtime/engine/engine.h b/runtime/engine/engine.h
+index c6cb92ffcc1..a94332e1eed 100644
+--- a/runtime/engine/engine.h
++++ b/runtime/engine/engine.h
+@@ -78,6 +78,7 @@ class Engine {
+   // in case of AOT snapshots we don't have vm snapshot data and vm snapshot
+   // instuructions before the user makes the first call to StartIsolate.
+   bool Initialize(char** error);
++  bool Initialize(Dart_EntropySource entropy_source, char** error);
+ 
+   // Shuts down the engine.
+   //
+@@ -117,6 +118,9 @@ class Engine {
+   // user starts the first isolate.
+   bool first_isolate_started_ = false;
+ 
++  // Embedder-provided platform entropy, installed during Dart_Initialize.
++  Dart_EntropySource entropy_source_ = nullptr;
++
+   // Snapshots, whose buffers are owned by the engine.
+   // and are freed on Shutdown.
+   std::vector<DartEngine_SnapshotData> owned_snapshots_;
+diff --git a/runtime/engine/include/dart_engine.h b/runtime/engine/include/dart_engine.h
+index 6c1e2c1cbb1..54882a54881 100644
+--- a/runtime/engine/include/dart_engine.h
++++ b/runtime/engine/include/dart_engine.h
+@@ -17,6 +17,24 @@
+  */
+ DART_EXPORT bool DartEngine_Init(char** error);
+ 
++/**
++ * Initializes the Dart engine with an embedder-provided entropy source.
++ *
++ * The callback is passed to Dart_Initialize before the first isolate starts.
++ * It must remain valid for the lifetime of the engine. Calling this after the
++ * first isolate starts fails unless the same callback is already configured.
++ *
++ * \param entropy_source Cryptographically secure platform entropy callback.
++ * \param[out] error Set to NULL if initialization was successful.
++ *    Otherwise is set to a description of error which occurred during
++ *    initialization. The caller is responsible for freeing the error string.
++ *
++ * \return true if initialization is successful and false otherwise.
++ */
++DART_EXPORT bool DartEngine_InitWithEntropySource(
++    Dart_EntropySource entropy_source,
++    char** error);
++
+ /**
+  * Shuts down the Dart engine.
+  *

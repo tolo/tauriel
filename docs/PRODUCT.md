@@ -33,7 +33,7 @@ Tauriel lets a Dart developer build a cross-platform desktop app from a pure-Dar
 
 - macOS menu bar / system tray (deferred to v0.2 — ObjC shim)
 - Windows (WebView2) and Linux (webkit2gtk) shells (v0.2+)
-- iOS shell delivery (v0.2, gated on the iOS feasibility spike – v0.1 ships an iOS-proofed architecture only); Android
+- iOS shell delivery (v0.2 commitment; deep spike `VALIDATED` 2026-07-11, see `docs/specs/0.2/ios-deep-spike.md` – v0.1 ships an iOS-proofed architecture only); Android
 - Flutter shell fallback, plugin system, multi-window
 - WebSocket bidirectional channel, auto-updater, custom protocol handler
 - Compile-time asset embedding

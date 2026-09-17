@@ -1,0 +1,55 @@
+B3_LIFECYCLE willEnterForeground run=577EDC27-908B-445C-8F8D-043778E65FEE mode=scheme
+2026-07-11 10:35:06.844 StageBProbe[771:24739] B3_LIFECYCLE willEnterForeground run=577EDC27-908B-445C-8F8D-043778E65FEE mode=scheme
+B1_ENGINE_READY aot=true entropyCallback=platform linkedSnapshot=true workerMain=false
+2026-07-11 10:35:06.849 StageBProbe[771:24798] B1_ENGINE_READY aot=true entropyCallback=platform linkedSnapshot=true workerMain=false
+B1_ENTROPY VALIDATED value=4196436606 workerMain=false
+2026-07-11 10:35:06.850 StageBProbe[771:24798] B1_ENTROPY VALIDATED value=4196436606 workerMain=false
+2026-07-11 10:35:06.850 StageBProbe[771:24798] B1_HANDLER_READY cached=true workerMain=false
+2026-07-11 10:35:06.850 StageBProbe[771:24798] B1_THREAD_OWNERSHIP ownsIsolate=true workerMain=false
+B1_HANDLER_READY cached=true workerMain=false
+B1_THREAD_OWNERSHIP ownsIsolate=true workerMain=false
+2026-07-11 10:35:06.858 StageBProbe[771:24739] B4_DART_READY run=577EDC27-908B-445C-8F8D-043778E65FEE deltaMs=82 aot=true entropy=true
+B4_DART_READY run=577EDC27-908B-445C-8F8D-043778E65FEE deltaMs=82 aot=true entropy=true
+2026-07-11 10:35:07.000 StageBProbe[771:24739] B3_LIFECYCLE didBecomeActive run=577EDC27-908B-445C-8F8D-043778E65FEE mode=scheme dartReady=true
+B3_LIFECYCLE didBecomeActive run=577EDC27-908B-445C-8F8D-043778E65FEE mode=scheme dartReady=true
+B4_PAGE_RENDERED run=577EDC27-908B-445C-8F8D-043778E65FEE deltaMs=316 mode=scheme generation=0
+2026-07-11 10:35:07.092 StageBProbe[771:24739] B4_PAGE_RENDERED run=577EDC27-908B-445C-8F8D-043778E65FEE deltaMs=316 mode=scheme generation=0
+B2_VERDICT VALIDATED page=true sse=true namedEvent=true reconnect=true
+2026-07-11 10:35:08.239 StageBProbe[771:24739] B2_VERDICT VALIDATED page=true sse=true namedEvent=true reconnect=true
+B3_LIFECYCLE willResignActive run=577EDC27-908B-445C-8F8D-043778E65FEE mode=scheme
+2026-07-11 11:01:30.921 StageBProbe[771:24739] B3_LIFECYCLE willResignActive run=577EDC27-908B-445C-8F8D-043778E65FEE mode=scheme
+2026-07-11 11:01:33.010 StageBProbe[771:24739] B3_LIFECYCLE didEnterBackground run=577EDC27-908B-445C-8F8D-043778E65FEE mode=scheme
+B3_LIFECYCLE didEnterBackground run=577EDC27-908B-445C-8F8D-043778E65FEE mode=scheme
+B3_DART_HEARTBEAT seq=6345 monotonicMs=1586254 workerMain=false
+2026-07-11 11:01:33.094 StageBProbe[771:24798] B3_DART_HEARTBEAT seq=6345 monotonicMs=1586254 workerMain=false
+B3_SCHEME_STOP id=5 path=/events didFinish=false appState=2
+2026-07-11 11:01:33.173 StageBProbe[771:24739] B3_SCHEME_STOP id=5 path=/events didFinish=false appState=2
+B3_SCHEME_DART_CANCELLED id=5 lifecycle=true workerMain=false
+2026-07-11 11:01:33.173 StageBProbe[771:24798] B3_SCHEME_DART_CANCELLED id=5 lifecycle=true workerMain=false
+B3_DART_HEARTBEAT seq=6346 monotonicMs=1586502 workerMain=false
+2026-07-11 11:01:33.342 StageBProbe[771:24798] B3_DART_HEARTBEAT seq=6346 monotonicMs=1586502 workerMain=false
+B3_DART_HEARTBEAT seq=6347 monotonicMs=1586752 workerMain=false
+2026-07-11 11:01:33.591 StageBProbe[771:24798] B3_DART_HEARTBEAT seq=6347 monotonicMs=1586752 workerMain=false
+B3_DART_HEARTBEAT seq=6348 monotonicMs=1587002 workerMain=false
+2026-07-11 11:01:33.842 StageBProbe[771:24798] B3_DART_HEARTBEAT seq=6348 monotonicMs=1587002 workerMain=false
+B3_DART_HEARTBEAT seq=6349 monotonicMs=1587252 workerMain=false
+2026-07-11 11:01:34.091 StageBProbe[771:24798] B3_DART_HEARTBEAT seq=6349 monotonicMs=1587252 workerMain=false
+B3_DART_HEARTBEAT seq=6350 monotonicMs=1587502 workerMain=false
+2026-07-11 11:01:34.342 StageBProbe[771:24798] B3_DART_HEARTBEAT seq=6350 monotonicMs=1587502 workerMain=false
+2026-07-11 11:01:51.189 StageBProbe[771:24739] B3_LIFECYCLE willEnterForeground run=577EDC27-908B-445C-8F8D-043778E65FEE mode=scheme
+B3_DART_HEARTBEAT seq=6351 monotonicMs=1604350 workerMain=false
+2026-07-11 11:01:51.189 StageBProbe[771:24798] B3_DART_HEARTBEAT seq=6351 monotonicMs=1604350 workerMain=false
+B3_DART_HEARTBEAT seq=6352 monotonicMs=1604502 workerMain=false
+2026-07-11 11:01:51.342 StageBProbe[771:24798] B3_DART_HEARTBEAT seq=6352 monotonicMs=1604502 workerMain=false
+2026-07-11 11:01:51.480 StageBProbe[771:24739] B3_LIFECYCLE didBecomeActive run=577EDC27-908B-445C-8F8D-043778E65FEE mode=scheme dartReady=true
+B3_DART_HEARTBEAT seq=6353 monotonicMs=1604752 workerMain=false
+2026-07-11 11:01:51.591 StageBProbe[771:24798] B3_DART_HEARTBEAT seq=6353 monotonicMs=1604752 workerMain=false
+B2_SSE_DART_CONNECTED id=6 connection=3 workerMain=false
+2026-07-11 11:01:51.829 StageBProbe[771:24798] B2_SSE_DART_CONNECTED id=6 connection=3 workerMain=false
+B3_DART_HEARTBEAT seq=6354 monotonicMs=1605001 workerMain=false
+2026-07-11 11:01:51.841 StageBProbe[771:24798] B3_DART_HEARTBEAT seq=6354 monotonicMs=1605001 workerMain=false
+B3_DART_HEARTBEAT seq=6355 monotonicMs=1605252 workerMain=false
+2026-07-11 11:01:52.091 StageBProbe[771:24798] B3_DART_HEARTBEAT seq=6355 monotonicMs=1605252 workerMain=false
+B_JS_EVENT mode=scheme event=named-event-3 generation=0
+2026-07-11 11:01:52.134 StageBProbe[771:24739] B_JS_EVENT mode=scheme event=named-event-3 generation=0
+2026-07-11 11:01:52.134 StageBProbe[771:24739] B2_VERDICT VALIDATED page=true sse=true namedEvent=true reconnect=true

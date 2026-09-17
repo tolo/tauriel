@@ -1,0 +1,112 @@
+Launched application with se.leafnode.tauriel.stageb bundle identifier.
+Waiting for the application to terminate…
+B4_PROCESS_START run=4E5FA496-7EB3-42D2-9CA7-C71F8490A0A9 monotonic=7186.479259416667
+B4_DID_FINISH run=4E5FA496-7EB3-42D2-9CA7-C71F8490A0A9 deltaMs=0
+2026-07-11 11:57:57.934 StageBProbe[859:59096] B4_PROCESS_START run=4E5FA496-7EB3-42D2-9CA7-C71F8490A0A9 monotonic=7186.479259416667
+2026-07-11 11:57:57.934 StageBProbe[859:59096] B4_DID_FINISH run=4E5FA496-7EB3-42D2-9CA7-C71F8490A0A9 deltaMs=0
+2026-07-11 11:57:57.989 StageBProbe[859:59096] B_HOST_READY run=4E5FA496-7EB3-42D2-9CA7-C71F8490A0A9 mode=scheme main=true
+2026-07-11 11:57:57.989 StageBProbe[859:59096] B3_LIFECYCLE willEnterForeground run=4E5FA496-7EB3-42D2-9CA7-C71F8490A0A9 mode=scheme
+B_HOST_READY run=4E5FA496-7EB3-42D2-9CA7-C71F8490A0A9 mode=scheme main=true
+B3_LIFECYCLE willEnterForeground run=4E5FA496-7EB3-42D2-9CA7-C71F8490A0A9 mode=scheme
+B1_ENGINE_READY aot=true entropyCallback=public-platform linkedSnapshot=true workerMain=false
+B1_ENGINE_READY aot=true entropyCallback=public-platform linkedSnapshot=true workerMain=false
+2026-07-11 11:57:58.004 StageBProbe[859:59114] B1_ENGINE_READY aot=true entropyCallback=public-platform linkedSnapshot=true workerMain=false
+B1_ENTROPY VALIDATED value=3394198105 workerMain=false
+B1_ENTROPY VALIDATED value=3394198105 workerMain=false
+2026-07-11 11:57:58.005 StageBProbe[859:59114] B1_ENTROPY VALIDATED value=3394198105 workerMain=false
+2026-07-11 11:57:58.007 StageBProbe[859:59114] B1_HANDLER_READY cached=true workerMain=false
+2026-07-11 11:57:58.007 StageBProbe[859:59114] B1_THREAD_OWNERSHIP ownsIsolate=true workerMain=false
+2026-07-11 11:57:58.007 StageBProbe[859:59114] B3_DART_LIFECYCLE state=2 seq=0 monotonicMs=0 workerMain=false
+B1_HANDLER_READY cached=true workerMain=false
+B1_HANDLER_READY cached=true workerMain=false
+B1_THREAD_OWNERSHIP ownsIsolate=true workerMain=false
+B1_THREAD_OWNERSHIP ownsIsolate=true workerMain=false
+B3_DART_LIFECYCLE state=2 seq=0 monotonicMs=0 workerMain=false
+B3_DART_LIFECYCLE state=2 seq=0 monotonicMs=0 workerMain=false
+B4_DART_READY run=4E5FA496-7EB3-42D2-9CA7-C71F8490A0A9 deltaMs=79 aot=true entropy=true
+2026-07-11 11:57:58.013 StageBProbe[859:59096] B4_DART_READY run=4E5FA496-7EB3-42D2-9CA7-C71F8490A0A9 deltaMs=79 aot=true entropy=true
+B2_SCHEME_START id=1 method=GET path=/
+2026-07-11 11:57:58.080 StageBProbe[859:59096] B2_SCHEME_START id=1 method=GET path=/
+2026-07-11 11:57:58.080 StageBProbe[859:59096] B2_SCHEME_RESPONSE id=1 status=200 mime=text/html; charset=utf-8
+B2_SCHEME_RESPONSE id=1 status=200 mime=text/html; charset=utf-8
+B2_SCHEME_CHUNK id=1 bytes=383 beforeDidFinish=true
+B2_SCHEME_FINISH id=1
+2026-07-11 11:57:58.081 StageBProbe[859:59096] B2_SCHEME_CHUNK id=1 bytes=383 beforeDidFinish=true
+2026-07-11 11:57:58.081 StageBProbe[859:59096] B2_SCHEME_FINISH id=1
+B2_SCHEME_START id=2 method=GET path=/assets/htmax.min.js
+2026-07-11 11:57:58.085 StageBProbe[859:59096] B2_SCHEME_START id=2 method=GET path=/assets/htmax.min.js
+B2_SCHEME_START id=3 method=GET path=/stage-b.js
+B2_SCHEME_RESPONSE id=3 status=200 mime=text/javascript; charset=utf-8
+B2_SCHEME_CHUNK id=3 bytes=439 beforeDidFinish=true
+B2_SCHEME_FINISH id=3
+2026-07-11 11:57:58.085 StageBProbe[859:59096] B2_SCHEME_START id=3 method=GET path=/stage-b.js
+2026-07-11 11:57:58.086 StageBProbe[859:59096] B2_SCHEME_RESPONSE id=3 status=200 mime=text/javascript; charset=utf-8
+2026-07-11 11:57:58.086 StageBProbe[859:59096] B2_SCHEME_CHUNK id=3 bytes=439 beforeDidFinish=true
+2026-07-11 11:57:58.086 StageBProbe[859:59096] B2_SCHEME_FINISH id=3
+B2_SCHEME_RESPONSE id=2 status=200 mime=text/javascript; charset=utf-8
+2026-07-11 11:57:58.087 StageBProbe[859:59096] B2_SCHEME_RESPONSE id=2 status=200 mime=text/javascript; charset=utf-8
+2026-07-11 11:57:58.087 StageBProbe[859:59096] B2_SCHEME_CHUNK id=2 bytes=60174 beforeDidFinish=true
+2026-07-11 11:57:58.087 StageBProbe[859:59096] B2_SCHEME_FINISH id=2
+B2_SCHEME_CHUNK id=2 bytes=60174 beforeDidFinish=true
+B2_SCHEME_FINISH id=2
+B_JS_EVENT mode=scheme event=page-rendered generation=0
+B4_PAGE_RENDERED run=4E5FA496-7EB3-42D2-9CA7-C71F8490A0A9 deltaMs=157 mode=scheme generation=0
+B2_PAGE_RENDER VALIDATED mode=scheme
+2026-07-11 11:57:58.091 StageBProbe[859:59096] B_JS_EVENT mode=scheme event=page-rendered generation=0
+2026-07-11 11:57:58.091 StageBProbe[859:59096] B4_PAGE_RENDERED run=4E5FA496-7EB3-42D2-9CA7-C71F8490A0A9 deltaMs=157 mode=scheme generation=0
+2026-07-11 11:57:58.091 StageBProbe[859:59096] B2_PAGE_RENDER VALIDATED mode=scheme
+B2_SCHEME_START id=4 method=GET path=/events
+2026-07-11 11:57:58.094 StageBProbe[859:59096] B2_SCHEME_START id=4 method=GET path=/events
+B2_SSE_DART_CONNECTED id=4 connection=1 workerMain=false
+B2_SSE_DART_CONNECTED id=4 connection=1 workerMain=false
+B2_SCHEME_RESPONSE id=4 status=200 mime=text/event-stream; charset=utf-8
+B2_SCHEME_CHUNK id=4 bytes=13 beforeDidFinish=true
+B_JS_EVENT mode=scheme event=sse-connected-0 generation=0
+2026-07-11 11:57:58.094 StageBProbe[859:59096] B2_SCHEME_RESPONSE id=4 status=200 mime=text/event-stream; charset=utf-8
+2026-07-11 11:57:58.094 StageBProbe[859:59114] B2_SSE_DART_CONNECTED id=4 connection=1 workerMain=false
+2026-07-11 11:57:58.094 StageBProbe[859:59096] B2_SCHEME_CHUNK id=4 bytes=13 beforeDidFinish=true
+2026-07-11 11:57:58.095 StageBProbe[859:59096] B_JS_EVENT mode=scheme event=sse-connected-0 generation=0
+2026-07-11 11:57:58.125 StageBProbe[859:59096] B3_LIFECYCLE didBecomeActive run=4E5FA496-7EB3-42D2-9CA7-C71F8490A0A9 mode=scheme dartReady=true
+B3_LIFECYCLE didBecomeActive run=4E5FA496-7EB3-42D2-9CA7-C71F8490A0A9 mode=scheme dartReady=true
+B3_DART_HEARTBEAT seq=1 monotonicMs=251 workerMain=false
+B3_DART_HEARTBEAT seq=1 monotonicMs=251 workerMain=false
+2026-07-11 11:57:58.259 StageBProbe[859:59114] B3_DART_HEARTBEAT seq=1 monotonicMs=251 workerMain=false
+B2_SSE_DART_FORCE_RECONNECT id=4 connection=1 workerMain=false
+B2_SSE_DART_FORCE_RECONNECT id=4 connection=1 workerMain=false
+2026-07-11 11:57:58.398 StageBProbe[859:59096] B2_SCHEME_CHUNK id=4 bytes=43 beforeDidFinish=true
+B2_SCHEME_CHUNK id=4 bytes=43 beforeDidFinish=true
+2026-07-11 11:57:58.398 StageBProbe[859:59114] B2_SSE_DART_FORCE_RECONNECT id=4 connection=1 workerMain=false
+2026-07-11 11:57:58.400 StageBProbe[859:59096] B_JS_EVENT mode=scheme event=named-event-1 generation=0
+2026-07-11 11:57:58.400 StageBProbe[859:59096] B2_NAMED_EVENT VALIDATED connection=1 mode=scheme
+B_JS_EVENT mode=scheme event=named-event-1 generation=0
+B2_NAMED_EVENT VALIDATED connection=1 mode=scheme
+B2_SCHEME_FINISH id=4
+2026-07-11 11:57:58.501 StageBProbe[859:59096] B2_SCHEME_FINISH id=4
+B3_DART_HEARTBEAT seq=2 monotonicMs=501 workerMain=false
+B3_DART_HEARTBEAT seq=2 monotonicMs=501 workerMain=false
+2026-07-11 11:57:58.508 StageBProbe[859:59114] B3_DART_HEARTBEAT seq=2 monotonicMs=501 workerMain=false
+B3_DART_HEARTBEAT seq=3 monotonicMs=751 workerMain=false
+B3_DART_HEARTBEAT seq=3 monotonicMs=751 workerMain=false
+2026-07-11 11:57:58.759 StageBProbe[859:59114] B3_DART_HEARTBEAT seq=3 monotonicMs=751 workerMain=false
+2026-07-11 11:57:59.007 StageBProbe[859:59096] B2_SCHEME_START id=5 method=GET path=/events
+B2_SCHEME_START id=5 method=GET path=/events
+B2_SSE_DART_CONNECTED id=5 connection=2 workerMain=false
+B2_SSE_DART_CONNECTED id=5 connection=2 workerMain=false
+B2_SCHEME_RESPONSE id=5 status=200 mime=text/event-stream; charset=utf-8
+B2_SCHEME_CHUNK id=5 bytes=13 beforeDidFinish=true
+B_JS_EVENT mode=scheme event=sse-connected-1 generation=0
+B3_DART_HEARTBEAT seq=4 monotonicMs=1002 workerMain=false
+B3_DART_HEARTBEAT seq=4 monotonicMs=1002 workerMain=false
+2026-07-11 11:57:59.008 StageBProbe[859:59114] B2_SSE_DART_CONNECTED id=5 connection=2 workerMain=false
+2026-07-11 11:57:59.008 StageBProbe[859:59096] B2_SCHEME_RESPONSE id=5 status=200 mime=text/event-stream; charset=utf-8
+2026-07-11 11:57:59.008 StageBProbe[859:59096] B2_SCHEME_CHUNK id=5 bytes=13 beforeDidFinish=true
+2026-07-11 11:57:59.009 StageBProbe[859:59096] B_JS_EVENT mode=scheme event=sse-connected-1 generation=0
+2026-07-11 11:57:59.009 StageBProbe[859:59114] B3_DART_HEARTBEAT seq=4 monotonicMs=1002 workerMain=false
+B3_DART_HEARTBEAT seq=5 monotonicMs=1251 workerMain=false
+B3_DART_HEARTBEAT seq=5 monotonicMs=1251 workerMain=false
+2026-07-11 11:57:59.259 StageBProbe[859:59114] B3_DART_HEARTBEAT seq=5 monotonicMs=1251 workerMain=false
+B2_SCHEME_CHUNK id=5 bytes=43 beforeDidFinish=true
+2026-07-11 11:57:59.310 StageBProbe[859:59096] B2_SCHEME_CHUNK id=5 bytes=43 beforeDidFinish=true
+B_JS_EVENT mode=scheme event=named-event-2 generation=0
+B2_NAMED_EVENT VALIDATED connection=2 mode=scheme
+B2_VERDICT VALIDATED page=true sse=true namedEvent=true reconnect=true

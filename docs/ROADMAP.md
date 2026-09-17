@@ -11,7 +11,8 @@
 - [ ] Todo-list demo exercises commands, SSE push (incl. `app.refresh()`), Trellis templates, HTMX 4, pinned component library
 - [ ] Dev-mode hot reload works (template/CSS instant; Dart reload or isolate-restart fallback)
 - [ ] Core behaviors test-covered; `dart analyze` clean
-- [ ] Dev-loop spike concluded; iOS feasibility spike concluded `INCONCLUSIVE` on 2026-07-10 and iOS deferred until re-run ([evidence](research/ios-feasibility-spike-2026-07-10.md))
+- [x] iOS feasibility settled: S12 concluded `INCONCLUSIVE` on 2026-07-10 ([evidence](research/ios-feasibility-spike-2026-07-10.md)); the deep spike superseded it and concluded `VALIDATED` on 2026-07-11 ([Stage A](research/ios-deep-spike-2026-07-10.md), [Stage B](research/ios-deep-spike-stage-b-2026-07-11.md), [entropy](research/ios-deep-spike-entropy-api-2026-07-11.md))
+- [ ] Dev-loop spike concluded
 - [ ] README quick-start sufficient for independent setup
 - [ ] ≥1 non-author early adopter creates and builds an app from the README
 
@@ -23,10 +24,10 @@
 | `tauriel_components` (vendored HTMX 4 + component library + tauriel.js) | v0.1 | In Progress |
 | `tauriel_cli` (create/run/build, dev hot reload) | v0.1 | In Progress |
 | Default todo-list template | v0.1 | In Progress |
-| Spikes (dev-loop reload; iOS feasibility) | v0.1 | iOS concluded `INCONCLUSIVE`/deferred; dev-loop pending |
+| Spikes (dev-loop reload; iOS feasibility) | v0.1 | iOS deep spike `VALIDATED` 2026-07-11 (S12 `INCONCLUSIVE` superseded); dev-loop pending |
 
 ## Phase 2: v0.2 — Native polish + cross-platform
-<!-- Goal: menu bar/tray and the first non-macOS desktop shells. The iOS shell is deferred outside committed phase success criteria by the S12 spike.
+<!-- Goal: menu bar/tray, the iOS shell, and the first non-macOS desktop shells. iOS is a hard v0.2 commitment (user decision 2026-07-10), planned against docs/specs/0.2/ios-deep-spike.md.
      DartClaw (first flagship consumer) desktop milestone gates on tray + notifications;
      see docs/specs/dartclaw-host-app-requirements.md (REQ-003..REQ-007). -->
 
@@ -35,6 +36,7 @@
 - [ ] Native notifications (`UNUserNotificationCenter` via ObjC shim; REQ-003)
 - [ ] Deep links / custom URL scheme handler (REQ-005 — required by notification click-through)
 - [ ] Secure storage primitive (Keychain FFI; REQ-006)
+- [ ] iOS shell: thin Swift host, `WKURLSchemeHandler` transport adapter over the Shelf Handler (ADR-004), prebuilt signed `dart_engine` AOT XCFramework – stories carry the deep spike's carry-forward acceptance criteria (`docs/specs/0.2/ios-deep-spike.md`)
 - [ ] Windows FFI shell (WebView2)
 - [ ] Linux FFI shell (webkit2gtk)
 - [ ] Path configuration + bridge components conventions
@@ -42,7 +44,6 @@
 ## Future / Backlog
 <!-- Acknowledged, not yet scheduled (from PRD "Out of Scope"). -->
 
-- iOS shell (thin Swift host, scheme-handler transport adapter) – deferred until the physical-device feasibility spike is re-run and returns `VALIDATED`
 - Flutter shell fallback (`tauriel_flutter`), plugin system
 - Multi-window, WebSocket channel, auto-updater
 - SSE resilience hooks: wake-from-sleep / network-change shell events (REQ-007, v0.2+)

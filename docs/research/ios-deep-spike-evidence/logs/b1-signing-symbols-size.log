@@ -1,0 +1,81 @@
+/Users/tobias/Repos/Libs/tauriel/tauriel-sdk/.agent_temp/ios-deep-spike/artifacts/stage_b/DerivedData/Build/Products/Release-iphoneos/StageBProbe.app: valid on disk
+/Users/tobias/Repos/Libs/tauriel/tauriel-sdk/.agent_temp/ios-deep-spike/artifacts/stage_b/DerivedData/Build/Products/Release-iphoneos/StageBProbe.app: satisfies its Designated Requirement
+Executable=/Users/tobias/Repos/Libs/tauriel/tauriel-sdk/.agent_temp/ios-deep-spike/artifacts/stage_b/DerivedData/Build/Products/Release-iphoneos/StageBProbe.app/StageBProbe
+Identifier=se.leafnode.tauriel.stageb
+Format=app bundle with Mach-O thin (arm64)
+CodeDirectory v=20400 size=56158 flags=0x0(none) hashes=1744+7 location=embedded
+VersionPlatform=2
+VersionMin=983040
+VersionSDK=1769472
+Hash type=sha256 size=32
+CandidateCDHash sha256=99ef01e959ff3063d335435c6d1b02c7df8231b0
+CandidateCDHashFull sha256=99ef01e959ff3063d335435c6d1b02c7df8231b089a7ba3d2ea33819666640e5
+Hash choices=sha256
+CMSDigest=99ef01e959ff3063d335435c6d1b02c7df8231b089a7ba3d2ea33819666640e5
+CMSDigestType=2
+Executable Segment base=0
+Executable Segment limit=4947968
+Executable Segment flags=0x11
+Page size=4096
+CDHash=99ef01e959ff3063d335435c6d1b02c7df8231b0
+Signature size=4784
+Authority=Apple Development: Tobias Lofstrand (TYCDYLTF4J)
+Authority=Apple Worldwide Developer Relations Certification Authority
+Authority=Apple Root CA
+Signed Time=11 Jul 2026 at 10:35:00
+Info.plist entries=26
+TeamIdentifier=94MKPE75NK
+Sealed Resources version=2 rules=10 files=2
+Internal requirements count=1 size=192
+Executable=/Users/tobias/Repos/Libs/tauriel/tauriel-sdk/.agent_temp/ios-deep-spike/artifacts/stage_b/DerivedData/Build/Products/Release-iphoneos/StageBProbe.app/StageBProbe
+warning: Specifying ':' in the path is deprecated and will not work in a future release
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "https://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0"><dict><key>application-identifier</key><string>94MKPE75NK.se.leafnode.tauriel.stageb</string><key>com.apple.developer.team-identifier</key><string>94MKPE75NK</string><key>get-task-allow</key><true/></dict></plist>
+/Users/tobias/Repos/Libs/tauriel/tauriel-sdk/.agent_temp/ios-deep-spike/artifacts/stage_b/DerivedData/Build/Products/Release-iphoneos/StageBProbe.app/StageBProbe: Mach-O 64-bit executable arm64
+/Users/tobias/Repos/Libs/tauriel/tauriel-sdk/.agent_temp/ios-deep-spike/artifacts/stage_b/DerivedData/Build/Products/Release-iphoneos/StageBProbe.app/StageBProbe:
+	/System/Library/Frameworks/UIKit.framework/UIKit (compatibility version 1.0.0, current version 9127.0.75)
+	/System/Library/Frameworks/WebKit.framework/WebKit (compatibility version 1.0.0, current version 625.1.22)
+	/System/Library/Frameworks/Foundation.framework/Foundation (compatibility version 300.0.0, current version 5027.0.59)
+	/System/Library/Frameworks/Security.framework/Security (compatibility version 1.0.0, current version 62460.0.38)
+	/System/Library/Frameworks/CoreServices.framework/CoreServices (compatibility version 1.0.0, current version 1226.0.0)
+	/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1359.0.0)
+	/usr/lib/libobjc.A.dylib (compatibility version 1.0.0, current version 228.0.0)
+	/usr/lib/libc++.1.dylib (compatibility version 1.0.0, current version 2200.25.0)
+	/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation (compatibility version 150.0.0, current version 5027.0.59)
+	/usr/lib/swift/libswiftCore.dylib (compatibility version 0.0.0, current version 0.0.0)
+	/usr/lib/swift/libswiftCoreFoundation.dylib (compatibility version 1.0.0, current version 120.100.0, weak)
+	/usr/lib/swift/libswiftCoreImage.dylib (compatibility version 1.0.0, current version 3.0.0, weak)
+	/usr/lib/swift/libswiftCoreLocation.dylib (compatibility version 1.0.0, current version 55.0.0, weak)
+	/usr/lib/swift/libswiftDarwin.dylib (compatibility version 1.0.0, current version 428.0.1)
+	/usr/lib/swift/libswiftDispatch.dylib (compatibility version 1.0.0, current version 1605.0.0)
+	/usr/lib/swift/libswiftMetal.dylib (compatibility version 1.0.0, current version 382.4.0, weak)
+	/usr/lib/swift/libswiftOSLog.dylib (compatibility version 1.0.0, current version 10.0.0, weak)
+	/usr/lib/swift/libswiftObjectiveC.dylib (compatibility version 1.0.0, current version 971.0.0, weak)
+	/usr/lib/swift/libswiftQuartzCore.dylib (compatibility version 1.0.0, current version 5.0.0, weak)
+	/usr/lib/swift/libswiftSpatial.dylib (compatibility version 1.0.0, current version 1.0.0, weak)
+	/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib (compatibility version 1.0.0, current version 913.0.0, weak)
+	/usr/lib/swift/libswiftXPC.dylib (compatibility version 1.0.0, current version 167.0.1, weak)
+	/usr/lib/swift/libswiftos.dylib (compatibility version 1.0.0, current version 1089.0.0, weak)
+	/usr/lib/swift/libswiftsimd.dylib (compatibility version 1.0.0, current version 25.0.0, weak)
+	/usr/lib/swift/libswiftFoundation.dylib (compatibility version 1.0.0, current version 1.0.0)
+	/usr/lib/swift/libswiftUIKit.dylib (compatibility version 1.0.0, current version 1.0.0)
+segment=__PAGEZERO maxprot=0x00000000 initprot=0x00000000
+segment=__TEXT maxprot=0x00000005 initprot=0x00000005
+segment=__DATA_CONST maxprot=0x00000003 initprot=0x00000003
+segment=__DATA maxprot=0x00000003 initprot=0x00000003
+segment=__LINKEDIT maxprot=0x00000001 initprot=0x00000001
+000000010000433c T _StageBChunk
+0000000100004340 T _StageBFinish
+0000000100004344 T _StageBLocalhostPort
+0000000100004334 T _StageBReady
+000000010000415c T _StageBReport
+0000000100004338 T _StageBResponse
+000000010036dc40 S _kDartSnapshotData
+000000010000d400 T _kDartSnapshotText
+binary_bytes=7215888
+7136	/Users/tobias/Repos/Libs/tauriel/tauriel-sdk/.agent_temp/ios-deep-spike/artifacts/stage_b/DerivedData/Build/Products/Release-iphoneos/StageBProbe.app
+7215888 /Users/tobias/Repos/Libs/tauriel/tauriel-sdk/.agent_temp/ios-deep-spike/artifacts/stage_b/DerivedData/Build/Products/Release-iphoneos/StageBProbe.app/StageBProbe
+60174 /Users/tobias/Repos/Libs/tauriel/tauriel-sdk/.agent_temp/ios-deep-spike/artifacts/stage_b/DerivedData/Build/Products/Release-iphoneos/StageBProbe.app/htmax.min.js
+14816 /Users/tobias/Repos/Libs/tauriel/tauriel-sdk/.agent_temp/ios-deep-spike/artifacts/stage_b/DerivedData/Build/Products/Release-iphoneos/StageBProbe.app/embedded.mobileprovision
+2321 /Users/tobias/Repos/Libs/tauriel/tauriel-sdk/.agent_temp/ios-deep-spike/artifacts/stage_b/DerivedData/Build/Products/Release-iphoneos/StageBProbe.app/_CodeSignature/CodeResources
+1033 /Users/tobias/Repos/Libs/tauriel/tauriel-sdk/.agent_temp/ios-deep-spike/artifacts/stage_b/DerivedData/Build/Products/Release-iphoneos/StageBProbe.app/Info.plist
+8 /Users/tobias/Repos/Libs/tauriel/tauriel-sdk/.agent_temp/ios-deep-spike/artifacts/stage_b/DerivedData/Build/Products/Release-iphoneos/StageBProbe.app/PkgInfo

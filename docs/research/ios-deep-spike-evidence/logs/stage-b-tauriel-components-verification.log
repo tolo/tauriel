@@ -1,0 +1,12 @@
+00:00 +0: loading packages/tauriel_components/test/frontend_bundle_test.dart
+00:00 +0: packages/tauriel_components/test/frontend_bundle_test.dart: (setUpAll)
+00:00 +0: packages/tauriel_components/test/frontend_bundle_test.dart: S05 S01/S04 vendored frontend bundle is exact and offline
+00:00 +1: packages/tauriel_components/test/frontend_bundle_test.dart: tauriel.js attaches X-CSRF-Token and X-Tauriel-Request-ID, sets pauseOnBackground false, updates DOM from SSE under 100 ms, handles reconnect refresh, and preserves scroll focus and data-permanent or records downgrade
+00:00 +2: packages/tauriel_components/test/frontend_bundle_test.dart: tauriel.css exposes light and dark custom properties and is served at /assets/tauriel.css
+00:00 +3: packages/tauriel_components/test/frontend_bundle_test.dart: (tearDownAll)
+00:00 +3: All tests passed!
+00:00 +0: loading packages/tauriel_components/test/browser_runtime_test.dart
+Compiled 14,304,637 input bytes (9,252,012 characters source) to 1,145,191 characters JavaScript in 1.93 seconds
+
+00:00 +0: tauriel.js browser hooks update and preserve the DOM without fragment refresh headers
+00:00 +1: All tests passed!

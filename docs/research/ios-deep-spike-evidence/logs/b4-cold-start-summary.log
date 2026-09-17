@@ -1,0 +1,4 @@
+B4_PAGE_RENDERED run=577EDC27-908B-445C-8F8D-043778E65FEE deltaMs=316 mode=scheme generation=0
+2026-07-11 11:07:13.055 StageBProbe[793:37241] B4_PAGE_RENDERED run=7A8E48CE-A388-451C-A4D4-CBB0DE31B9CA deltaMs=147 mode=scheme generation=0
+B4_PAGE_RENDERED run=FD427B1C-2378-4FCD-A3FD-0DCC1DFF1CA9 deltaMs=143 mode=scheme generation=0
+cold_ms_sorted=143,147,316 median=147 max=316 threshold=2000

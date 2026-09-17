@@ -1,0 +1,10 @@
+Analyzing stage_b_probe.dart...
+
+   info - stage_b_probe.dart:7:8 - The imported package 'ffi' isn't a dependency of the importing package. Try adding a dependency for 'ffi' in the 'pubspec.yaml' file. - depend_on_referenced_packages
+   info - stage_b_probe.dart:8:8 - The imported package 'shelf' isn't a dependency of the importing package. Try adding a dependency for 'shelf' in the 'pubspec.yaml' file. - depend_on_referenced_packages
+   info - stage_b_probe.dart:9:8 - The imported package 'shelf' isn't a dependency of the importing package. Try adding a dependency for 'shelf' in the 'pubspec.yaml' file. - depend_on_referenced_packages
+   info - stage_b_probe.dart:10:8 - The imported package 'tauriel_core' isn't a dependency of the importing package. Try adding a dependency for 'tauriel_core' in the 'pubspec.yaml' file. - depend_on_referenced_packages
+
+4 issues found.
+/Users/tobias/Repos/Libs/tauriel/tauriel-sdk/.agent_temp/ios-deep-spike/src/StageBInfo.plist: OK
+/Users/tobias/Repos/Libs/tauriel/tauriel-sdk/.agent_temp/ios-deep-spike/stage_b/StageBProbe.xcodeproj/project.pbxproj: OK

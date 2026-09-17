@@ -1,0 +1,37 @@
+{
+  "info" : {
+    "arguments" : [
+      "devicectl",
+      "device",
+      "install",
+      "app",
+      "--device",
+      "B51125EE-94FA-506B-8647-84F7F31832F3",
+      "/Users/tobias/Repos/Libs/tauriel/tauriel-sdk/.agent_temp/ios-deep-spike/artifacts/stage_b/DerivedData/Build/Products/Release-iphoneos/StageBProbe.app",
+      "--json-output",
+      "/Users/tobias/Repos/Libs/tauriel/tauriel-sdk/.agent_temp/ios-deep-spike/artifacts/stage_b/device-install.json"
+    ],
+    "commandType" : "devicectl.device.install.app",
+    "environment" : {
+      "TERM" : "dumb"
+    },
+    "jsonVersion" : 5,
+    "outcome" : "success",
+    "version" : "642.0.1"
+  },
+  "result" : {
+    "deviceIdentifier" : "B51125EE-94FA-506B-8647-84F7F31832F3",
+    "installedApplications" : [
+      {
+        "bundleID" : "se.leafnode.tauriel.stageb",
+        "databaseSequenceNumber" : 1540,
+        "databaseUUID" : "83833E45-2C25-4E5C-8F00-16511C10DF37",
+        "installationURL" : "file:///private/var/containers/Bundle/Application/2F0E5937-3494-43E2-9797-EE7671D3D006/StageBProbe.app/",
+        "launchServicesIdentifier" : "unknown",
+        "options" : {
+
+        }
+      }
+    ]
+  }
+}

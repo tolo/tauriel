@@ -1,0 +1,4 @@
+Apps installed:
+Name          Bundle Identifier            Version   Bundle Version   Path                                                                                              Removable   App Clip   Default App   Developer App   Container Accessible   App Groups
+-----------   --------------------------   -------   --------------   -----------------------------------------------------------------------------------------------   ---------   --------   -----------   -------------   --------------------   ----------
+StageBProbe   se.leafnode.tauriel.stageb   1.0       1                /private/var/containers/Bundle/Application/2F0E5937-3494-43E2-9797-EE7671D3D006/StageBProbe.app   true        false      false         true            true                             

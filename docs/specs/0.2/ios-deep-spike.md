@@ -1,9 +1,11 @@
 # iOS Deep Spike – Definition (v0.2 Planning Input)
 
-**Status**: Draft spike definition (2026-07-10) – input to v0.2 planning, not a plan-generated FIS
+**Status**: Concluded – overall verdict **VALIDATED** (Stage B 2026-07-11, entropy hardening 2026-07-11); input to v0.2 planning, not a plan-generated FIS. Planning sources reconciled 2026-09-02 per `ios-deep-spike-mixed-review-codex-2026-08-06.md`
 **Supersedes**: S12 iOS feasibility spike (`docs/specs/0.1/s12-ios-feasibility-spike.md`), verdict INCONCLUSIVE → defer (`docs/research/ios-feasibility-spike-2026-07-10.md`)
 **Gates**: FIS-level planning of all v0.2 iOS shell stories. Does not gate non-iOS v0.2 work.
-**Stage A result (2026-07-10)**: VALIDATED, all proof points A1–A6 – see `docs/research/ios-deep-spike-2026-07-10.md`. Scheme handler selected as primary transport, localhost proven as fallback, static `dart_engine` selected as embedding mechanism. Overall spike remains INCONCLUSIVE per the simulator evidence rule; next run is Stage B only, at the same SDK pin and seam inputs (rerun the affected Stage A leg first if either changes).
+**Stage A result (2026-07-10)**: VALIDATED, all proof points A1–A6 – see `docs/research/ios-deep-spike-2026-07-10.md`. Scheme handler selected as primary transport, localhost proven as fallback, static `dart_engine` selected as embedding mechanism. At that point the overall spike was INCONCLUSIVE per the simulator evidence rule, pending Stage B at the same SDK pin and seam inputs.
+**Stage B result (2026-07-11)**: VALIDATED, all proof points B1–B4 on a physical iPhone 13 mini (Release/AOT, Apple Development signing) – see `docs/research/ios-deep-spike-stage-b-2026-07-11.md`. Seam inputs verified unchanged against the Stage A manifests, so Stage A composes: **overall spike VALIDATED**; the FR14 defer default does not fire.
+**Entropy follow-up (2026-07-11)**: VALIDATED – an additive public `dart_engine` initializer hook removes the consumer's private-VM-API dependency; see `docs/research/ios-deep-spike-entropy-api-2026-07-11.md`.
 
 ## Why a New, Deeper Spike
 
@@ -84,9 +86,22 @@ Only the claims that simulator physics cannot attest. Procure hardware/signing *
 
 - Spike-only code: no production `TaurielTransport` abstraction, no Xcode template productization, no App Store packaging, no CLI iOS workflow.
 - Scratch work in `.agent_temp/ios-deep-spike/`; durable report in `docs/research/ios-deep-spike-<date>.md` with environment, commands, toolchain versions, logs, hashes, per-leg verdicts – reproducible by another maintainer.
+  **Preservation policy (2026-09-02, review F3; tiers and wording revised 2026-09-17, review N1)**: the reports alone were not fresh-clone reproducible, so the probe/build sources, entropy patch, Xcode project definitions, all seal manifests, device-run logs under 20 KB, the concise evidence extracts, the device screenshot and device JSON records are committed under `docs/research/ios-deep-spike-evidence/` (about 0.5 MB). The two raw device consoles and the Stage B Xcode device build console are kept beside them in a gitignored `local/` directory (1.9 MB) with digests sealed in the committed manifests. Generated runtime products (XCFrameworks, `.app` bundles, snapshots) and all other build consoles stay in `.agent_temp/ios-deep-spike/`; the manifests are their published digests. Three files (`stage-b-environment.log`, `stage-b-device-details.log`, `device-details.json`) are not retained anywhere because they carry the device serial and ECID, its tunnel address, and the developer's signing-identity hashes; the `devicectl` device UUID recorded in this spec remains in the retained device JSON records. Deleting `.agent_temp/ios-deep-spike/` loses no device evidence the reports rest on; deleting `local/` loses the raw consoles, whose verdict lines survive in the committed extracts.
 - **Concurrent with v0.1 is fine** (S12 precedent; spike writes no tracked product surfaces), but the report's environment section must record the tauriel-sdk branch + commit the seam probes ran against, since the v0.1 working tree may change mid-spike. The spike session stages/commits nothing beyond its own report.
 - Core stays transport-blind: everything consumes `TaurielApp.buildHandler`; no socket assumptions (plan.json shared decision).
 - The S07/ADR-006 macOS helper-process work is out of scope here; this spike's threading evidence (A2) must stay consistent with the three iOS-neutrality invariants recorded for ADR-006 (core process-blind; `ShellLifecycle` a lifecycle contract, not a process contract; ADR-001 entrypoint shape untouched).
+
+## v0.2 Carry-Forward Acceptance Criteria
+
+The spike proved feasibility, not a production adapter. The mixed review (`ios-deep-spike-mixed-review-codex-2026-08-06.md`, F2–F6) names what the proof deliberately left out; every v0.2 iOS FIS that touches the area below must carry the matching criterion so the probe ABI is never copied into product code as-is.
+
+| Area | Proof retained | Required v0.2 criterion | Source |
+|---|---|---|---|
+| Request/response marshalling | Bridge carries request ID, method, URI in; status, MIME, body chunks out. GET/SSE only. | HTTP-equivalent Shelf semantics through `WKURLSchemeHandler`: request body, all headers (multivalue), cookies, `X-CSRF-Token`, request ID in; full response headers (`Set-Cookie`, CSP, `Location`, HX-*) out; redirects and error responses. Device test: HTMX/fetch mutation succeeds with token, returns 403 without, security headers present, redirect and stream failure observed. | F2 |
+| Task terminal state | Happy path: started, chunked, finished, or stopped after subscription. | Idempotent per-task state machine: exactly one of success / failure / cancelled; stop before Handler completion is honoured (tombstone), Handler exceptions and stream errors reach a native failure callback, no callback after cancellation. Tests: delayed handler + immediate stop, handler throw, stream throw, repeated stop, concurrent tasks, late completion. | F4 |
+| Lifecycle | One orderly background/foreground cycle per transport; isolate suspends, WebKit stops SSE, htmax reconnects, localhost rebinds. | Explicit policy for termination/relaunch, rapid repeated transitions, duplicate notifications, and backgrounding during an in-flight bind (generation-guarded, awaited bind). Device tests for each ordering plus cold relaunch. | F5 |
+| Runtime provenance | `build_runtime.sh` guards `git rev-parse HEAD` only. | Build rejects a dirty SDK tree at the pin unless an explicit patch digest is declared; records toolchain and lock inputs; emits provenance alongside the signed XCFramework; CI reproduces both slices from declared inputs. Carry or upstream `dart-engine-entropy-api.patch` with upstream-level tests. | F6, entropy report |
+| Durable evidence | Reports plus retained bundle (see Constraints). | Product stories keep the same rule: no proof that lives only in `.agent_temp/`. | F3 |
 
 ## Watch Items (re-check at spike start)
 

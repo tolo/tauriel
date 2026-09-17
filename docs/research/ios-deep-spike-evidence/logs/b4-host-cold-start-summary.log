@@ -1,0 +1,5 @@
+B4_HOST_LAUNCH_TO_PAGE_MS run=1 value=586
+B4_HOST_LAUNCH_TO_PAGE_MS run=2 value=565
+B4_HOST_LAUNCH_TO_PAGE_MS run=3 value=559
+host_cold_ms_sorted=559,565,586 median=565 max=586 threshold=2000
+measurement=host-high-resolution-clock-before-devicectl-to-received-page-marker conservative=true

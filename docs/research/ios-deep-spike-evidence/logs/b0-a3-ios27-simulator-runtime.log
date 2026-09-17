@@ -1,0 +1,13 @@
+Timestamp               Ty Process[PID:TID]
+2026-07-11 10:23:22.889 Df A3SchemeProbe[76779:504c4ae] (Foundation) A3_MAIN_THREAD ownedBySwift=true
+2026-07-11 10:23:24.426 Df A3SchemeProbe[76779:504c4ae] (Foundation) A3_JS_EVENT htmx-connection-0
+2026-07-11 10:23:24.507 Df A3SchemeProbe[76779:504c4ae] (Foundation) A3_JS_EVENT progressive
+2026-07-11 10:23:24.507 Df A3SchemeProbe[76779:504c4ae] (Foundation) A3_MARK progressive
+2026-07-11 10:23:24.512 Df A3SchemeProbe[76779:504c4ae] (Foundation) A3_STOP_OBSERVED path=/cancel-stream didFinish=false
+2026-07-11 10:23:24.512 Df A3SchemeProbe[76779:504c4ae] (Foundation) A3_MARK cancelled
+2026-07-11 10:23:24.784 Df A3SchemeProbe[76779:504c4ae] (Foundation) A3_JS_EVENT named-first
+2026-07-11 10:23:24.784 Df A3SchemeProbe[76779:504c4ae] (Foundation) A3_MARK named-first
+2026-07-11 10:23:25.599 Df A3SchemeProbe[76779:504c4ae] (Foundation) A3_JS_EVENT htmx-connection-1
+2026-07-11 10:23:25.966 Df A3SchemeProbe[76779:504c4ae] (Foundation) A3_JS_EVENT named-reconnect
+2026-07-11 10:23:25.967 Df A3SchemeProbe[76779:504c4ae] (Foundation) A3_MARK reconnected
+2026-07-11 10:23:25.967 Df A3SchemeProbe[76779:504c4ae] (Foundation) A3_VERDICT VALIDATED progressive=true namedEvent=true stop=true reconnect=true

@@ -1,0 +1,55 @@
+{
+  "info" : {
+    "arguments" : [
+      "devicectl",
+      "device",
+      "info",
+      "apps",
+      "--device",
+      "B51125EE-94FA-506B-8647-84F7F31832F3",
+      "--bundle-id",
+      "se.leafnode.tauriel.stageb",
+      "--include-container-paths",
+      "--columns",
+      "*",
+      "--json-output",
+      "/Users/tobias/Repos/Libs/tauriel/tauriel-sdk/.agent_temp/ios-deep-spike/artifacts/stage_b/device-app-info.json"
+    ],
+    "commandType" : "devicectl.device.info.apps",
+    "environment" : {
+      "TERM" : "dumb"
+    },
+    "jsonVersion" : 5,
+    "outcome" : "success",
+    "version" : "642.0.1"
+  },
+  "result" : {
+    "apps" : [
+      {
+        "appClip" : false,
+        "builtByDeveloper" : true,
+        "bundleContainerPath" : "/private/var/containers/Bundle/Application/2F0E5937-3494-43E2-9797-EE7671D3D006",
+        "bundleIdentifier" : "se.leafnode.tauriel.stageb",
+        "bundleVersion" : "1",
+        "containerAccessible" : true,
+        "dataContainerPath" : "/private/var/mobile/Containers/Data/Application/FFF9A928-84A4-4F2B-A928-2BC684B380C4",
+        "defaultApp" : false,
+        "groupContainerPaths" : {
+
+        },
+        "hidden" : false,
+        "internalApp" : false,
+        "name" : "StageBProbe",
+        "removable" : true,
+        "url" : "file:///private/var/containers/Bundle/Application/2F0E5937-3494-43E2-9797-EE7671D3D006/StageBProbe.app/",
+        "version" : "1.0"
+      }
+    ],
+    "defaultAppsIncluded" : false,
+    "deviceIdentifier" : "B51125EE-94FA-506B-8647-84F7F31832F3",
+    "hiddenAppsIncluded" : false,
+    "internalAppsIncluded" : false,
+    "matchingBundleIdentifier" : "se.leafnode.tauriel.stageb",
+    "removableAppsIncluded" : true
+  }
+}

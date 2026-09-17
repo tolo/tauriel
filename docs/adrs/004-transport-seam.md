@@ -5,7 +5,7 @@
 
 ## Context
 
-macOS serves the webview over loopback HTTP; iOS (v0.2, spike-gated) cannot rely on sockets (backgrounding kills listeners; ATS exceptions) and will use a `WKURLSchemeHandler` custom scheme like Tauri v2/Capacitor. `tauriel_core` must stay identical across both. htmx 4's SSE extension is fetch/ReadableStream-based (not `EventSource`), so streamed responses can plausibly ride a custom scheme — unvalidated until the iOS spike.
+macOS serves the webview over loopback HTTP; iOS (v0.2) cannot rely on sockets (backgrounding kills listeners; ATS exceptions) and uses a `WKURLSchemeHandler` custom scheme like Tauri v2/Capacitor. `tauriel_core` must stay identical across both. htmx 4's SSE extension is fetch/ReadableStream-based (not `EventSource`), so streamed responses can ride a custom scheme — validated on a physical device by the iOS deep spike, 2026-07-11 (`docs/research/ios-deep-spike-stage-b-2026-07-11.md`); the loopback leg remains the proven fallback.
 
 ## Decision
 
@@ -15,7 +15,7 @@ macOS serves the webview over loopback HTTP; iOS (v0.2, spike-gated) cannot rely
 - v0.1 macOS: `shelf_io.serve(handler, '127.0.0.1', port)` — loopback HTTP is just the first adapter.
 - iOS later: the Swift host bridges `WKURLSchemeTask` → in-process Shelf `Request` → same handler → streams the `Response` back via `didReceive` chunks. No socket.
 - **SSE is modeled as a streamed `Response` body** (`Content-Type: text/event-stream`), so the event bus rides either transport unchanged.
-- Per findings filter: **no named `TaurielTransport` interface until the iOS spike passes** — a one-implementation interface adds a layer with no second consumer. The seam is documented, not reified.
+- Per findings filter: **no named `TaurielTransport` interface until the iOS spike passes** — a one-implementation interface adds a layer with no second consumer. The seam is documented, not reified. The spike passed 2026-07-11 without needing one (the probe consumed `TaurielApp.buildHandler` directly); whether the v0.2 iOS adapter story reifies the seam is that story's decision.
 
 ### Discipline rules (enforced in core, transport-blind)
 
@@ -27,7 +27,7 @@ macOS serves the webview over loopback HTTP; iOS (v0.2, spike-gated) cannot rely
 ## Consequences
 
 **Positive**: zero v0.1 cost; full `trellis_shelf` middleware reuse (CSRF, security headers, engine injection); iOS becomes "write one adapter", not "rewrite core"; the discipline rules prevent the classic loopback-trust regression.
-**Negative**: Shelf becomes a hard, load-bearing dependency of the public API (acceptable — it already is, and it's the Dart-team-maintained standard); iOS streaming-SSE viability is assumed pending the spike.
+**Negative**: Shelf becomes a hard, load-bearing dependency of the public API (acceptable — it already is, and it's the Dart-team-maintained standard); iOS streaming-SSE viability is validated for GET/SSE on device (2026-07-11); HTTP-equivalent request/response marshalling through the scheme is a v0.2 adapter requirement, not yet demonstrated (`docs/specs/0.2/ios-deep-spike.md` → carry-forward criteria).
 
 ## Alternatives Considered
 
@@ -38,7 +38,7 @@ macOS serves the webview over loopback HTTP; iOS (v0.2, spike-gated) cannot rely
 
 ## Validation Gates
 
-- iOS spike must demonstrate: `WKURLSchemeTask` incremental `didReceive` delivery feeding an htmx 4 fetch-based SSE stream (connect, event dispatch, reconnect behavior).
+- iOS spike must demonstrate: `WKURLSchemeTask` incremental `didReceive` delivery feeding an htmx 4 fetch-based SSE stream (connect, event dispatch, reconnect behavior). **Met 2026-07-11**: Stage A A3 (simulator) and Stage B B2 (physical iPhone 13 mini) observed pre-finish chunks, named-event dispatch, `stop`, and reconnect through the real cached Tauriel `Handler`.
 
 ## Project Compliance
 

@@ -23,4 +23,4 @@ xcrun swiftc packages/tauriel_core/tool/wkwebview_cookie_probe.swift -framework 
 .agent_temp/wkwebview_cookie_probe
 ```
 
-Header-only mode is therefore not selected. `trellis_shelf 0.9.1` remains the sole owner of token generation, HMAC signing, cookie parsing, and constant-time comparison. Tauriel only adapts the upstream middleware from its four named mutation methods to FR7's complete non-GET/HEAD/OPTIONS method class.
+Header-only mode is therefore not selected. `trellis_shelf 0.11.0` remains the sole owner of token generation, HMAC signing, cookie parsing, and constant-time comparison. Tauriel only adapts the upstream middleware from its four named mutation methods to FR7's complete non-GET/HEAD/OPTIONS method class.

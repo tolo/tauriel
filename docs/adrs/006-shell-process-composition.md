@@ -64,6 +64,12 @@ Standing gates, blocking for release:
 2. **Developer-ID-signed and notarized probe variant** before first release (adhoc signing is what was tested).
 3. **TCC prompt attribution verified** when the first TCC-gated feature appears – currently inference.
 
+Gate ownership and plan (decided 2026-10-05): the Tauriel maintainer owns all three gates; agents execute them.
+
+- **Gate 1** blocks v0.1. A `tool/smoke_bundle_identity.sh` script checks name, bundle ID and focus with `lsappinfo` (no Accessibility permission needed, unlike System Events) and the quit cascade. It runs locally first, then in a GitHub Actions matrix over the released macOS versions the hosted runners offer. Hosted runners have no betas, so each beta season it also runs in a local macOS beta VM.
+- **Gate 2** blocks v0.1. Test apps are signed with a Developer ID Application identity for Leafnode AB (team `94MKPE75NK`), with hardened runtime and secure timestamp on every Mach-O, notarized with `notarytool`, stapled, and verified with `spctl` after setting the quarantine attribute. Prerequisites held by the maintainer: the Developer ID Application certificate (not yet created; on 2026-10-05 the dev Mac held only Apple Distribution and Apple Development identities) and a stored `notarytool` credential (an App Store Connect API key, so CI can reuse it). Credentials live in the keychain or CI secrets, never in the repo.
+- **Gate 3** is an acceptance criterion of the v0.2 native notifications story (REQ-003), the first permission-gated feature.
+
 Carried open items: app-menu title was Accessibility-blocked locally and is covered by gate 1 (the shell must build a main menu regardless, for Cmd+Q/C/V).
 
 ## Project Compliance

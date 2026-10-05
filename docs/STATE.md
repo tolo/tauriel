@@ -31,6 +31,7 @@ Status: At Risk
 
 <!-- Key decisions from the last 1-2 sessions. Move older items to docs/DECISIONS.md. -->
 
+- **ADR-006 release gates owned** (2026-10-05): the maintainer owns them, agents execute; gates 1 and 2 block v0.1, gate 3 rides on v0.2 notifications; test apps signed as Leafnode AB. `tauriel build` gains opt-in Developer ID signing and notarization in v0.1. See `docs/DECISIONS.md` → Still Current and ADR-006 → Validation Gates.
 - **htmx pinned at 4.0.0 final** (2026-10-05): replaces the `4.0.0-beta4` pin; recorded in `docs/DECISIONS.md` → Vendored frontend assets.
 - **ADR-006** (2026-07-31): shell process composition – Dart parent, signed native shell child. Standing release gates: multi-macOS bundle-identity CI smoke including betas; Developer-ID-signed and notarized probe; TCC attribution verification.
 - See `docs/DECISIONS.md` → Still Current (HTTP-as-IPC, pure Dart, vendored assets, macOS-first, CSRF).
@@ -38,6 +39,7 @@ Status: At Risk
 ## Next Steps
 
 1. Fix the Studio spike's v0.1 blockers in `tauriel_core`: B1, a guest mount's 404/405 is replaced by Tauriel's fallback (a 403 for POSTs) because `_buildGuestSecurityHandler` ends in a catch-all after the mount; B2, no supported teardown hook for resources `setup` creates, so guest child processes leak on quit.
-2. Re-spec S09/S10/S11 with spike inputs I1–I6 (bound port, shell navigation policy, launch environment, workspace asset resolution, unused `AppConfig.initialPage`, events-slot CSP) and the Windows/Linux parent-watch and UI-thread-close rules. S11 must also reconcile its bundle spec with `Contents/MacOS/tauriel_shell`. Regenerating `plan.json` moves it off `schemaVersion: 1`, which Studio cannot read.
-3. Decide an owner for ADR-006's bundle-identity, notarization, and TCC release gates; S11 is skipped and no CI exists.
-4. Plan v0.2 iOS stories against the VALIDATED deep-spike evidence.
+2. Maintainer: create a Developer ID Application certificate for Leafnode AB and store a `notarytool` credential (App Store Connect API key); then run ADR-006 gate 2, the notarized test app.
+3. Write and run the ADR-006 gate 1 script `tool/smoke_bundle_identity.sh` locally, then wire it into GitHub Actions.
+4. Re-spec S09/S10/S11 with spike inputs I1–I6 (bound port, shell navigation policy, launch environment, workspace asset resolution, unused `AppConfig.initialPage`, events-slot CSP) and the Windows/Linux parent-watch and UI-thread-close rules. S11 must also reconcile its bundle spec with `Contents/MacOS/tauriel_shell`, add the opt-in Developer ID and notarization path, and replace the right-click → Open guidance (gone since macOS 15). Regenerating `plan.json` moves it off `schemaVersion: 1`, which Studio cannot read.
+5. Plan v0.2 iOS stories against the VALIDATED deep-spike evidence; the notifications story carries ADR-006 gate 3.

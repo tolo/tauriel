@@ -47,4 +47,4 @@
 - Flutter shell fallback (`tauriel_flutter`), plugin system
 - Multi-window, WebSocket channel, auto-updater
 - SSE resilience hooks: wake-from-sleep / network-change shell events (REQ-007, v0.2+)
-- Compile-time asset embedding, Android, code-signing/notarization automation
+- Compile-time asset embedding, Android, release-pipeline signing automation (CI-held identities; v0.1 `tauriel build` gets opt-in Developer ID signing and notarization, decided 2026-10-05)

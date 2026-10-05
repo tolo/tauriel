@@ -129,7 +129,7 @@ The default app renders HTMX + web components in the OS webview. To validate UI,
 - **Dart** — https://dart.dev/guides — Language reference, core libraries, effective Dart
 - **Dart FFI** — https://dart.dev/interop/c-interop — C interop reference
 - **Dart Objective-C interop** — https://dart.dev/interop/objective-c-interop — macOS native bindings
-- **HTMX 4** — https://four.htmx.org/ — Web UI attribute reference (v0.1 pins 4.0.0-beta4)
+- **HTMX 4** — https://four.htmx.org/ — Web UI attribute reference (v0.1 pins 4.0.0)
 - **Trellis** — https://pub.dev/packages/trellis — Template engine (local repos: `~/Repos/Libs/trellis/`)
 - **Web Awesome** — https://webawesome.com/ — Component library, pinned exactly at Core 3.10.0 (Shoelace 2.x superseded)
 - **webview C lib** — https://github.com/webview/webview — Native webview C API

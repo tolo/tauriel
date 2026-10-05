@@ -50,5 +50,5 @@ The gap list (P7) is required whatever the verdict.
 
 ## Watch Items (re-check at spike start)
 
-- htmx 4.0.0 final shipped 2026-08-28, but Tauriel vendors `4.0.0-beta4` (`packages/tauriel_components/assets/VENDORS.md`). Studio's guest pages load Studio's own htmx, so the spike does not depend on Tauriel's copy. Moving Tauriel to 4.0.0 final is a separate decision.
+- htmx 4.0.0 final shipped 2026-08-28. Tauriel moved its vendored copy from `4.0.0-beta4` to `4.0.0` on 2026-10-05 (`packages/tauriel_components/assets/VENDORS.md`). Studio's guest pages load Studio's own htmx, so the spike does not depend on Tauriel's copy.
 - ADR-006 release gates (bundle identity, notarization, TCC) are unowned. The spike does not exercise them, because a terminal launch attributes TCC prompts to the terminal, not the app.

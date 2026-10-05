@@ -234,7 +234,7 @@
     uiSnapshot = captureUiState();
   });
   document.addEventListener('htmx:after:settle', () => restoreUiState(uiSnapshot));
-  document.addEventListener('htmx:after:sse:connection', (event) => {
+  document.addEventListener('htmx:sse:after:connection', (event) => {
     if ((event.detail?.connection?.attempt ?? 0) > 0) void refreshPage();
   });
   document.addEventListener('refresh', (event) => void refreshPage(parsePayload(event)));

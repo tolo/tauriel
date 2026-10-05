@@ -24,14 +24,13 @@ void main() {
     expect(File(bundle.webAwesomeLoader).existsSync(), isTrue);
     expect(File(bundle.webAwesomeCss).existsSync(), isTrue);
     expect(File(bundle.webAwesomeTheme).existsSync(), isTrue);
-    expect(vendors, contains('4.0.0-beta4'));
+    expect(vendors, contains('`4.0.0`'));
     expect(vendors, contains('BSD-0-Clause'));
     expect(vendors, contains('Web Awesome Core 3.10.0'));
     expect(vendors, contains('MIT'));
     expect(vendors, contains('upgrade-check'));
-    expect(vendors, contains('Local repair: one semicolon'));
     expect(vendors, isNot(contains('npm install')));
-    expect(htmax, contains('4.0.0-beta4'));
+    expect(htmax, contains('this.version="4.0.0"'));
     expect(htmax, isNot(contains('})()(()=>{')));
     expect(htmax, contains('browser-indicator'));
     expect(htmax, contains('hx-live'));
@@ -63,7 +62,9 @@ void main() {
       expect(source, contains("new Set(['POST', 'PUT', 'PATCH', 'DELETE'])"));
       expect(source, contains('htmx:config:request'));
       expect(source, contains('pauseOnBackground = false'));
-      expect(source, contains('htmx:after:sse:connection'));
+      expect(source, contains('htmx:sse:after:connection'));
+      // The browser test dispatches this event itself, so tie the listener to what the vendored bundle emits.
+      expect(File(bundle.htmaxJs).readAsStringSync(), contains('"htmx:sse:after:connection"'));
       expect(source, contains("document.addEventListener('refresh'"));
       expect(source, contains("document.addEventListener('stream-action'"));
       expect(source, contains('performance.now()'));

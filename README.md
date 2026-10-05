@@ -24,7 +24,7 @@ Desktop apps in Dart today mean Flutter (heavy runtime, ~20MB) or Electron (Node
 |---------|---------|
 | `tauriel_core` | Shelf backend: commands, SSE bus, response types, asset serving |
 | `tauriel_ffi` | Native webview shell: resolves and supervises the `tauriel_shell` helper process (macOS v0.1) |
-| `tauriel_components` | Vendored HTMX 4 (htmax `4.0.0-beta4`) + Web Awesome Core 3.10.0 + base CSS |
+| `tauriel_components` | Vendored HTMX 4 (htmax `4.0.0`) + Web Awesome Core 3.10.0 + base CSS |
 | `tauriel_cli` | `tauriel create` / `run` / `build` developer workflow |
 
 ## Workflow (target)

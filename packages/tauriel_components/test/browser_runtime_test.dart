@@ -102,7 +102,7 @@ void main() {
     window.callMethod<JSAny?>('__installTaurielReconnectMock'.toJS);
     document.dispatchEvent(
       CustomEvent(
-        'htmx:after:sse:connection',
+        'htmx:sse:after:connection',
         CustomEventInit(
           detail: _jsObject({
             'connection': {'attempt': 1},

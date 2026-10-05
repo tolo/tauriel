@@ -152,7 +152,7 @@
     {
       "featureId": "FR11",
       "anchor": "prd.md#fr11-vendored-frontend-bundle",
-      "verbatim": "HTMX 4 vendored as the **htmax bundle** (htmx + extensions incl. SSE) pinned exactly at `4.0.0-beta4` (BSD-0-Clause); `npx htmx.org@next upgrade-check` re-run before 4.0.0 final (framework-maintainer tooling only - never a project, app, or runtime dependency; the no-npm rule governs shipped artifacts)."
+      "verbatim": "HTMX 4 vendored as the **htmax bundle** (htmx + extensions incl. SSE) pinned exactly at `4.0.0` (BSD-0-Clause); `npx htmx.org@next upgrade-check` re-run on each upgrade (framework-maintainer tooling only - never a project, app, or runtime dependency; the no-npm rule governs shipped artifacts)."
     },
     {
       "featureId": "FR5",

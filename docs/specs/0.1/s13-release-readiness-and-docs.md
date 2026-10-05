@@ -56,7 +56,7 @@
 >
 > Shelf binds `127.0.0.1` only - never `0.0.0.0`.
 >
-> HTMX 4 vendored as the **htmax bundle** (htmx + extensions incl. SSE) pinned exactly at `4.0.0-beta4` (BSD-0-Clause); `npx htmx.org@next upgrade-check` re-run before 4.0.0 final (framework-maintainer tooling only - never a project, app, or runtime dependency; the no-npm rule governs shipped artifacts).
+> HTMX 4 vendored as the **htmax bundle** (htmx + extensions incl. SSE) pinned exactly at `4.0.0` (BSD-0-Clause); `npx htmx.org@next upgrade-check` re-run on each upgrade (framework-maintainer tooling only - never a project, app, or runtime dependency; the no-npm rule governs shipped artifacts).
 >
 > `tauriel build` bundles `web/` and framework assets by iterating the same resolver chain - no separate copy logic for assets; `templates/` is the named exception, copied wholesale (FR10, ADR-003).
 >
@@ -113,7 +113,7 @@
 <!-- extracted: 070e1fd04286d50dc9e74b09c1f178f11232e4d3 -->
 > | `trellis_shelf` v0.8.0 (unpublished companion package) | CSRF middleware, security headers, HTMX-aware rendering - replaces planned in-house work; pre-release API risk. **Must be published to pub.dev before `tauriel_core` can publish** (pub.dev rejects path/git deps) |
 > | `trellis_dev` v0.8.0 (unpublished companion package) | Dev-mode SSE browser reload - part of the FR9 hot-reload stack. Same pub.dev publish precondition as `trellis_shelf` |
-> | HTMX 4.0.0-beta4 / htmax bundle (BSD-0-Clause) | Frontend wire library incl. fetch-based SSE and idiomorph; pinned exactly; upgrade-check before final |
+> | HTMX 4.0.0 / htmax bundle (BSD-0-Clause) | Frontend wire library incl. fetch-based SSE and idiomorph; pinned exactly; upgrade-check on each upgrade |
 > | Component library (Web Awesome Core 3.x candidate) | UI components - **decision to pin before vendoring** (see Decisions Log); Pro assets excluded unless redistribution terms are explicitly accepted |
 
 ### From `README.md` – "Known Stale Frontend References"
@@ -155,7 +155,7 @@
 - [ ] **S02 [OC02] [TI03,TI04] Public docs use the rebooted frontend contract**
   - **Given** the README, product docs, architecture docs, stack docs, decisions registry, and package descriptions are inspected
   - **When** the current frontend stack is described
-  - **Then** unqualified current-state references to HTMX 2.x or Shoelace are absent, HTMX 4 htmax `4.0.0-beta4` is named where version specificity matters, and the component-library state is described as pinned by S05 or base-CSS fallback rather than Shoelace-as-current
+  - **Then** unqualified current-state references to HTMX 2.x or Shoelace are absent, HTMX 4 htmax `4.0.0` is named where version specificity matters, and the component-library state is described as pinned by S05 or base-CSS fallback rather than Shoelace-as-current
 
 - [ ] **S03 [OC03] [TI01,TI05] Launch criteria are evidence-tracked, not asserted**
   - **Given** S08, S10, S11, and S12 have FIS handoff paths but their release evidence may still be incomplete

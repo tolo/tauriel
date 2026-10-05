@@ -2,24 +2,24 @@
 
 ## System Overview
 
-Tauriel is a Dart Shelf HTTP server fronted by an OS-native webview. The webview loads `localhost:PORT`; the server serves HTML fragments, static assets, command endpoints, and an SSE stream. Because the webview talks to the backend over HTTP, **HTMX + SSE over localhost _is_ the IPC** — there is no custom JS↔native bridge. The native shell is reached through pure Dart FFI to the webview C library.
+Tauriel is a Dart Shelf HTTP server fronted by an OS-native webview. The webview loads `localhost:PORT`; the server serves HTML fragments, static assets, command endpoints, and an SSE stream. Because the webview talks to the backend over HTTP, **HTMX + SSE over localhost _is_ the IPC** — there is no custom JS↔native bridge. The window belongs to a signed native `tauriel_shell` helper process that the Dart process spawns and supervises (ADR-006); Dart never calls the webview C API.
 
 ## Key Components
 
 | Component | Responsibility | Key Files/Dirs |
 |-----------|----------------|----------------|
 | `tauriel_core` | Shelf backend: command registry, SSE event bus, response types, page + static asset serving, CSRF. No native deps. | `packages/tauriel_core/` |
-| `tauriel_ffi` | Pure Dart FFI shell: webview C lib bindings; opens/owns the native window. macOS v0.1 (window only). | `packages/tauriel_ffi/` |
-| `tauriel_components` | Vendored frontend assets: HTMX 2.x, Shoelace 2.x, base CSS. Served by core, no CDN. | `packages/tauriel_components/` |
+| `tauriel_ffi` | Native shell layer: resolves and supervises the signed `tauriel_shell` helper process (ADR-006). macOS v0.1 (window only). | `packages/tauriel_ffi/` |
+| `tauriel_components` | Vendored frontend assets: HTMX 4 (htmax `4.0.0`), Web Awesome Core 3.10.0, base CSS, `tauriel.js`. Served by core, no CDN. | `packages/tauriel_components/` |
 | `tauriel_cli` | Developer workflow: `create`, `run`, `build`. Wires core + ffi + components; produces macOS .app/.dmg. | `apps/tauriel_cli/` |
-| `default` template | Starter todo-list app demonstrating commands, SSE, HTMX, Shoelace. | `templates/default/` |
+| `default` template | Starter todo-list app demonstrating commands, SSE, HTMX, Web Awesome. | `apps/tauriel_cli/templates/default/` |
 
 ## Data Flow
 
-1. `tauriel run` starts the Shelf server in a **background isolate**, then launches the webview shell on the main thread.
+1. `Tauriel.run` starts the Shelf server in a **background isolate**, then spawns the `tauriel_shell` child process, which owns OS thread 0 and opens the window.
 2. Webview loads `http://127.0.0.1:PORT`; core serves the page + vendored assets.
 3. User action → HTMX `hx-post="/command/<name>"` → Shelf routes to the registered Dart handler (with CSRF validation) → returns an HTML fragment that HTMX swaps into the DOM.
-4. Backend state change → `app.emit('event', data)` → pushed over `GET /events` (SSE) → HTMX `sse-swap="event"` updates the DOM.
+4. Backend state change → `app.refresh()` (default), a capped stream action, or raw `app.emit('event', data)` → pushed over `GET /events` (SSE) → htmx 4's SSE extension (`hx-sse:connect="/events"`) dispatches each named event as a DOM event; `tauriel.js` handles `refresh` (morph re-fetch of the page) and `stream-action`.
 5. Window close or Ctrl+C → graceful shutdown of webview, Shelf server, and isolates (no orphan processes or port leaks).
 
 ## Integration Points

@@ -25,7 +25,7 @@ These guidelines apply to Tauriel's web layer (HTML templates, CSS, JS served vi
 ## HTMX Patterns
 
 - Use `hx-post`/`hx-get` for user actions → server responses
-- Use SSE (`sse-connect`/`sse-swap`) for server → client push
+- Use SSE (htmx 4 `hx-sse:connect="/events"`) for server → client push; prefer `app.refresh()` over per-event swap wiring. htmx 2's `sse-connect`/`sse-swap` and `hx-ext` do not apply
 - Return HTML fragments from command handlers, not full pages
 - Use `hx-target` and `hx-swap` for precise DOM updates
 
@@ -33,7 +33,7 @@ These guidelines apply to Tauriel's web layer (HTML templates, CSS, JS served vi
 
 - **Bind only to 127.0.0.1** — never expose to network
 - **Validate and sanitize inputs** in command handlers
-- **Auto-escape HTML** in template output (when using leafy or similar)
+- **Auto-escape HTML** in template output: Trellis `tl:text` escapes; `tl:utext` is raw, so only for trusted HTML
 - **Never commit API keys or credentials**
 
 ## Performance

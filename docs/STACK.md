@@ -17,7 +17,7 @@
 | `args` | `^2.6.0` | CLI argument parsing (`tauriel_cli`) |
 | `logging` | `^1.3.0` | Structured logging across packages |
 | `path` | `^1.9.1` | Cross-platform path manipulation |
-| HTMX | `4.0.0-beta4` htmax bundle (vendored) | Frontend interactivity — `hx-post`, SSE |
+| HTMX | `4.0.0` htmax bundle (vendored) | Frontend interactivity — `hx-post`, SSE |
 | Web Awesome Core | 3.10.0 (vendored, MIT) | Web component library (`tauriel_components`) |
 
 ## Infrastructure

@@ -367,7 +367,7 @@ The minimum viable release: a Dart developer can `tauriel create myapp`, write c
 **Description**: All frontend assets vendored in `tauriel_components` – no CDN, no internet at runtime.
 
 **Acceptance Criteria**:
-- [ ] HTMX 4 vendored as the **htmax bundle** (htmx + extensions incl. SSE) pinned exactly at `4.0.0-beta4` (BSD-0-Clause); `npx htmx.org@next upgrade-check` re-run before 4.0.0 final (framework-maintainer tooling only – never a project, app, or runtime dependency; the no-npm rule governs shipped artifacts).
+- [ ] HTMX 4 vendored as the **htmax bundle** (htmx + extensions incl. SSE) pinned exactly at `4.0.0` (BSD-0-Clause); `npx htmx.org@next upgrade-check` re-run on each upgrade (framework-maintainer tooling only – never a project, app, or runtime dependency; the no-npm rule governs shipped artifacts).
 - [ ] Component library: Web Awesome Core pinned exactly at 3.10.0 (MIT; decided 2026-07-08 – Decisions Log; Shoelace 2.x superseded); vendor the built Core dist assets; Pro components/themes/patterns/assets are never vendored. Fallback ordering only if the pin fails in practice: Shoelace 2.x accepted-as-frozen → plain Trellis + base CSS only.
 - [ ] Base CSS with custom properties for light/dark theme tokens.
 - [ ] `tauriel.js`: CSRF token attachment from the rendered `csrfToken` meta contract (FR7), request-id attachment + refresh suppression (FR3), SSE configuration (`pauseOnBackground: false`) + reconnect re-fetch handler (FR3), `data-permanent` element preservation through morphs (via the htmx 4 morph hook – verify the hook exists alongside FR13-adjacent work; it is a Hotwire convention, not a native htmx capability; default if no sufficient hook exists: `tauriel.js` implements preservation via pre/post-morph element capture, or the `data-permanent` contract downgrades to Should with a recorded decision), component-library form integration as needed.
@@ -538,7 +538,7 @@ The minimum viable release: a Dart developer can `tauriel create myapp`, write c
 
 - Target Macs run macOS 12+ (covers the vast majority of active Macs).
 - Developers have the Dart SDK installed.
-- HTMX 4.0.0 final ships in roughly the researched window (Summer 2026); beta4 is feature-complete/bug-fix-only, so pinning it is safe for development now.
+- HTMX 4.0.0 final shipped 2026-08-28; Tauriel moved from the 4.0.0-beta4 pin to it on 2026-10-05.
 - `webview` C lib remains maintained for macOS (its lack of an iOS roadmap is already designed around via ADR-004).
 - Trellis companion packages (`trellis_shelf`, `trellis_dev`) are co-developed at v0.8.0 and can absorb integration fixes during v0.1 (same author; local repos available); they must be published before Tauriel packages that depend on them can publish.
 - `trellis_shelf` CSRF can operate header-only if double-submit cookies prove unreliable in WKWebView.
@@ -554,7 +554,7 @@ The minimum viable release: a Dart developer can `tauriel create myapp`, write c
 | `trellis` v0.8.0 (pub.dev) | Template engine – pages, fragments, inheritance, i18n; 900+ tests |
 | `trellis_shelf` v0.8.0 (unpublished companion package) | CSRF middleware, security headers, HTMX-aware rendering – replaces planned in-house work; pre-release API risk. **Must be published to pub.dev before `tauriel_core` can publish** (pub.dev rejects path/git deps) |
 | `trellis_dev` v0.8.0 (unpublished companion package) | Dev-mode SSE browser reload – part of the FR9 hot-reload stack. Same pub.dev publish precondition as `trellis_shelf` |
-| HTMX 4.0.0-beta4 / htmax bundle (BSD-0-Clause) | Frontend wire library incl. fetch-based SSE and idiomorph; pinned exactly; upgrade-check before final |
+| HTMX 4.0.0 / htmax bundle (BSD-0-Clause) | Frontend wire library incl. fetch-based SSE and idiomorph; pinned exactly; upgrade-check on each upgrade |
 | Web Awesome Core 3.10.0 (MIT) | UI components – pinned exactly (decided 2026-07-08, see Decisions Log); Pro assets are never vendored |
 | `package:ffigen` | FFI binding generation (bindings checked in; not a runtime dep) |
 | `package:args` | CLI argument parsing |
@@ -566,7 +566,7 @@ The minimum viable release: a Dart developer can `tauriel create myapp`, write c
 |----------|-----------|------------------------|
 | Re-plan v0.1 (not v0.2) after the reboot | Nothing was released; ~20% scaffolding; foundations (templating, HTMX major, platform scope) all shifted. Honest versioning. | Branding the reboot v0.2 (rejected – implies a released v0.1) |
 | Trellis + `trellis_shelf` for templating, CSRF, security headers, fragment rendering | Mature engine (v0.8.0, 900+ tests), same-author co-development; subsumes the old in-house F09 CSRF plan and the deferred "leafy" templating project | In-house CSRF + plain HTML (old plan); leafy/dart-leaf (superseded) |
-| HTMX 4 (pin `4.0.0-beta4`, htmax bundle) instead of 2.x | Greenfield framework shipping after 4.0 final; pinning 2.x means absorbing the full breaking migration within months. Beta4 is feature-complete; fetch-based SSE is required by the iOS transport design | HTMX 2.x (frozen; migration debt) |
+| HTMX 4 (pin `4.0.0`, htmax bundle) instead of 2.x | Greenfield framework shipping after 4.0 final; pinning 2.x means absorbing the full breaking migration within months. Pinned at beta4 until 2026-10-05, now 4.0.0 final; fetch-based SSE is required by the iOS transport design | HTMX 2.x (frozen; migration debt) |
 | SSE via htmx 4 fetch-based extension, `pauseOnBackground: false` | Desktop windows report hidden states; the stream must persist. Fetch-based SSE also rides custom-scheme transports (iOS) | EventSource-based SSE (incompatible with custom schemes) |
 | Hotwire-inspired push conventions: morph-refresh default (`app.refresh()`), capped stream-action vocabulary, `data-permanent`/scroll-preservation contract | Eliminates per-feature DOM-id bookkeeping; idiomorph in htmx 4 core makes it nearly free; desktop apps hit state-preservation harder than websites | Per-event swap wiring only (old plan – kept as the low-level tier) |
 | Dev-mode hot reload is an MVP requirement | Surfaced during ADR-001 review; the edit-restart loop undermines the DX pitch. Layered: Trellis devMode (instant), VM-service reload (fast, spike-gated), isolate restart (guaranteed) | Manual restart only (old plan – rejected) |

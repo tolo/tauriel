@@ -127,7 +127,8 @@ void main() {
       template,
       allOf([
         contains('hx-sse:connect="/events"'),
-        contains('hx-ext="sse, tauriel-preserve"'),
+        // htmx 4 removed hx-ext: extensions are global once registered, so the attribute is dead markup.
+        isNot(contains('hx-ext=')),
         contains('id="todo-count"'),
         contains('id="todo-filter"'),
         contains('type="search"'),

@@ -136,13 +136,26 @@ void main() {
         contains('hx-include="#todo-filter"'),
         contains('hx-push-url="true"'),
         contains('src="/app.js"'),
+        // Without an icon link the webview requests /favicon.ico and logs a 404 on every launch.
+        contains('<link rel="icon" href="/favicon.svg"'),
+        contains('data-reset-on-success'),
       ]),
     );
+    expect(File(p.join(_templateRoot, 'web', 'favicon.svg')).existsSync(), isTrue);
     expect(store.todos.length, greaterThanOrEqualTo(12), reason: 'the fixture must be long enough to exercise scroll');
     expect(
       source,
       allOf(contains('app.refresh('), contains("app.streamAction('update'"), contains("app.emit('todo-count'")),
     );
     expect(browserSource, allOf(contains("addEventListener('todo-count'"), contains("getElementById('todo-count')")));
+    // The add form swaps the list, not itself, so the page must clear the input after a successful add.
+    expect(
+      browserSource,
+      allOf(
+        contains("addEventListener('htmx:finally:request'"),
+        contains('data-reset-on-success'),
+        contains('form.reset()'),
+      ),
+    );
   });
 }

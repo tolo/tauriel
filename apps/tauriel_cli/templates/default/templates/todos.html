@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="" tl:attr="content=${csrfToken}">
     <title>{{project_title}} · Tauriel</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="/assets/tauriel.css">
     <link rel="stylesheet" href="/assets/webawesome/styles/webawesome.css">
     <link rel="stylesheet" href="/assets/webawesome/styles/themes/default.css">
@@ -30,7 +31,8 @@
 
       <section class="composer" aria-labelledby="add-heading">
         <h2 id="add-heading" class="sr-only">Add a todo</h2>
-        <form hx-post="/command/todo-add" hx-target="#todo-list" hx-swap="outerHTML" hx-include="#todo-filter">
+        <form hx-post="/command/todo-add" hx-target="#todo-list" hx-swap="outerHTML" hx-include="#todo-filter"
+          data-reset-on-success>
           <label for="new-todo">What needs doing?</label>
           <div class="composer-row">
             <input id="new-todo" name="title" type="text" autocomplete="off" required maxlength="120"

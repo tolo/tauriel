@@ -1,0 +1,10 @@
+PROBE_PIDS helper=6472 parent=4168 ui_thread=4980
+TAURIEL_SHELL_WINDOW_OPEN http://127.0.0.1:55975/
+Unhandled exception:
+Bad state: Native helper exited -1: PROBE_PIDS helper=6472 parent=4168 ui_thread=4980 | TAURIEL_SHELL_WINDOW_OPEN http://127.0.0.1:55975/
+#0      ProbeShell.open (file:///z:/repos/libs/tauriel/tauriel-sdk/.agent_temp/windows_linux_host/windows_workspace/.agent_temp/windows_linux_host/probe.dart:68)
+<asynchronous suspension>
+#1      new _ShellStopped (package:tauriel_ffi/src/ffi_shell.dart:97)
+<asynchronous suspension>
+#2      Future.any.onValue (dart:async/future.dart:658)
+<asynchronous suspension>

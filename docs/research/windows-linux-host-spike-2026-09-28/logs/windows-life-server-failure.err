@@ -1,0 +1,9 @@
+PROBE_PIDS helper=1980 parent=12960 ui_thread=5044
+TAURIEL_SHELL_WINDOW_OPEN http://127.0.0.1:60529/
+PROBE_SERVER_FAILURE Server isolate failed: Bad state: intentional spike server failure
+Unhandled exception:
+Server isolate failed: Bad state: intentional spike server failure
+#0      FfiShell.run (package:tauriel_ffi/src/ffi_shell.dart:48)
+<asynchronous suspension>
+#1      main (file:///z:/repos/libs/tauriel/tauriel-sdk/.agent_temp/windows_linux_host/windows_workspace/.agent_temp/windows_linux_host/probe.dart:35)
+<asynchronous suspension>

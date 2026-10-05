@@ -1,0 +1,6 @@
+CASE=server-failure PARENT=2064371 HELPER=2064379 URL=http://127.0.0.1:38829/
+FAIL_COMMAND_STATUS=200
+PARENT_STATE=gone HELPER_STATE=gone HTTP_STATUS=000
+PROBE_SERVER_FAILURE Server isolate failed: Bad state: intentional spike server failure
+Unhandled exception:
+Server isolate failed: Bad state: intentional spike server failure

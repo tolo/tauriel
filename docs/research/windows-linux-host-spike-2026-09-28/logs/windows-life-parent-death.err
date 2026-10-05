@@ -1,0 +1,2 @@
+PROBE_PIDS helper=12940 parent=4604 ui_thread=9616
+TAURIEL_SHELL_WINDOW_OPEN http://127.0.0.1:49310/

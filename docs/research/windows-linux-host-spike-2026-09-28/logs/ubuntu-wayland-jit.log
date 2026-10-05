@@ -1,0 +1,27 @@
+PROBE_URL http://127.0.0.1:41433/
+PROBE_SHELL /home/parallels/tauriel-sdk/.agent_temp/windows_linux_host/tauriel_shell
+libEGL warning: failed to get driver name for fd -1
+
+libEGL warning: MESA-LOADER: failed to retrieve device information
+
+libEGL warning: failed to get driver name for fd -1
+
+MESA: error: ZINK: failed to choose pdev
+libEGL warning: egl: failed to create dri2 screen
+libEGL warning: egl: failed to create dri2 screen
+libEGL warning: DRI2: failed to create screen
+libEGL warning: egl: failed to create dri2 screen
+libEGL warning: DRI2: failed to create screen
+PROBE_PIDS helper=2056205 parent=2056185
+TAURIEL_SHELL_WINDOW_OPEN http://127.0.0.1:41433/
+libEGL warning: egl: failed to create dri2 screen
+libEGL warning: DRI2: failed to create screen
+libEGL warning: egl: failed to create dri2 screen
+libEGL warning: DRI2: failed to create screen
+PROBE_TITLE {{project_title}} · Tauriel
+PROBE_LOAD_FINISHED http://127.0.0.1:41433/
+PROBE_WINDOW_STATE visible=1 mapped=1 active=1
+PROBE_TITLE TAURIEL_PROBE {"page":"Make today count.","csrfMeta":true,"assets":[200,200,200],"missingCsrf":403,"validStatus":200,"echo":{"rawBody":"title=Browser%20mutation&note=body%20verified","title":"Browser mutation","probeHeader":"browser-value","sequence":1},"firstHandshake":": connected\n\n","firstEvent":"event: probe\ndata: {\"sequence\":2}\n\n","secondHandshake":": connected\n\n","secondEvent":"event: probe\ndata: {\"sequence\":3}\n\n"}
+PROBE_SNAPSHOT /home/parallels/tauriel-sdk/.agent_temp/windows_linux_host/webkit-snapshot.png status=0 width=958 height=699
+PROBE_WINDOW_CLOSED
+PROBE_SHELL_EXIT 0

@@ -1,0 +1,30 @@
+PROBE_URL http://127.0.0.1:38829/
+PROBE_SHELL /home/parallels/tauriel-sdk/.agent_temp/windows_linux_host/bundle/bin/tauriel_shell
+libEGL warning: failed to get driver name for fd -1
+
+libEGL warning: MESA-LOADER: failed to retrieve device information
+
+libEGL warning: failed to get driver name for fd -1
+
+MESA: error: ZINK: failed to choose pdev
+libEGL warning: egl: failed to create dri2 screen
+libEGL warning: egl: failed to create dri2 screen
+libEGL warning: DRI2: failed to create screen
+libEGL warning: egl: failed to create dri2 screen
+libEGL warning: DRI2: failed to create screen
+PROBE_PIDS helper=2064379 parent=2064371
+TAURIEL_SHELL_WINDOW_OPEN http://127.0.0.1:38829/
+libEGL warning: egl: failed to create dri2 screen
+libEGL warning: DRI2: failed to create screen
+libEGL warning: egl: failed to create dri2 screen
+libEGL warning: DRI2: failed to create screen
+PROBE_TITLE {{project_title}} · Tauriel
+PROBE_LOAD_FINISHED http://127.0.0.1:38829/
+PROBE_WINDOW_STATE visible=1 mapped=1 active=1
+PROBE_SERVER_FAILURE Server isolate failed: Bad state: intentional spike server failure
+Unhandled exception:
+Server isolate failed: Bad state: intentional spike server failure
+#0      FfiShell.run (package:tauriel_ffi/src/ffi_shell.dart:48)
+<asynchronous suspension>
+#1      main (file:///home/parallels/tauriel-sdk/.agent_temp/windows_linux_host/probe.dart:35)
+<asynchronous suspension>

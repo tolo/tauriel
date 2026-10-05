@@ -1,0 +1,4 @@
+PROBE_URL http://127.0.0.1:55975/
+PROBE_SHELL Z:\Repos\Libs\tauriel\tauriel-sdk\.agent_temp\windows_linux_host\windows-bundle\bin\tauriel_shell.exe
+PROBE_BROWSER_RESULT {"page":"Make today count.","csrfMeta":true,"assets":[200,200,200],"missingCsrf":403,"validStatus":200,"echo":{"rawBody":"title=Browser%20mutation&note=body%20verified","title":"Browser mutation","probeHeader":"browser-value","sequence":1},"firstHandshake":": connected\n\n","firstEvent":"event: probe\ndata: {\"sequence\":2}\n\n","secondHandshake":": connected\n\n","secondEvent":"event: probe\ndata: {\"sequence\":3}\n\n"}
+PROBE_SHELL_EXIT -1

@@ -1,0 +1,7 @@
+20:50:58.58 port=63653 shell=90964 dart=90681
+20:51:01.01 stub pid=91217 ppid=90681
+posted cmd+q to 90964
+20:51:06.06 quit->dart-parent-gone: 5.47s (still alive: no)
+20:51:06.06 shell alive: no
+20:51:06.06 stub alive: no
+20:51:06.06 port 63653 listening: no

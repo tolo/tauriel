@@ -1,0 +1,8 @@
+2026-10-05T20:47:25.555591 [tauriel-server] sse: frame data: <hx-partial hx-target="[data-live-region='home-bundles']" hx-swap="outerHTML"><div class="stack" id="home-bundles" data-live-region="h
+2026-10-05T20:47:25.555694 [tauriel-server] sse: frame data: <hx-partial hx-target="[data-live-region='home-worktrees']" hx-swap="outerHTML"><section class="panel" id="home-worktrees" data-live-r
+2026-10-05T20:47:25.561823 [tauriel-server] probe: {"kind":"region-mutated","loadId":"xxxlih","path":"/","region":"home-bundles","text":"Unsupported schema versionThis plan declares schemaVersion: 1. 
+2026-10-05T20:47:25.562167 [tauriel-server] probe: {"kind":"region-mutated","loadId":"xxxlih","path":"/","region":"live-status","text":""}
+2026-10-05T20:47:25.562811 [tauriel-server] probe: {"kind":"region-mutated","loadId":"xxxlih","path":"/","region":"home-worktrees","text":"Open worktreesgit worktree list\n\n\n/Users/tobias/Repos/Libs
+2026-10-05T20:47:25.816941 [tauriel-server] sse: frame data: <hx-partial hx-target="[data-live-region='run-panel']" hx-swap="outerHTML"><aside class="run-panel card" id="run-panel" data-st-agent-
+2026-10-05T20:47:29.125103 [tauriel-server] sse: client gone
+2026-10-05T20:47:34.128135 [main] main: Tauriel.run returned

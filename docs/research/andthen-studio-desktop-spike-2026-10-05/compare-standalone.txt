@@ -1,0 +1,28 @@
+GET / -> 200 | text/html; charset=utf-8 | b8335404f3
+GET /healthz -> 200 | text/plain; charset=utf-8 | 7a85f4764b
+GET /doc/docs/PRODUCT.md -> 200 | text/html; charset=utf-8 | b0c8ffc993
+GET /doc/docs/models/architecture-model.json -> 200 | text/html; charset=utf-8 | e3ad7b4605
+GET /atlas/architecture -> 200 | text/html; charset=utf-8 | f66de25ec2
+GET /atlas/architecture/document -> 200 | text/html; charset=utf-8 | 77fd28dbac
+GET /atlas/domain -> 200 | text/html; charset=utf-8 | 6948c31af0
+GET /board/docs/models/context-map.json -> 404 | text/html; charset=utf-8 | ad034f31b3
+GET /tours -> 200 | text/html; charset=utf-8 | 158dc7ec55
+GET /notes -> 200 | text/html; charset=utf-8 | 6dbac808f3
+GET /assets/htmx.min.js -> 200 | text/javascript; charset=utf-8 | 54ac91b61e
+GET /assets/hx-sse.js -> 200 | text/javascript; charset=utf-8 | b3bdb6c6c8
+GET /assets/studio.css -> 200 | text/css; charset=utf-8 | aa9de4f65e
+GET /assets/outfit-400.woff2 -> 200 | font/woff2 | f74f2f0e3b
+GET /assets/unknown.js -> 404 | text/plain; charset=utf-8 | 791da6b874
+GET /doc/nothere.md -> 404 | text/html; charset=utf-8 | 7ac2be5cf4
+GET /plan/nope -> 404 | text/html; charset=utf-8 | cf8be54dab
+GET /plan/nope/story/S01 -> 404 | text/html; charset=utf-8 | cf8be54dab
+GET /events/x -> 404 | text/plain; charset=utf-8 | 7f825c640a
+GET /doc/../etc/passwd -> 404 | text/plain; charset=utf-8 | 7f825c640a
+POST /notes/add -H HX-Request:true -> 400 | text/plain; charset=utf-8 | 03103e9ab3
+POST /notes/add  -> 403 | text/plain; charset=utf-8 | 8a0383ca36
+POST /actions/run -H HX-Request:true -> 404 | text/plain; charset=utf-8 | 69c07a37ec
+POST /actions/cancel -H HX-Request:true -> 200 | text/html; charset=utf-8 | 64b4bbca10
+POST /actions/cancel  -> 403 | text/plain; charset=utf-8 | 6780ae989b
+POST /nope -H HX-Request:true -> 404 | text/plain; charset=utf-8 | 7f825c640a
+POST /command/foo -H HX-Request:true -> 404 | text/plain; charset=utf-8 | 7f825c640a
+BADHOST -> 403

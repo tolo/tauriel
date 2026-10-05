@@ -1,0 +1,26 @@
+htmx.min.js 200 text/javascript; charset=utf-8 36716
+hx-sse.js 200 text/javascript; charset=utf-8 18220
+stimulus.min.js 200 text/javascript; charset=utf-8 99583
+hljs.min.js 200 text/javascript; charset=utf-8 127496
+hljs-dart.min.js 200 text/javascript; charset=utf-8 2349
+agent-run.js 200 text/javascript; charset=utf-8 2848
+notes.js 200 text/javascript; charset=utf-8 5745
+board.js 200 text/javascript; charset=utf-8 12773
+document.js 200 text/javascript; charset=utf-8 10184
+shell.js 200 text/javascript; charset=utf-8 4925
+walkthrough.js 200 text/javascript; charset=utf-8 25991
+syntax.js 200 text/javascript; charset=utf-8 3884
+studio.css 200 text/css; charset=utf-8 180214
+studio-mark.png 200 image/png 10560
+favicon.png 200 image/png 5676
+outfit-400.woff2 200 font/woff2 14428
+outfit-500.woff2 200 font/woff2 13836
+outfit-600.woff2 200 font/woff2 14444
+outfit-700.woff2 200 font/woff2 14508
+inter-400.woff2 200 font/woff2 24308
+inter-500.woff2 200 font/woff2 24940
+inter-600.woff2 200 font/woff2 24940
+jetbrains-mono-400.woff2 200 font/woff2 21552
+jetbrains-mono-500.woff2 200 font/woff2 22184
+htmax.min.js 404 text/plain; charset=utf-8 9
+nope.js 404 text/plain; charset=utf-8 9

@@ -1,0 +1,7 @@
+20:51:16.16 port=63694 shell=93320 dart=93038
+20:51:16.16 stub pid= ppid=
+posted cmd+q to 93320
+20:51:22.22 quit->dart-parent-gone: 5.44s (still alive: no)
+20:51:22.22 shell alive: no
+20:51:22.22 stub alive: no
+20:51:22.22 port 63694 listening: no

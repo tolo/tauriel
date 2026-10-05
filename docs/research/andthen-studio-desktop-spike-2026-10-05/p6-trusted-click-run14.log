@@ -1,0 +1,7 @@
+2026-10-05T20:53:16.975633 [tauriel-server] probe: {"kind":"env","loadId":"m2t85e","path":"/","ua":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)","secure":true,"clipboard":"object","htmx":"4.0.0","iframes":0}
+2026-10-05T20:53:31.828888 [tauriel-server] probe: {"kind":"click","loadId":"m2t85e","path":"/","tag":"A","text":"Roadmap","trusted":true}
+2026-10-05T20:53:31.980791 [tauriel-server] probe: {"kind":"env","loadId":"mzgtwo","path":"/doc/docs/ROADMAP.md","ua":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)","secure":true,"clipboard":"object","htmx":"4.0.0","
+2026-10-05T20:53:38.397241 [tauriel-server] probe: {"kind":"env","loadId":"zabcbn","path":"/doc/docs/PRODUCT.md","ua":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)","secure":true,"clipboard":"object","htmx":"4.0.0","
+2026-10-05T20:53:50.644624 [tauriel-server] probe: {"kind":"click","loadId":"zabcbn","path":"/doc/docs/PRODUCT.md","tag":"SPAN","text":"Notes & agent","trusted":true}
+2026-10-05T20:53:56.607472 [tauriel-server] probe: {"kind":"click","loadId":"zabcbn","path":"/doc/docs/PRODUCT.md","tag":"BUTTON","text":"Copy notes","trusted":true}
+2026-10-05T20:53:56.610985 [tauriel-server] probe: {"kind":"clipboard","loadId":"zabcbn","path":"/doc/docs/PRODUCT.md","op":"writeText","ok":true,"length":89}

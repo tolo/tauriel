@@ -1,0 +1,65 @@
+### http://127.0.0.1:64216/
+HTTP/1.1 200 OK
+x-frame-options: SAMEORIGIN
+content-type: text/html; charset=utf-8
+x-content-type-options: nosniff
+content-security-policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+
+### http://127.0.0.1:64216/assets/htmx.min.js
+HTTP/1.1 200 OK
+x-frame-options: SAMEORIGIN
+content-type: text/javascript; charset=utf-8
+x-content-type-options: nosniff
+content-security-policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+
+### http://127.0.0.1:64216/events
+HTTP/1.1 200 OK
+referrer-policy: strict-origin-when-cross-origin
+x-frame-options: DENY
+content-type: text/event-stream
+x-content-type-options: nosniff
+content-security-policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; connect-src 'self'; font-src 'self' data:
+
+### http://127.0.0.1:64216/atlas/architecture/document
+HTTP/1.1 200 OK
+x-frame-options: SAMEORIGIN
+content-type: text/html; charset=utf-8
+x-content-type-options: nosniff
+content-security-policy: default-src 'none'; script-src 'sha256-mt1SnHjLG/HqSHembYzh6FWi442AFKsA2K6hkYRjpjI='; script-src-attr 'none'; style-src 'sha256-ABgXqxvEg0UClUxWFcwYefir1TZECIabFKlu7sBJfLw='; style-src-attr 'none'; connect-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; sandbox allow-scripts
+
+### http://127.0.0.1:64216/doc/nothere.md
+HTTP/1.1 404 Not Found
+referrer-policy: strict-origin-when-cross-origin
+content-type: text/plain; charset=utf-8
+x-frame-options: DENY
+x-content-type-options: nosniff
+content-security-policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; connect-src 'self'; font-src 'self' data:
+
+### -X POST -H HX-Request: true -d x=1 http://127.0.0.1:64216/nope
+HTTP/1.1 403 Forbidden
+referrer-policy: strict-origin-when-cross-origin
+content-type: text/plain; charset=utf-8
+x-frame-options: DENY
+x-content-type-options: nosniff
+content-security-policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; connect-src 'self'; font-src 'self' data:
+
+### -X POST -H HX-Request: true -d path=docs/PRODUCT.md&anchor=x&text=hi http://127.0.0.1:64216/notes/add
+HTTP/1.1 400 Bad Request
+x-frame-options: SAMEORIGIN
+content-type: text/plain; charset=utf-8
+x-content-type-options: nosniff
+content-security-policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+
+### -X POST -d path=docs/PRODUCT.md&anchor=x&text=hi http://127.0.0.1:64216/notes/add
+HTTP/1.1 403 Forbidden
+x-frame-options: SAMEORIGIN
+content-type: text/plain; charset=utf-8
+x-content-type-options: nosniff
+content-security-policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+
+### -H Host: evil.example:64216 http://127.0.0.1:64216/
+HTTP/1.1 403 Forbidden
+x-frame-options: SAMEORIGIN
+content-type: text/plain; charset=utf-8
+x-content-type-options: nosniff
+

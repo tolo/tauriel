@@ -1,0 +1,6 @@
+2026-10-05T20:38:39.693130 [tauriel-server] sse: client gone
+2026-10-05T20:38:39.693576 [tauriel-server] shutdown: hook fired
+2026-10-05T20:38:39.695160 [tauriel-server] sse: upstream ended
+2026-10-05T20:38:39.695240 [tauriel-server] sse: upstream ended
+2026-10-05T20:38:39.695293 [tauriel-server] shutdown: live closed
+2026-10-05T20:38:39.695867 [main] main: Tauriel.run returned

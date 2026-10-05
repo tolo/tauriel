@@ -1,0 +1,8 @@
+2026-10-05T20:50:42.355705 [tauriel-server] probe: {"kind":"region-mutated","loadId":"zwrhwx","path":"/","region":"live-status","text":""}
+2026-10-05T20:50:42.356340 [tauriel-server] probe: {"kind":"region-mutated","loadId":"zwrhwx","path":"/","region":"home-worktrees","text":"Open worktreesgit worktree list\n\n\n/Users/tobias/Repos/Libs
+2026-10-05T20:50:42.534404 [tauriel-server] sse: frame data: <hx-partial hx-target="[data-live-region='run-panel']" hx-swap="outerHTML"><aside class="run-panel card" id="run-panel" data-st-agent-
+2026-10-05T20:50:46.246518 [tauriel-server] sse: client gone
+2026-10-05T20:50:46.247066 [tauriel-server] shutdown: hook fired
+2026-10-05T20:50:46.248461 [tauriel-server] shutdown: cancelled run ed2e26eb-0bc5-4d58-82b1-bbfb7f6d8cc0
+2026-10-05T20:50:46.252508 [tauriel-server] shutdown: live closed
+2026-10-05T20:50:51.248034 [main] main: Tauriel.run returned

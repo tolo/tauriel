@@ -1,0 +1,5 @@
+2026-10-05T20:52:03.779750 [tauriel-server] probe: {"kind":"env","loadId":"l5spes","path":"/","ua":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)","secure":true,"clipboard":"object","htmx":"4.0.0","iframes":0}
+2026-10-05T20:52:10.235157 [tauriel-server] probe: {"kind":"env","loadId":"bw65a7","path":"/doc/docs/PRODUCT.md","ua":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)","secure":true,"clipboard":"object","htmx":"4.0.0","
+2026-10-05T20:52:27.118717 [tauriel-server] probe: {"kind":"cmd","loadId":"bw65a7","path":"/doc/docs/PRODUCT.md","op":"click","sel":"[data-action=\"click->st-notes#copy\"]","found":true}
+2026-10-05T20:52:27.194859 [tauriel-server] probe: {"kind":"click","loadId":"bw65a7","path":"/doc/docs/PRODUCT.md","tag":"BUTTON","text":"Copy notes","trusted":false}
+2026-10-05T20:52:27.198167 [tauriel-server] probe: {"kind":"clipboard","loadId":"bw65a7","path":"/doc/docs/PRODUCT.md","op":"writeText","ok":true,"length":89}

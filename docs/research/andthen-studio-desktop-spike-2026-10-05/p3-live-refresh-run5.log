@@ -1,0 +1,49 @@
+2026-10-05T20:43:43.065492 [tauriel-server] setup: project=/Users/tobias/Repos/Libs/andthen-studio-desktop-spike/.agent_temp/project agent=claude 2.1.300 portMode=socket
+2026-10-05T20:43:43.316649 [tauriel-server] port: read 62694 from connection_info
+2026-10-05T20:43:43.500782 [tauriel-server] probe: {"kind":"env","loadId":"iv8amu","path":"/","ua":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)","secure":true,"clipboard":"object","htmx":"4.0.0","iframes":0}
+2026-10-05T20:43:43.501670 [tauriel-server] probe: {"kind":"clipboard","loadId":"iv8amu","path":"/","op":"writeText","ok":true,"length":16}
+2026-10-05T20:43:43.502268 [tauriel-server] probe: {"kind":"clipboard","loadId":"iv8amu","path":"/","op":"probe-no-gesture","ok":true}
+2026-10-05T20:43:43.514761 [tauriel-server] sse: open status=200
+2026-10-05T20:43:43.604199 [tauriel-server] sse: frame data: <hx-partial hx-target="[data-live-region='live-status']" hx-swap="outerHTML"><span class="live-status" id="live-status" data-live-regi
+2026-10-05T20:43:43.604735 [tauriel-server] sse: frame data: <hx-partial hx-target="[data-live-region='home-bundles']" hx-swap="outerHTML"><div class="stack" id="home-bundles" data-live-region="h
+2026-10-05T20:43:43.604840 [tauriel-server] sse: frame data: <hx-partial hx-target="[data-live-region='home-worktrees']" hx-swap="outerHTML"><section class="panel" id="home-worktrees" data-live-r
+2026-10-05T20:43:43.610035 [tauriel-server] probe: {"kind":"region-mutated","loadId":"iv8amu","path":"/","region":"home-bundles","text":"Unsupported schema versionThis plan declares schemaVersion: 1. Studio reads 2, 3"}
+2026-10-05T20:43:43.610446 [tauriel-server] probe: {"kind":"region-mutated","loadId":"iv8amu","path":"/","region":"live-status","text":""}
+2026-10-05T20:43:43.611078 [tauriel-server] probe: {"kind":"region-mutated","loadId":"iv8amu","path":"/","region":"home-worktrees","text":"Open worktreesgit worktree list\n\n\n/Users/tobias/Repos/Libs/andthen-studio-deskto"}
+2026-10-05T20:43:50.528064 [tauriel-server] probe: {"kind":"cmd","loadId":"iv8amu","path":"/","op":"goto","to":"/atlas/architecture"}
+2026-10-05T20:43:50.724702 [tauriel-server] probe: {"kind":"env","loadId":"at6oyv","path":"/atlas/architecture","ua":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)","secure":true,"clipboard":"object","htmx":"4.0.0","i
+2026-10-05T20:43:50.725395 [tauriel-server] probe: {"kind":"iframe-load","loadId":"at6oyv","path":"/atlas/architecture","src":"/atlas/architecture/document","sandbox":"allow-scripts","parentAccess":"null"}
+2026-10-05T20:43:50.726050 [tauriel-server] probe: {"kind":"clipboard","loadId":"at6oyv","path":"/atlas/architecture","op":"writeText","ok":true,"length":16}
+2026-10-05T20:43:50.726630 [tauriel-server] probe: {"kind":"clipboard","loadId":"at6oyv","path":"/atlas/architecture","op":"probe-no-gesture","ok":true}
+2026-10-05T20:43:50.728229 [tauriel-server] sse: open status=200
+2026-10-05T20:43:50.789098 [tauriel-server] probe: {"kind":"iframe-load","loadId":"at6oyv","path":"/atlas/architecture","src":"/atlas/architecture/document","sandbox":"allow-scripts","parentAccess":"null"}
+2026-10-05T20:43:50.801563 [tauriel-server] sse: frame data: <hx-partial hx-target="[data-live-region='live-status']" hx-swap="outerHTML"><span class="live-status" id="live-status" data-live-regi
+2026-10-05T20:43:50.802034 [tauriel-server] sse: frame data: <hx-partial hx-target="[data-live-region='notes-rail@docs/models/architecture-model.json']" hx-swap="outerHTML"><aside class="notes-ra
+2026-10-05T20:43:50.802138 [tauriel-server] sse: frame data: <hx-partial hx-target="[data-live-region='embed-island@docs/models/architecture-model.json']" hx-swap="outerHTML"><div id="embed-islan
+2026-10-05T20:43:50.805433 [tauriel-server] probe: {"kind":"region-mutated","loadId":"at6oyv","path":"/atlas/architecture","region":"live-status","text":""}
+2026-10-05T20:43:50.806489 [tauriel-server] probe: {"kind":"region-mutated","loadId":"at6oyv","path":"/atlas/architecture","region":"notes-rail@docs/models/architecture-model.json","text":"architecture-model.json\n\nYour notes 0Keep feedback attached to a sect
+2026-10-05T20:43:50.807655 [tauriel-server] probe: {"kind":"region-mutated","loadId":"at6oyv","path":"/atlas/architecture","region":"embed-island@docs/models/architecture-model.json","text":"revision not in history\n\nExpand canvas\n\nSearch for a node, follow
+2026-10-05T20:43:54.723880 [tauriel-server] sse: frame data: <hx-partial hx-target="[data-live-region='embed-island@docs/models/architecture-model.json']" hx-swap="outerHTML"><div id="embed-islan
+2026-10-05T20:43:54.724084 [tauriel-server] sse: frame data: <hx-partial hx-target="[data-live-region='embed-island@docs/models/architecture-model.json']" hx-swap="outerHTML"><div id="embed-islan
+2026-10-05T20:43:54.727136 [tauriel-server] sse: frame data: <hx-partial hx-target="[data-live-region='notes-rail@docs/models/architecture-model.json']" hx-swap="outerHTML"><aside class="notes-ra
+2026-10-05T20:43:54.727336 [tauriel-server] sse: frame data: <hx-partial hx-target="[data-live-region='notes-rail@docs/models/architecture-model.json']" hx-swap="outerHTML"><aside class="notes-ra
+2026-10-05T20:43:54.729662 [tauriel-server] sse: client gone
+2026-10-05T20:43:54.730686 [tauriel-server] probe: {"kind":"region-mutated","loadId":"at6oyv","path":"/atlas/architecture","region":"embed-island@docs/models/architecture-model.json","text":"revision not in history\n\nExpand canvas\n\nSearch for a node, follow
+2026-10-05T20:43:54.781248 [tauriel-server] probe: {"kind":"region-mutated","loadId":"at6oyv","path":"/atlas/architecture","region":"notes-rail@docs/models/architecture-model.json","text":"architecture-model.json\n\nYour notes 0Keep feedback attached to a sect
+2026-10-05T20:43:57.146975 [tauriel-server] sse: client gone
+2026-10-05T20:43:57.147234 [tauriel-server] probe: dropped 1 SSE stream(s)
+2026-10-05T20:43:57.555218 [tauriel-server] sse: open status=200
+2026-10-05T20:43:57.639319 [tauriel-server] sse: frame data: <hx-partial hx-target="[data-live-region='live-status']" hx-swap="outerHTML"><span class="live-status" id="live-status" data-live-regi
+2026-10-05T20:43:57.639699 [tauriel-server] sse: frame data: <hx-partial hx-target="[data-live-region='notes-rail@docs/models/architecture-model.json']" hx-swap="outerHTML"><aside class="notes-ra
+2026-10-05T20:43:57.639839 [tauriel-server] sse: frame data: <hx-partial hx-target="[data-live-region='embed-island@docs/models/architecture-model.json']" hx-swap="outerHTML"><div id="embed-islan
+2026-10-05T20:43:57.642913 [tauriel-server] probe: {"kind":"region-mutated","loadId":"at6oyv","path":"/atlas/architecture","region":"live-status","text":""}
+2026-10-05T20:43:57.643937 [tauriel-server] probe: {"kind":"region-mutated","loadId":"at6oyv","path":"/atlas/architecture","region":"notes-rail@docs/models/architecture-model.json","text":"architecture-model.json\n\nYour notes 0Keep feedback attached to a sect
+2026-10-05T20:43:57.644598 [tauriel-server] probe: {"kind":"region-mutated","loadId":"at6oyv","path":"/atlas/architecture","region":"embed-island@docs/models/architecture-model.json","text":"revision not in history\n\nExpand canvas\n\nSearch for a node, follow
+2026-10-05T20:44:01.773709 [tauriel-server] sse: frame data: <hx-partial hx-target="[data-live-region='embed-island@docs/models/architecture-model.json']" hx-swap="outerHTML"><div id="embed-islan
+2026-10-05T20:44:01.776307 [tauriel-server] sse: frame data: <hx-partial hx-target="[data-live-region='notes-rail@docs/models/architecture-model.json']" hx-swap="outerHTML"><aside class="notes-ra
+2026-10-05T20:44:01.830953 [tauriel-server] probe: {"kind":"region-mutated","loadId":"at6oyv","path":"/atlas/architecture","region":"embed-island@docs/models/architecture-model.json","text":"revision not in history\n\nExpand canvas\n\nSearch for a node, follow
+2026-10-05T20:44:01.831777 [tauriel-server] probe: {"kind":"region-mutated","loadId":"at6oyv","path":"/atlas/architecture","region":"notes-rail@docs/models/architecture-model.json","text":"architecture-model.json\n\nYour notes 0Keep feedback attached to a sect
+2026-10-05T20:44:11.181009 [tauriel-server] sse: client gone
+2026-10-05T20:44:11.181724 [tauriel-server] shutdown: hook fired
+2026-10-05T20:44:11.183589 [tauriel-server] shutdown: live closed
+2026-10-05T20:44:11.185612 [main] main: Tauriel.run returned

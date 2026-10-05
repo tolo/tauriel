@@ -1,0 +1,8 @@
+20:47:25.25 port=63223 shell=63852 dart=63441
+20:47:28.28 stub pid=63884 ppid=63441
+AXPress close -> 0
+20:47:34.34 quit->dart-parent-gone: 5.57s (still alive: no)
+20:47:34.34 shell alive: no
+20:47:34.34 stub alive: yes
+20:47:34.34 port 63223 listening: no
+20:47:34.34 cleanup: killing orphaned stub 63884
